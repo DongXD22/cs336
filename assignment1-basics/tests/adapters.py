@@ -490,17 +490,17 @@ def run_load_checkpoint(
     """
     raise NotImplementedError
 
+
 class Tokenizer:
     def __init__(
-        self, 
-        vocab:dict[int, int], 
-        merges: list[tuple[bytes,bytes]], 
-        special_tokens:list[str] | None = None
+        self,
+        vocab: dict[int, int],
+        merges: list[tuple[bytes, bytes]],
+        special_tokens: list[str] | None = None
     ) -> None:
-        self.vocab=vocab
-        self.merges=merges
-        self.special_tokens=special_tokens
-
+        self.vocab = vocab
+        self.merges = merges
+        self.special_tokens = special_tokens
 
 
 def get_tokenizer(
@@ -527,6 +527,8 @@ def run_train_bpe(
     input_path: str | os.PathLike,
     vocab_size: int,
     special_tokens: list[str],
+    num_chunks: int = 256,
+    num_workers: int = 2,
     **kwargs,
 ) -> tuple[dict[int, bytes], list[tuple[bytes, bytes]]]:
     """给定输入语料路径，训练 BPE 分词器并返回其词表和合并规则。
@@ -559,9 +561,9 @@ def run_train_bpe(
 
     cnts: Counter[str] = Counter()
     with open(input_path, 'rb') as f:
-        boundaries = find_chunk_boundaries(f, 256, END.encode('utf-8'))
+        boundaries = find_chunk_boundaries(f, num_chunks, END.encode('utf-8'))
         N = len(boundaries)
-        with Pool(processes=N) as pool:
+        with Pool(processes=min(num_workers,N)) as pool:
             tasks = [(input_path, start, end, pattern)
                      for start, end in zip(boundaries[:-1], boundaries[1:])]
             res = pool.starmap(get_cnt, tasks)
