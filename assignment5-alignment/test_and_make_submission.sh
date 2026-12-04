@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+uv run pytest -v ./tests/test_grpo.py --junitxml=test_results.xml || true
+echo "Done running tests"
+
+# 设置输出 zip 文件的名称
+output_file="code.zip"
+rm "$output_file" || true
+
+# 将当前目录中的文件压缩到同一个 zip 文件
+zip -r "$output_file" . \
+    -x '*egg-info*' \
+    -x '*mypy_cache*' \
+    -x '*pytest_cache*' \
+    -x '*build*' \
+    -x '*ipynb_checkpoints*' \
+    -x '*__pycache__*' \
+    -x '*.pkl' \
+    -x '*.pickle' \
+    -x '*.txt' \
+    -x '*.log' \
+    -x '*.json' \
+    -x '*.out' \
+    -x '*.err' \
+    -x '.git*' \
+    -x '.venv/*' \
+    -x '*.bin' \
+    -x '*.pt' \
+    -x '*.pth' \
+    -x '*.safetensors' \
+    -x ./data/\*
+
+echo "All files have been compressed into $output_file"

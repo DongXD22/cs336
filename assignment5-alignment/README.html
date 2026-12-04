@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CS336 2026 年春季作业 5 · 对齐 | Stanford CS336 中文资料</title>
+  <link rel="stylesheet" href="../../reader.css">
+</head>
+<body>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="../../index.html">Stanford CS336 中文资料</a>
+    <nav aria-label="资料导航"><a href="README.md">Markdown</a><a href="../../../assignments/assignment5-alignment/README.md">英文原文</a></nav>
+  </div></header>
+  <main class="wrap markdown">
+    <header class="document-header"><h1>CS336 2026 年春季作业 5 · 对齐</h1></header>
+    <article class="page"><div class="translation"><p>完整作业要求见<a href="./cs336_spring2026_assignment5_alignment.html">中文版作业讲义</a>（<a href="./cs336_spring2026_assignment5_alignment.pdf">英文原版</a>）。</p>
+<p>另有一份完全自愿的<a href="./cs336_spring2026_assignment5_supplement_safety_rlhf.html">选做补充讲义中文版</a>（<a href="./cs336_spring2026_assignment5_supplement_safety_rlhf.pdf">英文原版</a>），包括安全对齐、指令微调和基于人类反馈的强化学习（RLHF）。</p>
+<p>如发现讲义或代码中的问题，欢迎在 GitHub 提交议题，或发起拉取请求提供修正。</p>
+<h2 id="配置">配置</h2>
+<p>本次作业同样使用 <code>uv</code> 管理依赖。以下命令在当前作业目录中运行。</p>
+<ol type="1">
+<li><p>先安装 <code>flash-attn</code> 以外的包，再安装全部包。<code>flash-attn</code> 的安装需要分两步处理。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync <span class="at">--no-install-package</span> flash-attn</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div></li>
+<li><p>运行必做部分的单元测试。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pytest tests/test_grpo.py</span></code></pre></div></li>
+</ol>
+<p>最初所有测试都会因为 <code>NotImplementedError</code> 而失败。请补全 <a href="./tests/adapters.py"><code>./tests/adapters.py</code></a> 中的函数，将自己的实现接入测试。</p>
+</div></article>
+  </main>
+</body>
+</html>

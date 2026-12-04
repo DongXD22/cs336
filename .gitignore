@@ -1,0 +1,33 @@
+# Python 字节码与缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# 本地虚拟环境与配置
+.venv/
+venv/
+.env
+
+# 构建产物与覆盖率报告
+build/
+dist/
+*.egg-info/
+.coverage
+.coverage.*
+htmlcov/
+
+# 本地作业数据集
+/assignment*/data/
+/assignment1-basics/owt_train.txt*
+
+# 本地 BPE 训练与性能分析产物
+/assignment1-basics/bpe.prof
+/assignment1-basics/tinystories-bpe-memory.dat
+/assignment1-basics/tinystories-bpe.pkl
+
+# 操作系统生成的文件
+.DS_Store
+Thumbs.db

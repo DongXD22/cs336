@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CS336 2026 年春季作业 4 · 数据 | Stanford CS336 中文资料</title>
+  <link rel="stylesheet" href="../../reader.css">
+</head>
+<body>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="../../index.html">Stanford CS336 中文资料</a>
+    <nav aria-label="资料导航"><a href="README.md">Markdown</a><a href="../../../assignments/assignment4-data/README.md">英文原文</a></nav>
+  </div></header>
+  <main class="wrap markdown">
+    <header class="document-header"><h1>CS336 2026 年春季作业 4 · 数据</h1></header>
+    <article class="page"><div class="translation"><p>完整作业要求见<a href="./cs336_assignment4_data.html">中文版作业讲义</a>（<a href="./cs336_assignment4_data.pdf">英文原版</a>）。</p>
+<p>如发现讲义或代码中的问题，欢迎在 GitHub 提交议题，或发起拉取请求提供修正。</p>
+<h2 id="配置">配置</h2>
+<p><a href="./local-shared-data/">本地共享数据目录</a>包含 Paloma 验证集和 Common Crawl 路径清单。</p>
+<p>当前作业目录的结构如下。</p>
+<ul>
+<li><a href="./cs336_basics/"><code>./cs336_basics</code></a>包含课程团队对作业 1 的语言模型实现。你将用这份训练代码在筛选后的数据上训练语言模型。排行榜提交必须原样使用训练逻辑。</li>
+<li><a href="./cs336_data/"><code>./cs336_data</code></a>起初几乎是空的。你将在此模块实现数据筛选和处理代码。</li>
+</ul>
+<p>目录结构大致如下。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> cs336_basics  <span class="co"># 名为 cs336_basics 的 Python 模块</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">│</span>   └── ... 优化过的训练实现 ...</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> cs336_data  <span class="co"># </span><span class="al">TODO</span><span class="co">(you)：你将在作业 4 中编写的代码</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">│</span>   ├── __init__.py</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">│</span>   └── ... TODO<span class="er">(</span><span class="ex">you</span><span class="kw">)</span><span class="ex">：作业</span> 4 所需的其他文件或目录 ...</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> README.md</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> pyproject.toml</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">└──</span> ... TODO<span class="er">(</span><span class="ex">you</span><span class="kw">)</span><span class="ex">：作业</span> 4 所需的其他文件或目录 ...</span></code></pre></div>
+<p>本次作业同样使用 <code>uv</code> 管理依赖。</p>
+<h2 id="下载数据">下载数据</h2>
+<h3 id="选课学生">选课学生</h3>
+<p>数据位于 <code>/shared-data</code>。例如，可以运行 <code>uv run modal shell ./scripts/download_data.py::main --cmd "ls -l /shared-data"</code> 查看。</p>
+<p>如只需下载离线运行所需的文件，请运行 <code>uv run scripts/download_data.py --offline-only</code>。下载给选课学生的全部数据请运行 <code>uv run modal run scripts/download_data.py</code>。</p>
+<h3 id="非选课读者">非选课读者</h3>
+<p>如只需下载离线运行所需的文件，请运行 <code>uv run scripts/download_data.py --offline-only</code>。</p>
+<p>下载完整数据之前，先实现 <a href="./cs336_data/wet_files.py"><code>./cs336_data/wet_files.py</code></a> 中的 <code>is_english</code> 方法。</p>
+<h4 id="使用-modal">使用 Modal</h4>
+<p>从 <a href="./cs336_data/modal_utils.py"><code>./cs336_data/modal_utils.py</code></a> 中的 <code>shared_data_volume</code> 移除 <code>environment_name</code>，然后运行以下命令。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run modal run scripts/download_data.py</span></code></pre></div>
+<h4 id="直接在本地运行">直接在本地运行</h4>
+<p>修改 <a href="./cs336_data/common.py"><code>./cs336_data/common.py</code></a> 中的路径，然后运行 <code>uv run scripts/download_data.py</code>。</p>
+<p>如果想下载少于 2,500 个 WET 文件，可以修改 <a href="./cs336_data/wet_files.py"><code>./cs336_data/wet_files.py</code></a> 中 <code>EnglishWetFiles</code> 的 <code>n_files</code>。</p>
+<h2 id="在-modal-上训练">在 Modal 上训练</h2>
+<p><a href="./scripts/train.py"><code>./scripts/train.py</code></a> 中的 Modal 入口包含完整训练配置。通过 <code>--train-bin</code> 传入用 GPT-2 分词器处理过的训练数据路径。</p>
+<p>最终训练使用 8 张 B200 GPU。</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run modal run scripts/train.py <span class="at">--train-bin</span> /root/data/your_data.bin</span></code></pre></div>
+<h2 id="提交">提交</h2>
+<p>运行 <code>./test_and_make_submission.sh</code>。脚本会安装代码依赖、运行测试，并将输出打成 ZIP 文件。课程团队应能解开你提交的压缩文件，再次运行 <code>./test_and_make_submission.sh</code> 来验证测试结果。</p>
+</div></article>
+  </main>
+</body>
+</html>

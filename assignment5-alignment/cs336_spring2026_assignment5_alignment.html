@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>作业 5 · 对齐与推理强化学习 | Stanford CS336 中文资料</title>
+  <link rel="stylesheet" href="../../reader.css">
+</head>
+<body class="assignment">
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="../../index.html">Stanford CS336 中文资料</a>
+    <nav aria-label="资料导航"><a href="../../index.html#assignments">返回资料索引</a><a href="cs336_spring2026_assignment5_alignment.pdf">英文 PDF</a></nav>
+  </div></header>
+  <main class="wrap">
+    <header class="document-header"><h1>作业 5 · 对齐与推理强化学习</h1>
+    <p>共 39 页，页码与原版一致。展开「查看此页原图」核对图表、公式和题目要求。正文译文含机器翻译。</p></header>
+    <div class="reader">
+      <aside class="page-index"><h2>跳转页码</h2><nav aria-label="页码"><a href="#page-1" aria-label="第 1 页">1</a>
+<a href="#page-2" aria-label="第 2 页">2</a>
+<a href="#page-3" aria-label="第 3 页">3</a>
+<a href="#page-4" aria-label="第 4 页">4</a>
+<a href="#page-5" aria-label="第 5 页">5</a>
+<a href="#page-6" aria-label="第 6 页">6</a>
+<a href="#page-7" aria-label="第 7 页">7</a>
+<a href="#page-8" aria-label="第 8 页">8</a>
+<a href="#page-9" aria-label="第 9 页">9</a>
+<a href="#page-10" aria-label="第 10 页">10</a>
+<a href="#page-11" aria-label="第 11 页">11</a>
+<a href="#page-12" aria-label="第 12 页">12</a>
+<a href="#page-13" aria-label="第 13 页">13</a>
+<a href="#page-14" aria-label="第 14 页">14</a>
+<a href="#page-15" aria-label="第 15 页">15</a>
+<a href="#page-16" aria-label="第 16 页">16</a>
+<a href="#page-17" aria-label="第 17 页">17</a>
+<a href="#page-18" aria-label="第 18 页">18</a>
+<a href="#page-19" aria-label="第 19 页">19</a>
+<a href="#page-20" aria-label="第 20 页">20</a>
+<a href="#page-21" aria-label="第 21 页">21</a>
+<a href="#page-22" aria-label="第 22 页">22</a>
+<a href="#page-23" aria-label="第 23 页">23</a>
+<a href="#page-24" aria-label="第 24 页">24</a>
+<a href="#page-25" aria-label="第 25 页">25</a>
+<a href="#page-26" aria-label="第 26 页">26</a>
+<a href="#page-27" aria-label="第 27 页">27</a>
+<a href="#page-28" aria-label="第 28 页">28</a>
+<a href="#page-29" aria-label="第 29 页">29</a>
+<a href="#page-30" aria-label="第 30 页">30</a>
+<a href="#page-31" aria-label="第 31 页">31</a>
+<a href="#page-32" aria-label="第 32 页">32</a>
+<a href="#page-33" aria-label="第 33 页">33</a>
+<a href="#page-34" aria-label="第 34 页">34</a>
+<a href="#page-35" aria-label="第 35 页">35</a>
+<a href="#page-36" aria-label="第 36 页">36</a>
+<a href="#page-37" aria-label="第 37 页">37</a>
+<a href="#page-38" aria-label="第 38 页">38</a>
+<a href="#page-39" aria-label="第 39 页">39</a></nav></aside>
+      <article class="pages" aria-label="讲义正文"><section class="page" id="page-1" aria-labelledby="heading-1"><header class="page-heading"><h2 id="heading-1">第 1 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=1">英文原文</a></header><div class="page-body"><div class="translation"><p>CS336 作业 5（对齐）：用强化学习训练推理能力</p>
+<p>版本 26.0.0</p>
+<p>CS336 课程团队</p>
+<p>2026 年春季</p>
+<h3>1 作业概览</h3>
+<p>本次作业将让你动手训练语言模型，提高模型的推理能力，使其能够解决下游任务。</p>
+<h4>需要实现的内容</h4>
+<ol>
+<li>零样本提示、少样本提示和思维链提示。</li>
+<li>组相对策略优化（GRPO），一种使用外部奖励提升模型表现的强化学习算法。</li>
+<li>不同形式的策略梯度估计，探索方差缩减和重要性权重裁剪策略。</li>
+</ol>
+<h4>需要运行的实验</h4>
+<ol>
+<li>评估 <code>OLMo-2-0425-1B</code> 使用提示词时在 <code>GSM8K</code> 上的表现。</li>
+<li>对 <code>OLMo-2-0425-1B</code> 运行同策略 GRPO，提升它在 <code>GSM8K</code> 上的表现。</li>
+<li>运行 RFT、Dr. GRPO 和 MaxRL 等变体，考察不同的强化学习算法选择。</li>
+<li>运行异策略 GRPO，加快训练并考察不同的裁剪策略。</li>
+</ol>
+<h4>代码结构</h4>
+<p>本作业的代码与讲义均在 GitHub 仓库 <a href="https://github.com/stanford-cs336/assignment5-alignment">github.com/stanford-cs336/assignment5-alignment</a> 中。请用 <code>git clone</code> 克隆仓库。如果有更新，课程团队会发通知，届时可用 <code>git pull</code> 获取最新版。</p>
+<ol>
+<li><code>cs336_alignment/*</code> 是你编写作业 5 代码的位置。除下文所述的起始代码外，这里没有预先写好的实现，你可以从零开始，自行组织代码。</li>
+<li><code>cs336_alignment/vllm_utils.py</code> 包含启动 vLLM 服务的代码。该服务能够生成文本并同步权重。</li>
+<li><code>cs336_alignment/drgrpo_grader.py</code> 包含为数学题的模型输出评分的代码。</li>
+<li><code>cs336_alignment/prompts/*</code> 包含课程提供的提示词文本文件，便于直接使用。</li>
+<li><code>tests/*.py</code> 包含必做部分的 GRPO 测试与选做补充作业的对齐及安全测试。</li>
+</ol>
+<p><code>tests/test_grpo.py</code> 中的必做测试会调用 <code>tests/adapters.py</code> 定义的入口。请实现这些适配器，将自己的代码接入测试。调试时可以编写更多测试，也可以修改测试代码，但你的实现必须能够通过课程原始测试套件。</p>
+<ol>
+<li><code>README.md</code> 提供环境配置的基本说明。</li>
+</ol>
+<h4>提交方式</h4>
+<p>请向 Gradescope 提交以下文件。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=1"><img src="cs336_spring2026_assignment5_alignment/p01.webp" width="612" height="792" alt="第 1 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-2" aria-labelledby="heading-2"><header class="page-heading"><h2 id="heading-2">第 2 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=2">英文原文</a></header><div class="page-body"><div class="translation"><ul>
+<li><code>writeup.pdf</code>。用排版后的文档回答所有书面问题。</li>
+<li><code>code.zip</code>。包含你编写的全部代码。</li>
+</ul>
+<p>运行 <code>test_and_make_submission.sh</code> 生成 <code>code.zip</code> 文件。</p>
+<h3>2 引言</h3>
+<h3>2.1 背景</h3>
+<p>在前四次作业中，我们学习了如何预训练基础模型。接下来学习后训练，探讨怎样把基础模型转化为能解决下游任务的实用工具。</p>
+<p>对齐是后训练的一部分。预训练所用的数据组合与训练目标使模型具备广泛的知识与多种行为。在实际做题时，我们希望模型像一名有帮助、无危害的助手一样作答。将通用基础模型调整为专门的对话模型的过程称为指令微调或对齐。作业 5 的选做补充讲义会介绍这些方法。</p>
+<p>后训练的另一部分是强化学习。预训练旨在为模型建立广泛的知识基础，因此使用大量不同的网页文本。后训练阶段的强化学习则着眼于具体任务的准确性，例如提高解数学题的正确率。目标缩小之后，有两点变化。首先，可用的数据较少。其次，训练目标由覆盖大量知识变为准确作答。强化学习（RL）适用于这一目标。</p>
+<p>强化学习使用一组问题及一个用于判定答案正误的评分函数。以编程为例，任务可能要求编写一个反转列表的 Python 函数，评分函数由 <code>assert f([0, 1, 2]) == [2, 1, 0]</code> 等测试组成。以数学推理为例，题目可能是「四年前汤姆的年龄是约翰的一半，现在约翰二十岁，汤姆现在几岁？」评分函数解析最终答案，并判断是否正确（<code>12</code>）。这些任务不提供供模型模仿的参考解答。编程示例不提供正确的完整程序，数学示例也不提供得出答案的正确推理过程。强化学习直接以模型正确率为目标进行梯度更新。总体上，我们从模型中采样答案，用评分函数打分，并提高正确答案的权重。</p>
+<p>本次作业将从数学和实验两个角度介绍强化学习。强化学习既慢又容易不稳定，实验研究也有难度。不同随机种子的结果差异较大，细微的实现差异也可能显著影响结果。本次作业介绍大语言模型强化学习，并探索其中的一些挑战。</p>
+<h3>2.2 模型和数据集</h3>
+<p>本次作业使用基础模型 <code>OLMo-2-0425-1B</code>。它在 OLMo-mix-1124 上预训练，再在 Dolmino-mix-1124 上进行中期训练，共使用 4 万亿个词元。OLMo-mix-1124 主要由课堂介绍过的 DCLM-Baseline [J. Li 等，2024] 组成。Dolmino-mix-1124 的数据组合更集中，约一半是 DCLM，另一半是指令遵循、数学、代码、STEM 论文和维基百科数据。有关 <code>OLMo-2-0425-1B</code> 的更多细节参见 OLMo 2 的</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=2"><img src="cs336_spring2026_assignment5_alignment/p02.webp" width="612" height="792" alt="第 2 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-3" aria-labelledby="heading-3"><header class="page-heading"><h2 id="heading-3">第 3 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=3">英文原文</a></header><div class="page-body"><div class="translation"><p>技术报告[T. OLMo 等人,2024]。在班级中，你应当具备了解他们每一设计决定所需的所有背景。</p>
+<p>作为我们的下游任务，我们将使用<code>GSM8K</code>数据集[K. Cobbe 等人,2021],该数据集可在<code>data/gsm8k/train.jsonl</code>和<code>data/gsm8k/test.jsonl</code>的任务寄存处或在线上找到。该数据集包含一个比较容易的年级数学推理词问题集。</p>
+<pre><code>{
+  <span class="syntax-symbol">"question"</span>: <span class="syntax-string">"Natalia sold clips to 48 of her friends in April, and then she sold half as
+many clips in May. How many clips did Natalia sell altogether in April and May?"</span>,
+  <span class="syntax-symbol">"answer"</span>: <span class="syntax-string">"Natalia sold 48/2 = &lt;&lt;48/2=24&gt;&gt;24 clips in May.\nNatalia sold 48+24 =
+&lt;&lt;48+24=72&gt;&gt;72 clips altogether in April and May.\n#### 72"</span>
+}</code></pre>
+<p>在RL期间，我们的模型将学习为这种风格的问题制作推理链，提高它解决数学问题的能力。</p>
+<p>关于模型和数据集选择的说明:由于资源的限制，我们只选择了一个小型模型-数据集组合来作为我们的RL测试床。 特别是，我们选择了一个小模型，由于在非常大量的符号(4000x参数计数!)上接受了训练，因此它相当有能力，使我们能够在现实的数据集上看到在小尺度上合理的RL结果。 不幸的是，我们在这个类中训练的模型太弱，无法解决数学问题。如果你在完成这一任务后好奇的话，你也会欢迎接受你在本类中训练的模型，并运行RL以完成一个更容易的任务。由于RL训练动态非常依赖模型和数据集，所以你应该记住，我们在这个任务中看到的结果可能不会转移到其他的模型-数据集组合上。</p>
+<h3>2.3 记号</h3>
+<p>这个任务将包含一些数学内容，因此在下表中我们提供了我们以后使用的一些标记。语言模型和强化学习经常对同一个对象使用不同的术语，因此表格中包括两个术语。如果你忘记了一个标记指的是什么，你可以自由地回到这个表格。</p>
+<h4>记号 · 语言模型术语 · 强化学习术语 · 含义</h4>
+<p>以提示/问题分发。</p>
+<p><code>𝜌</code> 即时分发或数据集</p>
+<p>初始状态分布</p>
+<p><code>𝑥</code>迅速;问题初始状态 A 迅速/问题抽样来自<code>𝜌</code>.</p>
+<p>抽查的对即时<code>𝑥</code>的回答。</p>
+<p><code>𝑦</code>反应;完成;生成;样本</p>
+<p>推出; 轨迹; 动作序列样本</p>
+<p><code>𝑦</code> <code>𝑡</code> 符号动作 The <code>𝑡</code> - 第一种生成的符号在<code>𝑦</code>中。</p>
+<p><code>𝑦</code> <code>&lt;𝑡</code> 前缀 所有在位置<code>𝑡</code>之前生成的符号，或者<code>𝑦</code> <code>1</code> <code>, …, 𝑦</code> <code>𝑡−1</code>.</p>
+<p><code>𝜋</code> <code>𝜃</code> 示范政策 A 模型 参数 <code>𝜃</code> ,该模型指定概率 <code>𝜋</code> <code>𝜃</code> <code>(𝑦|</code> <code>𝑥)</code> 对给定的提示 <code>𝑦</code> 的响应 <code>𝑥</code> .</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=3"><img src="cs336_spring2026_assignment5_alignment/p03.webp" width="612" height="792" alt="第 3 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-4" aria-labelledby="heading-4"><header class="page-heading"><h2 id="heading-4">第 4 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=4">英文原文</a></header><div class="page-body"><div class="translation"><p><code>𝜋</code> <code>𝜃</code> <code>(𝑦</code> <code>𝑡</code> <code>|</code> <code>𝑥, 𝑦</code> <code>&lt;𝑡</code> <code>)</code> 邻接的分布。</p>
+<p>政策在时间步<code>𝑡</code>,鉴于迅速和以前产生的符号，表示符号的有条件概率<code>𝑦</code><code>𝑡</code>。</p>
+<p><code>𝑟(𝑦|</code><code>𝑥)</code>奖励斯卡拉尔分数表示抽样答复的正确性(本任务为0或1).</p>
+<p>每批推理的提示数 。</p>
+<p><code>𝐵</code>每批提示数</p>
+<p>每秒<code>𝐺</code>几代人</p>
+<p>组大小 : 为每个提示所抽取的答复数量。</p>
+<p><code>len(𝑦)</code>或<code>𝐿</code>响应长度范围 响应中生成的符号数量。</p>
+<p><code>𝐴</code> <code>(𝑖,𝑗)</code> 优势 分配到反应<code>𝑗</code> 在基线和归一化后迅速<code>𝑖</code>.</p>
+<h3>3 提示</h3>
+<p>在下游任务中应用我们预先训练过的基模型的第一步是激励它。 基模型在广泛的行为上被预先训练，而激励是一种轻量级的方法，可以将其行为塑造为任务解决模式。 在任务完成后，我们还将看到快速选择会塑造RL动态和探索。</p>
+<p>推动模型的最基本方式是提供问题，以及从下一个符号分配中提取样本来给出答案;我们将称这一策略<code>question_only</code>. 我们将将这一策略与<code>r1_zero</code>的提示进行比较，其中包括对模型进行思维链推理的问题和指示[DeepSeek-AI et al., 2025].</p>
+<h3>3.1 使用 vLLM 做推理</h3>
+<p>要从模型中生成响应，我们需要一个推理引擎。 执行推理引擎超出了这个任务的范围，因此我们将使用 vLLM 推理引擎 [W. Kwon et al., 2023], 该引擎执行各种优化，包括快速 CUDA 内核, PagedAinting 以高效注意 KV 缓存等等。 代码启动 vLLM 服务器并生成代数<code>cs336_alignment/vllm_utils.py</code> , 该引擎有以下接口 :</p>
+<pre><code><span class="syntax-symbol">@dataclass</span>
+<span class="syntax-keyword">class</span> <span class="syntax-symbol">VLLMCompletion</span>:
+    text: <span class="syntax-symbol">str</span>
+    token_ids: <span class="syntax-symbol">list</span>[<span class="syntax-symbol">int</span>]
+    finish_reason: <span class="syntax-symbol">str</span> | <span class="syntax-keyword">None</span>
+
+
+<span class="syntax-symbol">@dataclass</span>
+<span class="syntax-keyword">class</span> <span class="syntax-symbol">VLLMServer</span>:
+    model_id: <span class="syntax-symbol">str</span>
+    gpu: <span class="syntax-symbol">int</span> = <span class="syntax-number">0</span>
+    seed: <span class="syntax-symbol">int</span> = <span class="syntax-number">0</span>
+    gpu_memory_utilization: <span class="syntax-symbol">float</span> = <span class="syntax-number">0.9</span></code></pre></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=4"><img src="cs336_spring2026_assignment5_alignment/p04.webp" width="612" height="792" alt="第 4 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-5" aria-labelledby="heading-5"><header class="page-heading"><h2 id="heading-5">第 5 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=5">英文原文</a></header><div class="page-body"><div class="translation"><pre><code>    <span class="syntax-keyword">def</span> <span class="syntax-symbol">start</span>(<span class="syntax-symbol">self</span>) -&gt; <span class="syntax-keyword">None</span>: ...
+
+    <span class="syntax-keyword">def</span> <span class="syntax-symbol">generate_completions</span>(
+        <span class="syntax-symbol">self</span>,
+        prompts: <span class="syntax-symbol">list</span>[<span class="syntax-symbol">str</span>],
+        sampling_params: <span class="syntax-symbol">dict</span>,
+        batch_size: <span class="syntax-symbol">int</span> | <span class="syntax-keyword">None</span> = <span class="syntax-keyword">None</span>,
+    ) -&gt; <span class="syntax-symbol">list</span>[VLLMCompletion]: ...</code></pre>
+<h3>3.2 零样本、少样本和思维链提示</h3>
+<p>除非另有说明，在 <code>GSM8K</code> 上开展的实验都采用以下来自 DeepSeek R1-Zero 模型的提示词 [DeepSeek-AI et al., 2025]。我们将其称为 <code>r1_zero</code> 提示词。</p>
+<pre><code>A conversation between User and Assistant. The User asks a question, and the Assistant solves
+it. The Assistant first thinks about the reasoning process in the mind and then provides the
+User with the answer. The reasoning process is enclosed within &lt;think&gt; &lt;/think&gt; and the
+answer is enclosed within &lt;answer&gt; &lt;/answer&gt; tags, respectively, i.e., &lt;think&gt; reasoning
+process here &lt;/think&gt; &lt;answer&gt; answer here &lt;/answer&gt;.
+User: {question}
+Assistant: &lt;think&gt;</code></pre>
+<p><code>r1_zero</code> 提示词位于文本文件 <code>cs336_alignment/prompts/r1_zero.prompt</code>。</p>
+<p>提示词中的 <code>question</code> 表示我们插入的问题，例如 <code>Natalia sold clips to 48 of her</code></p>
+<pre><code>friends in April, and then she sold half as many clips in May. How many clips did Natalia sell</code></pre>
+<p><code>altogether in April and May?</code>）。模型应扮演助手。开头的 <code>&lt;think&gt;</code> 标签已写在提示词里，因此模型应直接开始生成思考过程，用 <code>&lt;/think&gt;</code> 结束，然后在答案标签之间给出最终的符号答案，例如</p>
+<p><code>&lt;answer&gt; 4x + 10 &lt;/answer&gt;</code>。让模型生成 <code>&lt;answer&gt; &lt;/answer&gt;</code> 等标签，可以方便地解析输出并与标准答案比较，也可以在看到答案闭合标签 <code>&lt;/answer&gt;</code> 时停止生成。</p>
+<p>另一种方法是少样本提示。在向模型提出真正的问题之前，先放入几组问答示例。以下是 <code>r1_zero</code> 提示词的少样本版本。</p>
+<pre><code>A conversation between User and Assistant. The User asks a question, and the Assistant solves
+it. The Assistant first thinks about the reasoning process in the mind and then provides the
+User with the answer. The reasoning process is enclosed within &lt;think&gt; &lt;/think&gt; and the
+answer is enclosed within &lt;answer&gt; &lt;/answer&gt; tags, respectively, i.e., &lt;think&gt; reasoning
+process here &lt;/think&gt; &lt;answer&gt; answer here &lt;/answer&gt;.
+User: {question-1}
+Assistant: &lt;think&gt; {reasoning-1} &lt;/think&gt; &lt;answer&gt; {answer-1} &lt;/answer&gt;
+User: {question-2}
+Assistant: &lt;think&gt; {reasoning-2} &lt;/think&gt; &lt;answer&gt; {answer-2} &lt;/answer&gt;
+User: {question-3}
+Assistant: &lt;think&gt; {reasoning-3} &lt;/think&gt; &lt;answer&gt; {answer-3} &lt;/answer&gt;
+User: {question}
+Assistant: &lt;think&gt;</code></pre></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=5"><img src="cs336_spring2026_assignment5_alignment/p05.webp" width="612" height="792" alt="第 5 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-6" aria-labelledby="heading-6"><header class="page-heading"><h2 id="heading-6">第 6 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=6">英文原文</a></header><div class="page-body"><div class="translation"><p>少样本提示给模型提供了目标任务的几个样例，从而改善表现。开放基础模型报告的基准测试结果经常使用少样本提示，例如 <code>GSM8K</code> 在 <code>OLMo-2-0425-1B</code> 的模型卡中报告的结果使用了 8 个样例。我们也提供了 <code>r1_zero</code> 提示词的 3 样例版本，位于 <code>cs336_alignment/prompts/r1_zero_three_shot_gsm8k.prompt</code>，样例来自 OLMES 仓库。</p>
+<p>最后，我们将 <code>question_only</code> 提示词作为对照，提示词位于 <code>cs336_alignment/prompts/</code></p>
+<p><code>question_only.prompt</code>。</p>
+<pre><code>{question} Please put your final answer within \\boxed{{}}.</code></pre>
+<p>提示词名为 <code>question_only</code>。我们仍然要求将最终答案放在方框中，方便评分程序从回答中解析答案。下一节将详细介绍评分方法。</p>
+<h3>3.3 评分函数</h3>
+<p>模型生成回答后，需要判断答案是否正确。数学题附有标准答案，例如 <code>0.5</code>，但正确答案可能有多种写法，例如 <code>&lt;answer&gt; 1/2 &lt;/answer&gt;</code> 和 <code>The answer is 0.5</code>。因此，评分需要一个答案解析函数。它接收模型输出与已知标准答案，返回一个布尔值，表示模型输出是否正确。</p>
+<p>实验使用近期推理强化学习研究中采用的快速且较准确的答案解析器 [Z. Liu et al., 2025]。对于 <code>r1_zero</code> 提示词，奖励函数实现在</p>
+<p><code>cs336_alignment.drgrpo_grader.r1_zero_reward_fn</code>。由于 <code>question_only</code> 提示词没有要求模型使用 <code>&lt;think&gt;</code> 和 <code>&lt;answer&gt;</code> 标签，评估时应使用</p>
+<p>同一评分文件里的 <code>cs336_alignment.drgrpo_grader.question_only_reward_fn</code>。其中</p>
+<p><code>question_only</code> 解析器从 <code>\boxed{}</code> 中查找最终答案。这些函数返回总奖励、格式奖励和答案奖励。后两项分别表示回答是否符合预期格式，以及解析得到的答案是否正确。有些研究给格式正确但答案错误的回答部分分数，即非零的总奖励。本实验的总奖励直接取答案奖励，格式奖励仅用于日志。</p>
+<p>这些奖励函数要求 <code>ground_truth</code> 参数只包含答案。<code>GSM8K</code> 数据集中的标准回答还包含 <code>{rationale} ####</code></p>
+<p><code>{answer}</code>。提取答案时，按 <code>####</code> 拆分字符串并去除两端的空白。</p>
+<h3>3.4 实验</h3>
+<p>现在可以评估基础模型在不同提示下的表现。</p>
+<p>生成超参数。 生成回答时使用温度 1.0，top-p 为 1.0，最大生成长度为 512。<code>r1_zero</code> 提示词要求模型用字符串 <code>&lt;/</code></p>
+<p><code>answer&gt;</code> 结尾，因此可以让 vLLM 在模型输出该字符串时停止生成。</p>
+<pre><code><span class="syntax-comment"># Based on Dr. GRPO: stop when the model completes its answer</span>
+<span class="syntax-comment"># https://github.com/sail-sg/understand-r1-zero/blob/</span>
+<span class="syntax-comment">#   c18804602b85da9e88b4aeeb6c43e2f08c594fbc/train_zero_math.py#L167</span>
+sampling_params[<span class="syntax-string">'stop'</span>] = [<span class="syntax-string">"&lt;/answer&gt;"</span>]
+sampling_params[<span class="syntax-string">'include_stop_str_in_output'</span>] = <span class="syntax-keyword">True</span></code></pre>
+<p>此停止字符串仅用于 <code>r1_zero</code> 和 <code>r1_zero_three_shot</code> 提示词。<code>question_only</code> 提示词无需设置它。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=6"><img src="cs336_spring2026_assignment5_alignment/p06.webp" width="612" height="792" alt="第 6 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-7" aria-labelledby="heading-7"><header class="page-heading"><h2 id="heading-7">第 7 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=7">英文原文</a></header><div class="page-body"><div class="translation"><h4>题目（<code>prompting_baselines</code>）· 在 <code>GSM8K</code> 上运行 <code>OLMo-2-0425-1B</code>（5 分）</h4>
+<p>(a) 编写脚本，评估 <code>OLMo-2-0425-1B</code> 在 <code>GSM8K</code> 上的表现。使用零样本</p>
+<p><code>question_only</code>、零样本 <code>r1_zero</code> 和少样本 <code>r1_zero_three_shot</code> 提示词进行评估。</p>
+<p>然后运行脚本并观察输出。对每种提示词，统计模型生成的回答分别有多少属于以下三类：(1) 答案正确，格式奖励与答案奖励均为 1；(2) 格式奖励为 1，答案奖励为 0；(3) 两项奖励均为 0。查看第 2 类中至少 10 个样例，有多少输出实际正确，却被解析器误判？第 3 类呢？</p>
+<p>提交要求：提交几句分析、评估指标，以及若干提示词与回答的示例。</p>
+<p>(b) 观察模型输出，总结模型在每种提示词下的行为。比方说，</p>
+<p>如果希望模型回答问题，仅给出问题是否足够？除了回答问题，模型还表现出哪些行为？零样本 <code>r1_zero</code> 与少样本 <code>r1_zero_three_shot</code> 提示词分别如何影响模型的行为？</p>
+<p>提交要求：提交几句分析，并附上支持结论的样例。</p>
+<h3>4 组相对策略优化</h3>
+<p>评估只用提示词时的模型表现后，我们将通过训练来改进结果。具体目标是提高模型准确率，也就是最大化其期望奖励。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p07-10.webp" alt="公式：𝐽𝜃= 𝐸𝑥∼𝜌𝐸𝑦∼𝜋𝜃(𝑦| 𝑥)[𝑟(𝑦| 𝑥)],
+(1)" width="344" height="22" loading="lazy" decoding="async">
+<p>其中，<code>𝜌</code> 是定义在提示词或问题 <code>𝑥</code> 上的任务分布，<code>𝜋</code> <code>𝜃</code> 表示模型，<code>𝑦</code> 表示对 <code>𝑥</code> 采样得到的回答或解答，<code>𝑟(𝑦|</code> <code>𝑥)</code> 表示 <code>𝑦</code> 是否正确回答了 <code>𝑥</code>。我们把 <code>𝑟</code> 称为奖励函数。此前课程研究的预训练目标是交叉熵损失 <code>𝐸</code> <code>𝑥∼𝒟︀</code> <code>[−log 𝜋</code> <code>𝜃</code> <code>(𝑥)]</code>，其样本来自数据集 <code>𝒟︀</code>。准确率目标则需要对模型自身生成的样本取期望，因此要用强化学习（RL）进行优化。大致流程是从模型采样回答，用评分函数评分，再强化正确的回答。强化学习往往耗时且难做，本作业会探索如何加快训练并提高稳定性。</p>
+<p>强化学习需要从模型采样，采样时采用的提示词会影响训练动态。语言模型研究发现，在使用思维链推理提示时，对能力较强的基础模型进行强化学习可以显著改善推理能力 [OpenAI et al., 2024; DeepSeek-AI et al., 2025]。本作业将探讨强化学习的核心算法，也会研究它与思维链提示等语言建模技术如何相互作用。</p>
+<h3>4.1 推导同策略 GRPO</h3>
+<p>我们先探讨强化学习的数学基础，再推导训练语言模型时常用的组相对策略优化算法（GRPO）[Z. Shao et al., 2024]。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=7"><img src="cs336_spring2026_assignment5_alignment/p07.webp" width="612" height="792" alt="第 7 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-8" aria-labelledby="heading-8"><header class="page-heading"><h2 id="heading-8">第 8 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=8">英文原文</a></header><div class="page-body"><div class="translation"><p>我们的演讲非常基于一些更深入地贯穿这些概念的伟大资源:OpenAI的《在深RL中旋转》[J. Achiam,2018年]和Nathan Lambert的《从人类反馈中学习强化知识》[N. Lambert, 2024年]。</p>
+<h3>4.1.1 将语言模型视作策略</h3>
+<p>通常，强化学习中的策略接收状态 <code>𝑠</code> <code>𝑡</code>，输出动作 <code>𝑎</code> <code>𝑡</code>。执行动作后，获得奖励 <code>𝑟</code> <code>𝑡</code> <code>= 𝑟(𝑠</code> <code>𝑡</code> <code>, 𝑎</code> <code>𝑡</code> <code>)</code>，并从下一状态分布 <code>𝑠</code> <code>𝑡+1</code> <code>∼next_state(𝑠</code> <code>𝑡</code> <code>, 𝑎</code> <code>𝑡</code> <code>)</code> 采样后续状态。强化学习的目标是优化策略，使它获得较高奖励。</p>
+<p>一个因果语言模型( LM) <code>𝜋</code> <code>𝜃</code> 有参数 <code>𝜃</code> 定义下一个符号上的概率分布 <code>𝑦</code> <code>𝑡</code> 给当前文本前缀 <code>𝑦</code> <code>&lt;𝑡</code> <code>= (𝑦</code> <code>1</code> <code>, …, 𝑦</code> <code>𝑡−1</code> <code>)</code> 因此，在RL方面，我们可以想到下一个标志 <code>𝑦</code> <code>𝑡</code> 作为我们的行动 <code>𝑎</code> <code>𝑡</code> 和当前文本前缀 <code>𝑦</code> <code>&lt;𝑡</code> 作为国家 <code>𝑠</code> <code>𝑡</code> 因此,LM是一个绝对的划时代政策</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p08-04.webp" alt="公式：𝑎𝑡∼𝜋𝜃(⋅| 𝑠𝑡), 𝜋𝜃(𝑎𝑡| 𝑠𝑡) = [softmax (𝑓𝜃(𝑠𝑡))]𝑎𝑡.
+(2)" width="387" height="24" loading="lazy" decoding="async">
+<p>在以策略梯度优化政策时，我们需要两种原始行动:</p>
+<ol>
+<li>从政策中取样:从上面的绝对分布中提取行动<code>𝑎</code><code>𝑡</code>;</li>
+<li>校准一个动作的日志:评价<code>log 𝜋</code><code>𝜃</code><code>(𝑎</code><code>𝑡</code><code>|</code><code>𝑠</code><code>𝑡</code><code>)</code>.</li>
+</ol>
+<p>一般来说，在使用LLMS进行RL时,<code>𝑠</code><code>𝑡</code>是迄今为止制作的部分完成/解决，每个<code>𝑎</code><code>𝑡</code>是解决方案的下一个标志;插曲结束于一个文本结尾的符号像<code>&lt;|</code>被释放时。</p>
+<p><code>end_of_text|&gt;</code>,或者<code>&lt;/answer&gt;</code>,在我们<code>r1_zero</code>迅速的情况下。</p>
+<h3>4.1.2 轨迹</h3>
+<p>在强化学习方面，我们从一些起始分配<code>𝑠</code><code>0</code><code>∼𝜌</code>抽取了政策<code>𝑎</code><code>𝑡</code>中的动作<code>𝜋</code><code>𝜃</code>,根据一些下一个分配<code>𝑠</code><code>𝑡+1</code><code>∼next_state(𝑠</code><code>𝑡</code><code>, 𝑎</code><code>𝑡</code><code>)</code>向下一个状态过渡，然后重复一遍。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p08-12.webp" alt="公式：𝜏= (𝑠0, 𝑎0, 𝑠1, 𝑎1, …, 𝑠𝑇, 𝑎𝑇),
+(3)" width="340" height="20" loading="lazy" decoding="async">
+<p>其中<code>𝑇</code>为轨迹长度，即<code>𝑎</code><code>𝑇</code>为文字尾音符，或者我们已经达到符号生成的最大预算。</p>
+<p>就我们来说 <code>𝑠</code> <code>0</code> <code>∼𝜌</code> 我们的提示 <code>𝑥</code> 包含我们想要解决的数学问题( 可能用 CoT 提示或数发来) 。 从此前缀开始，我们逐个对符号进行抽样，下一个状态是旧前缀与释放的符号相组合，或者 <code>𝑠</code> <code>𝑡+1</code> <code>= (𝑠</code> <code>𝑡</code> <code>, 𝑎</code> <code>𝑡</code> <code>)</code> . 轨迹也称为事件或展开;我们将交替使用这些术语。</p>
+<h3>4.1.3 奖励与回报</h3>
+<p>强化学习中的标量奖励 <code>𝑟</code> <code>𝑡</code> <code>= 𝑟(𝑠</code> <code>𝑡</code> <code>, 𝑎</code> <code>𝑡</code> <code>)</code> 用于衡量在状态 <code>𝑠</code> <code>𝑡</code> 下采取的动作的即时质量。对于数学应用题这样的可验证任务，从中间推理步骤得到的奖励为零。输出最终答案时，才会在终止动作上得到可验证奖励。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p08-17-full.webp" alt="公式：𝑟𝑇= 𝑟(𝑠𝑇, 𝑎𝑇) ≔{1 if trajectory 𝜏 matches the ground-truth according to our reward function 0 otherwise
+. (4)" width="510" height="31" loading="lazy" decoding="async">
+<p>本作业中，如果最终答案正确，<code>𝑟</code> <code>𝑇</code> 取 1，否则取 0。回报 <code>𝑅(𝜏)</code> 汇总整条轨迹上的奖励，在这里就等于 <code>𝑟</code> <code>𝑇</code>。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=8"><img src="cs336_spring2026_assignment5_alignment/p08.webp" width="612" height="792" alt="第 8 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-9" aria-labelledby="heading-9"><header class="page-heading"><h2 id="heading-9">第 9 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=9">英文原文</a></header><div class="page-body"><div class="translation"><p>代理人的目标是最大限度地实现预期回报</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p09-01.webp" alt="公式：𝐽𝜃= 𝐸𝜏∼𝜋𝜃[𝑟(𝜏)],
+(5)" width="312" height="22" loading="lazy" decoding="async">
+<p>其中<code>𝜏∼𝜋</code> <code>𝜃</code> 是指我们第一次抽样<code>𝑠</code> <code>0</code> <code>∼𝜌</code> 的轨迹分布，然后我们从政策和下一个状态分布的下一个状态中抽取行动。就我们而言，这意味着首先从我们的数据集中抽取我们的数学问题<code>𝑥∼𝜌</code>,然后从我们的数据集中抽取词元，直到我们的反应结束为止，我们可以通过<code>𝑦∼𝜋</code> <code>𝜃</code> <code>(𝑦|</code> <code>𝑥)</code>来表示这一过程。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p09-03-full.webp" alt="公式：𝜃∗= arg max 𝜃
+𝐽𝜃.
+(6)" width="309" height="26" loading="lazy" decoding="async">
+<h3>4.1.4 策略梯度</h3>
+<p>我们现在有了需要学习的RL算法的标记和定义。 在任务剩下的时间里，我们将坚持语言模型的标记<code>(𝑥, 𝑦)</code>,而不是状态记号<code>𝑠</code><code>𝑡</code>和行动<code>𝑎</code><code>𝑡</code> 。</p>
+<p>回顾一下，我们要优化的是模型的期望奖励，也就是准确率，其定义如下。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p09-08.webp" alt="公式：𝐽𝜃= 𝐸𝑥∼𝜌𝐸𝑦∼𝜋𝜃(𝑦| 𝑥)[𝑟(𝑦| 𝑥)],
+(7)" width="344" height="22" loading="lazy" decoding="async">
+<p><code>𝑟(𝑦|</code> <code>𝑥)</code> 表示反应<code>𝑦</code>是否正确以便迅速<code>𝑥</code> 。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p09-10.webp" alt="公式：𝜃𝑘+1 = 𝜃𝑘+ 𝛼∇𝜃𝐽𝜃𝑘,
+(8)" width="320" height="22" loading="lazy" decoding="async">
+<p>但是要做到这一点，我们需要能够 估计梯度 <code>∇</code> <code>𝜃</code> <code>𝐽</code> <code>𝜃</code> <code>𝑘</code> 将这一梯度改写为对样本的期待，将产生一种被称为“REINFORCE策略梯度”的表达式，该梯度以REINFORCE文件[R. J. Williams,1992]命名。我们尤其会看到，我们可以将梯度改写如下:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p09-12.webp" alt="公式：∇𝜃𝐸𝑥∼𝜌𝐸𝑦∼𝜋𝜃(𝑦| 𝑥)[𝑟(𝑦| 𝑥)] = 𝐸𝑥∼𝜌𝐸𝑦∼𝜋𝜃(𝑦| 𝑥)[𝑟(𝑦| 𝑥)∇𝜃log 𝜋𝜃(𝑦| 𝑥)].
+(9)" width="444" height="22" loading="lazy" decoding="async">
+<p>在走过衍生之前，请注意，这个表达意味着直观算法(REINFORCE): 我们可以对问题进行抽样 <code>𝑥</code> 从我们的数据集，样本答复 <code>𝑦</code> 从我们的模型，计算平均 <code>𝑟(𝑦|</code> <code>𝑥)∇</code> <code>𝜃</code> <code>log 𝜋</code> <code>𝜃</code> <code>(𝑦|</code> <code>𝑥)</code> 在这些样本上，然后采取梯度步骤。 <code>𝑟(𝑦|</code> <code>𝑥)∇</code> <code>𝜃</code> <code>log 𝜋</code> <code>𝜃</code> <code>(𝑦|</code> <code>𝑥)</code> 说我们应该提高对数概率 反应。 <code>𝑦</code> 将受高额的报酬, <code>𝑟(𝑦|</code> <code>𝑥)</code> . 如果我们重复这一程序，采取多个梯度步骤，我们有一个基本的强化学习训练循环。</p>
+<p>为了得出REINFORCE策略梯度，我们可以使用对数衍生法(回顾<code>log 𝑓(𝑥)</code>的衍生词是<code>𝑓</code><code>′</code><code>𝑥</code><code>𝑓(𝑥)</code>):</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p09-15.webp" alt="公式：∇𝜃𝜋𝜃(𝑦| 𝑥) = 𝜋𝜃(𝑦| 𝑥)∇𝜃log 𝜋𝜃(𝑦| 𝑥).
+(10)" width="366" height="20" loading="lazy" decoding="async">
+<p>直接应用此身份可产生预期结果:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p09-17-full.webp" alt="公式：∇𝜃𝜋𝜃(𝑦| 𝑥)𝑟(𝑦| 𝑥)
+(11) ∇𝜃𝐸𝑦∼𝜋𝜃(𝑦| 𝑥)[𝑟(𝑦| 𝑥)] = ∑ 𝑦" width="419" height="29" loading="lazy" decoding="async">
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p09-20-full.webp" alt="公式：= ∑ 𝜋𝜃(𝑦| 𝑥)∇𝜃log 𝜋𝜃(𝑦| 𝑥)𝑟(𝑦| 𝑥)
+(12) 𝑦 = 𝐸𝑦∼𝜋𝜃(𝑦| 𝑥)[𝑟(𝑦| 𝑥)∇𝜃log 𝜋𝜃(𝑦| 𝑥)].
+(13)" width="306" height="51" loading="lazy" decoding="async">
+<p>请注意，在这些方程式中，我们省略了预期值高于提示值<code>𝐸</code><code>𝑥∼𝜌</code>,因为<code>∇</code><code>𝜃</code>和<code>𝐸</code><code>𝑥∼𝜌</code>可以互换。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=9"><img src="cs336_spring2026_assignment5_alignment/p09.webp" width="612" height="792" alt="第 9 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-10" aria-labelledby="heading-10"><header class="page-heading"><h2 id="heading-10">第 10 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=10">英文原文</a></header><div class="page-body"><div class="translation"><p>给定一批提示词 <code>𝑥</code> <code>(1)</code> <code>, …, 𝑥</code> <code>(𝐵)</code> <code>∼</code></p>
+<p><code>iid</code> <code>𝜌</code>，并对每个提示词采样 <code>𝐺</code> 个回答 <code>𝑦</code> <code>(𝑖,𝑗)</code> <code>∼</code></p>
+<p><code>iid</code> <code>𝜋</code> <code>𝜃</code> <code>(𝑦|</code> <code>𝑥</code> <code>(𝑖)</code> <code>)</code>，可得到下列策略梯度的样本估计量。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p10-03-full.webp" alt="公式：𝐺 𝐵 ∑ 𝑟(𝑦(𝑖,𝑗) | 𝑥(𝑖))∇𝜃log 𝜋𝜃(𝑦(𝑖,𝑗) | 𝑥(𝑖)),
+(14) 𝑔←
+1
+𝐵𝐺∑ 𝑖=1 𝑗=1" width="396" height="40" loading="lazy" decoding="async">
+<p>此估计量给奖励较高的回答增加权重。接下来从这一基本策略梯度估计量出发，逐步修改并得到 GRPO。</p>
+<h3>4.1.5 基线</h3>
+<p>基本 REINFORCE 策略梯度估计量的期望等于 <code>∇</code> <code>𝜃</code> <code>𝐽</code> <code>𝜃</code>，但其方差很大，容易使强化学习不稳定。加入基线是降低方差、稳定训练的一种方法。</p>
+<p>基线的形式可以很复杂。最简单的做法是从奖励中减去常数 <code>𝑏</code>。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p10-14.webp" alt="公式：𝐸𝑥∼𝜌𝐸𝑦∼𝜋𝜃(𝑦| 𝑥)[(𝑟(𝑦| 𝑥) −𝑏)∇𝜃log 𝜋𝜃(𝑦| 𝑥)].
+(15)" width="383" height="22" loading="lazy" decoding="async">
+<p>例如，减去 <code>𝑏= 0.5</code>，且奖励 <code>𝑟</code> 是二值的（答对为 1，答错为 0）。用该估计量时，先从模型采样回答，再提高正确回答的权重（权重为 <code>0.5</code>），降低错误回答的权重（权重为 <code>−0.5</code>）。原估计量给正确回答的权重为 <code>1</code>，给错误回答的权重为 <code>0</code>，所以错误回答对更新没有贡献。</p>
+<p>这里的关键结论是，减去基线 <code>𝑏</code> 不会改变估计量的期望，前提是 <code>𝑏</code> 与动作或回答 <code>𝑦</code> 无关。例如，基线可以是常数、<code>𝑥</code> 的函数或策略的函数。只要 <code>𝑏</code> 不依赖 <code>𝑦</code>，从估计量中减去它就不改变期望。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p10-17.webp" alt="公式：𝐸𝑥∼𝜌𝐸𝑦∼𝜋𝜃(𝑦| 𝑥)[(𝑟(𝑦| 𝑥) −𝑏)∇𝜃log 𝜋𝜃(𝑦| 𝑥)] = 𝐸𝑥∼𝜌𝐸𝑦∼𝜋𝜃(𝑦| 𝑥)[𝑟(𝑦| 𝑥)∇𝜃log 𝜋𝜃(𝑦| 𝑥)].
+(16)" width="488" height="22" loading="lazy" decoding="async">
+<p>这一结论直接来自下列恒等式。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p10-19.webp" alt="公式：𝐸𝑦∼𝜋𝜃(𝑦| 𝑥)[∇𝜃log 𝜋𝜃(𝑦| 𝑥)] = ∇𝜃𝐸𝑦∼𝜋𝜃(𝑦| 𝑥)[1] = 0,
+(17)" width="395" height="22" loading="lazy" decoding="async">
+<p>其中第一步是反向使用前面介绍的对数导数技巧。</p>
+<p>基线会保持估计量的期望，但可能增大或减小方差。为了说明这里的方差具体指什么，先将策略梯度估计量写成样本均值。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p10-22-full.webp" alt="公式：1
+𝑛∑𝑛 𝐸[𝑍2 𝑖]−𝐸[𝑍𝑖]2" width="157" height="32" loading="lazy" decoding="async">
+<p><code>𝑖=1</code> <code>𝑍</code> <code>𝑖</code>，其中每个 <code>𝑍</code> <code>𝑖</code> 是表达式 <code>(𝑟(𝑦|</code> <code>𝑥) −𝑏)∇</code> <code>𝜃</code> <code>log 𝜋</code> <code>𝜃</code> <code>(𝑦|</code> <code>𝑥)</code> 在样本 <code>(𝑥, 𝑦)</code> 上的取值。估计量的方差为</p>
+<p><code>𝑛</code>。下面的题目将探讨基线在什么情况下会增大或减小方差。</p>
+<h4>题目（<code>baseline_calcs</code>）· 计算策略梯度估计量的方差（5 分）</h4>
+<p>设 <code>𝜋</code> <code>𝜃</code> 是二元动作空间 <code>𝒜︀= {0, 1}</code> 上的策略，满足 <code>𝜋</code> <code>𝜃(𝐴=1)</code> <code>= 𝑝= 𝜎(𝜃)</code>，其中 <code>𝜎</code> 表示 sigmoid 函数 <code>𝜎(𝜃) =</code> <code>1</code> <code>1+𝑒</code> <code>−𝜃</code>。奖励函数将奖励 <code>1</code> 分配给动作 <code>𝐴= 1</code>，其他动作获得 <code>0</code>，即 <code>𝑟(𝐴) = 𝟙{𝐴= 1}</code>。</p>
+<p>(a) 设策略梯度估计量如下。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p10-30-full.webp" alt="公式：𝑛 𝑟(𝐴𝑖)∇𝜃log 𝜋𝜃(𝐴𝑖)
+(18) 1
+𝑛∑ 𝑖=1" width="299" height="40" loading="lazy" decoding="async"></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=10"><img src="cs336_spring2026_assignment5_alignment/p10.webp" width="612" height="792" alt="第 10 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-11" aria-labelledby="heading-11"><header class="page-heading"><h2 id="heading-11">第 11 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=11">英文原文</a></header><div class="page-body"><div class="translation"><p>给定 <code>𝑛</code> 个样本 <code>𝐴</code> <code>𝑖</code> <code>∼</code></p>
+<p><code>iid</code> <code>𝜋</code> <code>𝜃</code>，该估计量的方差是多少？</p>
+<p>提交要求：提交用 <code>𝑛</code> 和 <code>𝑝</code> 表示的表达式，并附推导过程。</p>
+<p>(b) 设经过基线调整的策略梯度估计量如下。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p11-04-full.webp" alt="公式：𝑛 (𝑟(𝐴𝑖) −𝑏)∇𝜃log 𝜋𝜃(𝐴𝑖)
+(19) 1
+𝑛∑ 𝑖=1" width="312" height="40" loading="lazy" decoding="async">
+<p>给定 <code>𝑛</code> 个样本 <code>𝐴</code> <code>𝑖</code> <code>∼</code></p>
+<p><code>iid</code> <code>𝜋</code> <code>𝜃</code>，该估计量的方差是多少？</p>
+<p>提交要求：提交用 <code>𝑛</code>、<code>𝑏</code> 和 <code>𝑝</code> 表示的表达式，并附推导与简要讨论。</p>
+<p>(c) 代入「总体均值」基线 <code>𝑏= 𝑝</code> 后，方差是多少？</p>
+<p>与未经基线调整的策略梯度估计量相比，方差总是更小还是总是更大，抑或两种情况都可能出现，取决于 <code>𝑝</code>？</p>
+<h4>GRPO 的基线</h4>
+<p>GRPO 的第一个组成部分是采用「组均值」基线。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p11-15-full.webp" alt="公式：𝐺 𝐵 ∑ (𝑟(𝑦(𝑖,𝑗) | 𝑥(𝑖)) −𝜇𝑖)∇𝜃log 𝜋𝜃(𝑦(𝑖,𝑗) | 𝑥(𝑖))
+(20) 𝑔←
+1
+𝐵𝐺∑ 𝑖=1 𝑗=1" width="410" height="40" loading="lazy" decoding="async">
+<p><code>𝜇</code><code>𝑖</code><code>=</code><code>1</code></p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p11-23.webp" alt="公式：𝐺∑𝐺" width="38" height="24" loading="lazy" decoding="async">
+<p><code>𝑗=1</code> <code>𝑟(𝑦</code> <code>(𝑖,𝑗)</code> <code>|</code> <code>𝑥</code> <code>(𝑖)</code> <code>)</code>，即模型对提示词 <code>𝑥</code> <code>(𝑖)</code> 的平均奖励。虽然 <code>𝜇</code> <code>𝑖</code> 依赖回答 <code>𝑦</code>，期望仍只会乘上一个缩放因子 <code>𝐺−1</code>。</p>
+<p><code>𝐺</code>。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p11-26-full.webp" alt="公式：𝐺 (𝑟(𝑦(𝑗) | 𝑥) −𝜇𝑖)∇𝜃log 𝜋𝜃(𝑦(𝑗) | 𝑥)]
+(21) 𝐸𝑦(1),…,𝑦(𝐺)∼𝜋𝜃(𝑦| 𝑥)[ 1 𝐺∑ 𝑗=1 𝐺 = 1 𝐸𝑦(2),…,𝑦(𝐺)∼𝜋𝜃(𝑦| 𝑥)[𝐸𝑦(1)∼𝜋𝜃(𝑦| 𝑥)[(𝑟(𝑦(1) | 𝑥) −𝜇𝑖)∇𝜃log 𝜋𝜃(𝑦(1) | 𝑥)]] (22) 𝐺∑ 𝑗=1 𝐺 = 1 𝐸𝑦(1)∼𝜋𝜃(𝑦| 𝑥)[(𝑟(𝑦(1) | 𝑥) −1 𝐺∑ 𝐺𝑟(𝑦(1) | 𝑥))∇𝜃log 𝜋𝜃(𝑦(1) | 𝑥)]
+(23) 𝑗=1 = 𝐺−1 𝐺
+𝐸𝑦∼𝜋𝜃(𝑦| 𝑥)[𝑟(𝑦| 𝑥)∇𝜃log 𝜋𝜃(𝑦| 𝑥)].
+(24)" width="505" height="152" loading="lazy" decoding="async">
+<p>减去组均值的奖励通常称为优势，表示这次轨迹采样相对于平均奖励的优势大小。</p>
+<h3>4.1.6 优势归一化</h3>
+<p>减去组均值后，GRPO 再将结果除以组内标准差。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p11-47-full.webp" alt="公式：𝐺 𝐵 𝑟(𝑦(𝑖,𝑗) | 𝑥(𝑖)) −𝜇𝑖 ∑ ∇𝜃log 𝜋𝜃(𝑦(𝑖,𝑗) | 𝑥(𝑖)),
+(25) 𝑔←
+1
+𝐵𝐺∑ std𝑖 𝑖=1 𝑗=1" width="409" height="42" loading="lazy" decoding="async">
+<p><code>2</code>（默认的 <code>torch.std</code> 函数使用的样本标准差表达式略有</p>
+<p>其中 <code>std</code> <code>𝑖</code> <code>= √</code> <code>1</code></p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p11-58-full.webp" alt="公式：𝐺∑𝐺 𝑗=1 (𝑟(𝑦(𝑖,𝑗) | 𝑥(𝑖)) −𝜇𝑖)" width="145" height="26" loading="lazy" decoding="async">
+<p>不同，因为它进行了偏差校正。实现时使用默认的 <code>torch.std</code>。除以标准差会改变估计量的期望，所以此时的更新不再是针对原目标 <code>𝐽</code> <code>𝜃</code>（期望奖励）的梯度上升。可以将此改动看作提高稳定性的技巧。假设各梯度向量独立同分布且服从高斯分布，</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=11"><img src="cs336_spring2026_assignment5_alignment/p11.webp" width="612" height="792" alt="第 11 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-12" aria-labelledby="heading-12"><header class="page-heading"><h2 id="heading-12">第 12 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=12">英文原文</a></header><div class="page-body"><div class="translation"><p>除以组内标准差可使各组的梯度更新具有大致相同的范数。下一节将进一步讨论优势的归一化。</p>
+<h3>4.1.7 序列归一化</h3>
+<p>GRPO 还有一个似乎沿用自早期 LLM-PPO 实现的处理，称为序列归一化。回顾目前得到的策略梯度估计量，我们已将 <code>log 𝜋</code> <code>𝜃</code> <code>(𝑦</code> <code>(𝑖,𝑗)</code> <code>|</code> <code>𝑥</code> <code>(𝑖)</code> <code>)</code> 展开为在各时间步上的求和。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p12-03-full.webp" alt="公式：len(𝑦(𝑖,𝑗)) 𝐺 𝐵 𝑟(𝑦(𝑖,𝑗) | 𝑥(𝑖)) −𝜇𝑖 ∑ ∇𝜃
+∑ log 𝜋𝜃(𝑦(𝑖,𝑗) 𝑡
+| 𝑥(𝑖), 𝑦(𝑖,𝑗) &lt;𝑡).
+(26) 𝑔←
+1
+𝐵𝐺∑ std𝑖 𝑖=1 𝑗=1 𝑡=1" width="443" height="43" loading="lazy" decoding="async">
+<p>GRPO 加入一个按序列长度归一化的额外因子。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p12-18-full.webp" alt="公式：len(𝑦(𝑖,𝑗)) 𝐺 𝐵 𝑟(𝑦(𝑖,𝑗) | 𝑥(𝑖)) −𝜇𝑖 ∑ .
+(27) ∇𝜃 log 𝜋𝜃(𝑦(𝑖,𝑗) 𝑡
+| 𝑥(𝑖), 𝑦(𝑖,𝑗) &lt;𝑡) 𝑔←
+1
+𝐵𝐺∑ 1
+len(𝑦(𝑖,𝑗))
+∑ std𝑖 𝑖=1 𝑗=1 𝑡=1 ( )" width="476" height="49" loading="lazy" decoding="async">
+<p>这一改动进一步改变了期望。不同序列里的词元不再具有相同权重，较长序列里的词元权重低于较短序列里的词元。下一节会讨论这一选择并做消融实验。这里先实现原论文提出的标准 GRPO，因此包含序列归一化。</p>
+<h3>4.1.8 汇总推导结果</h3>
+<p>GRPO 还有一个部分叫作裁剪式重要性重加权，作业稍后介绍离策略强化学习时会讨论。离策略强化学习对每个推理批次执行多次梯度更新，从而加快训练。同策略强化学习对每个推理批次只更新一次。离策略的含义是，从第二次更新起，推理批次中的样本由过去版本的模型生成，与当前策略已有差异。重要性重加权修正梯度估计量，使它能使用这些旧样本。本节只做同策略强化学习，暂时无需重要性重加权。</p>
+<p>现在已具备实现同策略 GRPO 的各个组件。具体步骤见算法 1。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=12"><img src="cs336_spring2026_assignment5_alignment/p12.webp" width="612" height="792" alt="第 12 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-13" aria-labelledby="heading-13"><header class="page-heading"><h2 id="heading-13">第 13 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=13">英文原文</a></header><div class="page-body"><div class="translation"><h4>算法 1 · 同策略组相对策略优化（GRPO）</h4>
+<p>输入：初始策略模型 <code>𝜋</code> <code>𝜃</code> <code>0</code>、奖励函数 <code>𝑟</code>、任务分布或数据集 <code>𝜌</code>、学习率 <code>𝛼</code>。</p>
+<p>输出 <code>𝜋</code> <code>𝜃</code> 1 策略模型 <code>𝜋</code> <code>𝜃</code> <code>←𝜋</code> <code>𝜃</code> <code>0</code> 2 对 step = 1, …, <code>n_grpo_steps</code></p>
+<p>3 采样一批问题 <code>𝑥</code> <code>(1)</code> <code>, …, 𝑥</code> <code>(𝐵)</code> <code>∼</code></p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p13-04.webp" alt="公式：iid 𝜌" width="27" height="24" loading="lazy" decoding="async">
+<p>4 为每个问题采样 <code>𝐺</code> 个输出：<code>𝑦</code> <code>(𝑖,1)</code> <code>, …, 𝑦</code> <code>(𝑖,𝐺)</code> <code>∼</code></p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p13-06.webp" alt="公式：iid 𝜋𝜃(𝑦| 𝑥(𝑖))" width="75" height="26" loading="lazy" decoding="async">
+<p>计算同策略 GRPO 的策略梯度估计量。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p13-08-full.webp" alt="公式：len(𝑦(𝑖,𝑗)) 𝐺 𝐵 𝑟(𝑦(𝑖,𝑗) | 𝑥(𝑖)) −𝜇𝑖 ∑ ∇𝜃log 𝜋𝜃(𝑦(𝑖,𝑗) 𝑡
+| 𝑥(𝑖), 𝑦(𝑖,𝑗) &lt;𝑡),
+(28) 𝑔←
+1
+𝐵𝐺∑ 1
+len(𝑦(𝑖,𝑗))
+∑ std𝑖 𝑖=1 𝑗=1 𝑡=1" width="451" height="43" loading="lazy" decoding="async">
+<p>其中</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p13-23.webp" alt="公式：𝐺" width="16" height="15" loading="lazy" decoding="async">
+<p>5</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p13-25-full.webp" alt="公式：𝑟(𝑦(𝑖,𝑗) | 𝑥(𝑖))
+(29) 𝜇𝑖= 1 𝐺∑ 𝑗=1" width="314" height="37" loading="lazy" decoding="async">
+<p>表示组内均值，</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p13-30-full.webp" alt="公式：𝐺 2
+(30) std𝑖= (𝑟(𝑦(𝑖,𝑗) | 𝑥(𝑖)) −𝜇𝑖) 1
+𝐺∑ 𝑗=1 √" width="343" height="42" loading="lazy" decoding="async">
+<p>表示组内标准差。</p>
+<p>6 用选定的优化器更新 <code>𝜃</code>。下面给出随机梯度上升的更新式。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p13-39.webp" alt="公式：𝜃←𝜃+ 𝛼̂𝑔.
+(31)" width="283" height="18" loading="lazy" decoding="async">
+<h3>4.2 实现同策略 GRPO</h3>
+<h3>4.2.1 使用 Hugging Face 模型</h3>
+<p>之前的作业使用我们在 <code>cs336_basics</code> 中自行实现的语言模型，本作业直接用 Hugging Face 的 transformers 库加载预训练基础模型。也可以自己实现 Transformer 和预训练权重加载器，前提是其架构与 <code>OLMo-2-0425-1B</code> 一致。</p>
+<p>可通过下列起始代码加载 Hugging Face 模型与分词器，使用 <code>bfloat16</code> 和 FlashAttention-2 以节省内存。代码位于 <code>cs336_alignment/checkpoint.py</code>。</p>
+<pre><code><span class="syntax-keyword">import</span> torch
+<span class="syntax-keyword">from</span> transformers <span class="syntax-keyword">import</span> AutoModelForCausalLM, AutoTokenizer
+
+<span class="syntax-keyword">def</span> <span class="syntax-symbol">get_model_and_tokenizer</span>(model_id_or_dir: <span class="syntax-symbol">str</span>, device: <span class="syntax-symbol">str</span>):
+    model = AutoModelForCausalLM.<span class="syntax-symbol">from_pretrained</span>(
+        model_id_or_dir,
+        device_map=device,
+        torch_dtype=torch.<span class="syntax-symbol">bfloat16</span>,
+        attn_implementation=<span class="syntax-string">"eager"</span> <span class="syntax-keyword">if</span> device==<span class="syntax-string">'cpu'</span> <span class="syntax-keyword">else</span> <span class="syntax-string">"flash_attention_2"</span>,
+    )</code></pre></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=13"><img src="cs336_spring2026_assignment5_alignment/p13.webp" width="612" height="792" alt="第 13 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-14" aria-labelledby="heading-14"><header class="page-heading"><h2 id="heading-14">第 14 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=14">英文原文</a></header><div class="page-body"><div class="translation"><pre><code>    tokenizer = AutoTokenizer.<span class="syntax-symbol">from_pretrained</span>(model_id_or_dir)
+    <span class="syntax-keyword">return</span> model, tokenizer</code></pre>
+<p><code>model_id_or_directory</code>可以是类似<code>allenai/OLMo-2-0425-1B</code>的模型名称，也可以是通往目录的路径。 该目录一般是调用<code>save_pretrained</code>的结果，你可以调用它来保存训练有素的模型:</p>
+<pre><code><span class="syntax-comment"># Save the model weights</span>
+model.<span class="syntax-symbol">save_pretrained</span>(save_directory=output_dir)
+tokenizer.<span class="syntax-symbol">save_pretrained</span>(save_directory=output_dir)</code></pre>
+<p>首先，让我们实施一个帮助器功能，使用预先训练的示意器来表示输入提示和响应。 将提示和响应分开处理，而不添加特殊指示符，然后直接将它们装为<code>prompt_ids + response_ids</code>,没有EOS、BOS或分隔符。 我们还需要构建一个<code>response_mask</code>:一个与转动<code>labels</code>一致的布尔罩，即<code>True</code>,即标签符符来自响应的地方，以及<code>False</code>用于快速和粘贴位置。 我们将在训练循环中使用这个面具，以确保我们只计算响应符的损失。</p>
+<h4>题目（<code>tokenize_prompt_and_output</code>）· 对提示词与输出分词（1 分）</h4>
+<p>提交要求：可交付性:采用一种方法<code>tokenize_prompt_and_output</code>,将迅速和输出分别表示，将它们组合在一起，不插入特殊符号，并构建一个</p>
+<p><code>response_mask</code>. 建议采用以下接口:</p>
+<pre><code><span class="syntax-keyword">def</span> <span class="syntax-symbol">tokenize_prompt_and_output</span>(
+    prompt_strs: <span class="syntax-symbol">list</span>[<span class="syntax-symbol">str</span>],
+    output_strs: <span class="syntax-symbol">list</span>[<span class="syntax-symbol">str</span>],
+    tokenizer: PreTrainedTokenizer,
+) -&gt; <span class="syntax-symbol">dict</span>[<span class="syntax-symbol">str</span>, torch.<span class="syntax-symbol">Tensor</span>]:</code></pre>
+<p>切换快速和输出字符串，并构造一个与<code>labels</code>一致的面具，即用于响应符的1个，用于其他符的0个(即时或贴垫).</p>
+<p>参数</p>
+<ul>
+<li><code>prompt_strs: list[str]</code> 即时字符串列表。</li>
+<li><code>output_strs: list[str]</code> 输出字符串列表。</li>
+<li><code>tokenizer: PreTrainedTokenizer</code> 托肯尼泽用于标语化。</li>
+</ul>
+<p>返回值</p>
+<ul>
+<li><code>dict[str, torch.Tensor].</code> Let<code>prompt_and_output_lens</code>是一个列表，其中包含折叠分词的速记和输出字符串的长度。然后返回的字典应该有以下密钥:</li>
+<li><code>input_ids</code> <code>torch.Tensor</code> 形状<code>(batch_size, max(prompt_and_output_lens) - 1)</code> :标志化的即时和输出字符串，最后的代号被切掉。</li>
+<li><code>labels</code> <code>torch.Tensor</code> 形状<code>(batch_size, max(prompt_and_output_lens) - 1)</code>:转动的输入代号，即没有第一个代号的输入代号。</li>
+</ul></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=14"><img src="cs336_spring2026_assignment5_alignment/p14.webp" width="612" height="792" alt="第 14 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-15" aria-labelledby="heading-15"><header class="page-heading"><h2 id="heading-15">第 15 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=15">英文原文</a></header><div class="page-body"><div class="translation"><ul>
+<li><code>response_mask</code> <code>torch.Tensor</code>形状<code>(batch_size, max(prompt_and_output_lens) - 1)</code> :一个与<code>labels</code>对齐的面具，其值为1,其中对应的标签符号是响应的一部分，而0则另作别处。</li>
+</ul>
+<p>为了测试您的代码，执行 [ <code>adapters.run_tokenize_prompt_and_output</code> . 然后，进行测试 <code>uv run pytest -k test_tokenize_prompt_and_output</code> 并确保您的执行通过。</p>
+<p>一旦我们得到一个象征性的输入，我们可以通过模型如下:</p>
+<pre><code>input_ids = train_batch[<span class="syntax-string">"input_ids"</span>].<span class="syntax-symbol">to</span>(device)
+labels = train_batch[<span class="syntax-string">"labels"</span>].<span class="syntax-symbol">to</span>(device)
+logits = <span class="syntax-symbol">model</span>(input_ids).<span class="syntax-symbol">logits</span></code></pre>
+<p>使用这个语法，请执行以下方法，计算模型下响应的每端对数概率，这是计算我们策略梯度所需的原始方法。 在RL中，记录每端对数也往往有用，因此这个函数将包括一个</p>
+<p><code>return_token_entropy</code>选项你也需要执行。</p>
+<h4>题目（<code>get_response_log_probs</code>）· 回答的对数概率与熵（1 分）</h4>
+<p>提交要求：可交付性:实施一种方法<code>get_response_log_probs</code>,从一个因果语言模型中获得每位切换的有条件的对数概率(考虑到之前的符号),并可以选择该模型下一位切换分布的 ⁇ .</p>
+<p>可采用以下接口。</p>
+<pre><code><span class="syntax-keyword">def</span> <span class="syntax-symbol">get_response_log_probs</span>(
+    model: PreTrainedModel,
+    input_ids: torch.<span class="syntax-symbol">Tensor</span>,
+    labels: torch.<span class="syntax-symbol">Tensor</span>,
+    return_token_entropy: <span class="syntax-symbol">bool</span> = <span class="syntax-keyword">False</span>,
+) -&gt; <span class="syntax-symbol">dict</span>[<span class="syntax-symbol">str</span>, torch.<span class="syntax-symbol">Tensor</span>]:</code></pre>
+<p>参数</p>
+<ul>
+<li><code>model: PreTrainedModel</code> 用于打分的HuggingFace模型(如果不应计算梯度，则放在正确的装置和推理模式上).</li>
+<li><code>input_ids: torch.Tensor</code>形状<code>(batch_size, sequence_length)</code>,由您分词方法生成的缩写即时 + 响应符号。</li>
+<li><code>labels: torch.Tensor</code>形状<code>(batch_size, sequence_length)</code>,由您标志化方法生成的标签。</li>
+<li><code>return_token_entropy: bool</code> 如果<code>True</code>,也返回每根 ⁇ .</li>
+</ul>
+<p>返回值</p>
+<ul>
+<li><code>dict[str, torch.Tensor].</code></li>
+<li><code>&quot;log_probs&quot;</code>形状<code>(batch_size, sequence_length)</code>,有条件的对数概率<code>log 𝑝</code> <code>𝜃</code> <code>(𝑥</code> <code>𝑡</code> <code>|</code> <code>𝑥</code> <code>&lt;𝑡</code> <code>)</code> .</li>
+<li><code>&quot;token_entropy&quot;</code>可选，形状<code>(batch_size, sequence_length)</code>,每个位置的每根 ⁇ (仅存在于<code>return_token_entropy=True</code>).</li>
+</ul></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=15"><img src="cs336_spring2026_assignment5_alignment/p15.webp" width="612" height="792" alt="第 15 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-16" aria-labelledby="heading-16"><header class="page-heading"><h2 id="heading-16">第 16 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=16">英文原文</a></header><div class="page-body"><div class="translation"><p>为测试代码，实现 [ <code>adapters.run_get_response_log_probs</code> ]，然后运行 <code>uv run pytest</code></p>
+<p><code>-k test_get_response_log_probs</code>，确认测试通过。</p>
+<h3>4.2.2 在强化学习循环中使用 vLLM</h3>
+<p>在我们的RL循环中，我们也需要推出。 我们使用的具体配置是将Hugging Face模型和优化器放在一个GPU上进行训练，并将vLLM(包括模型和kv缓存)放在另一个GPU上。 因此，除了上一节描述的vLLM初始化和生成功能外，我们还需要在两个设备之间同步权重，然后在每一个推理步骤中进行。我们描述下面的重量同步代码，该代码在<code>cs336_alignment/vllm_utils.py</code>中可以使用。</p>
+<pre><code><span class="syntax-symbol">@dataclass</span>
+<span class="syntax-keyword">class</span> <span class="syntax-symbol">VLLMServer</span>:
+    gpu: <span class="syntax-symbol">int</span> = <span class="syntax-number">1</span> <span class="syntax-comment"># Run training on gpu 0 and inference on gpu 1</span>
+
+    <span class="syntax-comment"># Create the NCCL weight-transfer group between the training GPU and vLLM.</span>
+    <span class="syntax-keyword">def</span> <span class="syntax-symbol">init_weight_sync</span>(<span class="syntax-symbol">self</span>, policy_device: <span class="syntax-symbol">str</span>): ...
+
+    <span class="syntax-comment"># Copy the current Hugging Face policy weights into the vLLM server and</span>
+    <span class="syntax-comment"># reset vLLM caches that depended on the old weights.</span>
+    <span class="syntax-keyword">def</span> <span class="syntax-symbol">sync_policy_weights</span>(<span class="syntax-symbol">self</span>, policy: torch.<span class="syntax-symbol">nn</span>.<span class="syntax-symbol">Module</span>) -&gt; <span class="syntax-keyword">None</span>: ...
+
+    <span class="syntax-comment"># Generate rollouts from the current vLLM weights.</span>
+    <span class="syntax-keyword">def</span> <span class="syntax-symbol">generate_completions</span>(
+        <span class="syntax-symbol">self</span>,
+        prompts: <span class="syntax-symbol">list</span>[<span class="syntax-symbol">str</span>],
+        sampling_params: <span class="syntax-symbol">dict</span>,
+        batch_size: <span class="syntax-symbol">int</span> | <span class="syntax-keyword">None</span> = <span class="syntax-keyword">None</span>,
+    ) -&gt; <span class="syntax-symbol">list</span>[VLLMCompletion]: ...</code></pre>
+<p>与提示词实验相同，采样的温度为 1.0，top-p 为 1.0，最大生成长度为 512。提示词要求模型用字符串 <code>&lt;/answer&gt;</code> 结尾，因此可让 vLLM 在模型输出该字符串时停止生成。</p>
+<pre><code><span class="syntax-comment"># Based on Dr. GRPO: stop when the model completes its answer</span>
+<span class="syntax-comment"># https://github.com/sail-sg/understand-r1-zero/blob/</span>
+<span class="syntax-comment">#   c18804602b85da9e88b4aeeb6c43e2f08c594fbc/train_zero_math.py#L167</span>
+sampling_params[<span class="syntax-string">'stop'</span>] = [<span class="syntax-string">"&lt;/answer&gt;"</span>]
+sampling_params[<span class="syntax-string">'include_stop_str_in_output'</span>] = <span class="syntax-keyword">True</span></code></pre>
+<h3>4.2.3 GRPO 组件</h3>
+<p>接下来实现 GRPO 损失计算的各个组成部分。作业后面还会实现不同优势归一化、重要性重加权等变体。下面的接口通过参数指定变体，让这些变体复用同一套组件，减少重复代码。本节只需实现标准 GRPO。</p>
+<p>我们的第一步是实施一个帮助者功能，计算响应的回报。</p>
+<h4>题目（<code>compute_rollout_rewards</code>）· 计算采样轨迹的奖励（1 分）</h4></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=16"><img src="cs336_spring2026_assignment5_alignment/p16.webp" width="612" height="792" alt="第 16 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-17" aria-labelledby="heading-17"><header class="page-heading"><h2 id="heading-17">第 17 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=17">英文原文</a></header><div class="page-body"><div class="translation"><p>提交要求：可交付性:实施一种方法<code>compute_rollout_rewards</code>,计算每个推出响应的原始奖励。</p>
+<p>可采用以下接口。</p>
+<pre><code><span class="syntax-keyword">def</span> <span class="syntax-symbol">compute_rollout_rewards</span>(
+    reward_fn: Callable[[<span class="syntax-symbol">str</span>, <span class="syntax-symbol">str</span>], <span class="syntax-symbol">dict</span>[<span class="syntax-symbol">str</span>, <span class="syntax-symbol">float</span>]],
+    rollout_responses: <span class="syntax-symbol">list</span>[<span class="syntax-symbol">str</span>],
+    repeated_ground_truths: <span class="syntax-symbol">list</span>[<span class="syntax-symbol">str</span>],
+) -&gt; <span class="syntax-symbol">tuple</span>[torch.<span class="syntax-symbol">Tensor</span>, <span class="syntax-symbol">dict</span>[<span class="syntax-symbol">str</span>, <span class="syntax-symbol">float</span>]]:</code></pre>
+<p>计算推出回复清单的奖励，以及奖励组件的元数据。</p>
+<p>参数</p>
+<ul>
+<li><code>reward_fn: Callable[[str, str], dict[str, float]]</code>对地面真相的推出反应进行评分，生成带有密钥的指令<code>&quot;reward&quot;</code>,<code>&quot;format_reward&quot;</code>和<code>&quot;answer_reward&quot;</code>.</li>
+<li><code>rollout_responses: list[str]</code> 政策推出 本列表的长度为:</li>
+</ul>
+<p><code>rollout_batch_size = n_prompts_per_rollout_batch * group_size</code> 。</p>
+<ul>
+<li><code>repeated_ground_truths: list[str]</code> 例子的底部真理。 此列表的长度是<code>rollout_batch_size</code>, 因为每个例子的底部真理重复<code>group_size</code> 倍数 。</li>
+</ul>
+<p>返回值</p>
+<ul>
+<li><code>tuple[torch.Tensor, dict[str, float]].</code></li>
+<li><code>raw_rewards</code>形状<code>(rollout_batch_size,)</code>. 每一次推出响应都得到非正常的奖励。</li>
+<li><code>metadata</code> 奖励统计记录，至少包括推出批次的平均总数和格式奖励。</li>
+</ul>
+<p>为了测试您的代码，执行 [<code>adapters.run_compute_rollout_rewards</code>]。 然后，用</p>
+<p><code>uv run pytest -k compute_rollout_rewards</code>,并确保您的执行通过它。</p>
+<p>下一步实现 GRPO 的核心计算，将奖励归一化为优势。上面函数返回的奖励已经展平，因此还需输入组大小，把奖励恢复为分组形状再做归一化。为通过测试，实现需支持</p>
+<p><code>baseline = &quot;mean&quot;</code>与<code>advantage_normalizer = &quot;std&quot;</code>. 为避免零除法，您还应添加</p>
+<p><code>advantage_eps</code>到每组 std后再分割。</p>
+<h4>题目（<code>compute_group_normalized_rewards_grpo</code>）· 组内归一化（1 分）</h4>
+<p>提交要求：可交付性:实施一种方法<code>compute_group_normalized_rewards</code>,使其组内原始奖励归一化，并将归一化奖励与任何你认为有用的元数据一起返回。</p>
+<p>现在，您只需要支持 <code>baseline = &quot;mean&quot;</code> 和 <code>advantage_normalizer = &quot;std&quot;</code> 。 您可以为不支持的输入自由提出 <code>NotImplementedError</code> 。 在任务后期，我们将执行其他选项并运行调试。 请记住在规范化者中添加 <code>advantage_eps</code> , 以避免零除法 。</p>
+<p>可采用以下接口。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=17"><img src="cs336_spring2026_assignment5_alignment/p17.webp" width="612" height="792" alt="第 17 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-18" aria-labelledby="heading-18"><header class="page-heading"><h2 id="heading-18">第 18 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=18">英文原文</a></header><div class="page-body"><div class="translation"><pre><code><span class="syntax-keyword">def</span> <span class="syntax-symbol">compute_group_normalized_rewards</span>(
+    raw_rewards: torch.<span class="syntax-symbol">Tensor</span>,
+    group_size: <span class="syntax-symbol">int</span>,
+    baseline: Literal[<span class="syntax-string">"mean"</span>, <span class="syntax-string">"none"</span>] = <span class="syntax-string">"mean"</span>,
+    advantage_eps: <span class="syntax-symbol">float</span> = <span class="syntax-number">1e-6</span>,
+    advantage_normalizer: Literal[<span class="syntax-string">"std"</span>, <span class="syntax-string">"none"</span>, <span class="syntax-string">"mean"</span>] = <span class="syntax-string">"std"</span>,
+):</code></pre>
+<p>通过在每一组内适用所要求的基线和归一化来计算优点。</p>
+<p>参数</p>
+<ul>
+<li><code>raw_rewards: torch.Tensor</code>形状<code>(rollout_batch_size,)</code>. 每一次推出响应的奖励不常态化，其中<code>rollout_batch_size = n_prompts_per_rollout_batch * group_size</code>.</li>
+<li><code>group_size: int</code>每个问题(组)的答复数量。</li>
+<li><code>baseline: Literal[&quot;mean&quot;, &quot;none&quot;]</code> 对于这个问题，支持<code>mean</code>,它减去每组的平均奖励。以后,<code>none</code>将意味着不减少基线。</li>
+<li><code>advantage_eps: float</code> 小常数在归一化时避免零分化。</li>
+<li><code>advantage_normalizer: Literal[&quot;std&quot;, &quot;none&quot;, &quot;mean&quot;]</code> 对于这个问题，支持<code>std</code>,它以每组标准偏差除以。 之后,<code>none</code>将意味着没有归一化,<code>mean</code>将意味着每组平均奖励的除以。</li>
+</ul>
+<p>返回值</p>
+<ul>
+<li><code>tuple[torch.Tensor, dict[str, float]].</code></li>
+<li><code>advantages</code>形状<code>(rollout_batch_size,)</code>. 团体规范化奖励每次推出响应。</li>
+<li><code>metadata</code> 您选择其他统计来记录(例如，奖励的平均值、标准值、最大/最小值)。</li>
+</ul>
+<p>为了测试您的代码，执行 [ <code>adapters.run_compute_group_normalized_rewards</code> . 然后，进行测试 <code>uv run pytest -k compute_group_normalized_rewards_grpo</code> 并确保您的执行通过。</p>
+<p>下一步实现计算逐词元策略梯度损失的函数。算法 1 写的是梯度估计量，本题要求写出逐词元损失，使其梯度给出 GRPO 估计量中相应的项，然后再跨词元汇总。这里的损失是为了通过求导取得策略梯度，不能用它在训练中是否持续下降来判断效果。</p>
+<p>你应当执行的具体损失是:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p18-15-full.webp" alt="公式：len(𝑦(𝑖,𝑗)) 𝐺 𝐵 𝑟(𝑦(𝑖,𝑗) | 𝑥(𝑖)) −𝜇𝑖 𝐽GRPO-on-policy ∑ log 𝜋𝜃(𝑦(𝑖,𝑗) 𝑡
+| 𝑥(𝑖), 𝑦(𝑖,𝑗) &lt;𝑡),
+(32) 𝜃
+=
+1
+𝐵𝐺∑ 1
+len(𝑦(𝑖,𝑗))
+∑ std𝑖 𝑖=1 𝑗=1 𝑡=1" width="489" height="43" loading="lazy" decoding="async">
+<p>中，您可以在区分时在算法 1 中检查梯度词。由于 PyTorch 优化器执行梯度降级，您的执行应当将这个目标的负值作为损失返回。 <code>compute_policy_gradient_loss</code> 将计算每个令牌和每个序列的损失值，同时</p>
+<p><code>aggregate_loss_across_microbatch_sequence</code>将平均在词元和顺序上造成每起损失。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=18"><img src="cs336_spring2026_assignment5_alignment/p18.webp" width="612" height="792" alt="第 18 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-19" aria-labelledby="heading-19"><header class="page-heading"><h2 id="heading-19">第 19 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=19">英文原文</a></header><div class="page-body"><div class="translation"><h4>题目（<code>compute_policy_gradient_loss_on_policy</code>）· 同策略策略梯度（1 分）</h4>
+<p>提交要求：可交付性:采用一种方法<code>compute_policy_gradient_loss</code>,计算给予原始奖励或预估优势的每笔政策级损失。</p>
+<p>现在，我们假设所有推出都是在政策上，所以你只需要支持</p>
+<p><code>importance_reweighting_method = &quot;none&quot;</code>,您可以忽略旧的日志程序和剪辑论点。您可以随意为未支持的输入提出一个<code>NotImplementedError</code>,我们将在任务后期执行剪辑。</p>
+<p>可采用以下接口。</p>
+<pre><code><span class="syntax-keyword">def</span> <span class="syntax-symbol">compute_policy_gradient_loss</span>(
+    raw_rewards_or_advantages: torch.<span class="syntax-symbol">Tensor</span>,
+    policy_log_probs: torch.<span class="syntax-symbol">Tensor</span>,
+    importance_reweighting_method: Literal[<span class="syntax-string">"none"</span>, <span class="syntax-string">"noclip"</span>, <span class="syntax-string">"grpo"</span>, <span class="syntax-string">"gspo"</span>] = <span class="syntax-string">"none"</span>,
+    old_log_probs: torch.<span class="syntax-symbol">Tensor</span> | <span class="syntax-keyword">None</span> = <span class="syntax-keyword">None</span>,
+    cliprange: <span class="syntax-symbol">float</span> | <span class="syntax-keyword">None</span> = <span class="syntax-keyword">None</span>,
+    response_mask: torch.<span class="syntax-symbol">Tensor</span> | <span class="syntax-keyword">None</span> = <span class="syntax-keyword">None</span>,
+) -&gt; <span class="syntax-symbol">tuple</span>[torch.<span class="syntax-symbol">Tensor</span>, <span class="syntax-symbol">dict</span>[<span class="syntax-symbol">str</span>, torch.<span class="syntax-symbol">Tensor</span>]]:</code></pre>
+<p>计算每个标志<code>raw_rewards_or_advantages</code>的政策级损失，其中要么是原始奖励，要么是已经归一化的优势。</p>
+<p>参数</p>
+<ul>
+<li><code>raw_rewards_or_advantages: torch.Tensor</code> 形状<code>(batch_size,)</code>或<code>(batch_size, 1)</code>,每次推出响应的标量奖励/优势。</li>
+<li><code>policy_log_probs: torch.Tensor</code> 形状<code>(batch_size, sequence_length)</code>,每个符号的logprobs.</li>
+<li><code>importance_reweighting_method: Literal[&quot;none&quot;, &quot;noclip&quot;, &quot;grpo&quot;, &quot;gspo&quot;]</code> <code>&quot;none&quot;</code> :无重压的重要性; <code>&quot;noclip&quot;</code> 采用不剪切的重压方式; <code>&quot;grpo&quot;</code> : 做PPO/GRPO式的标志级重压和剪接; <code>&quot;gspo&quot;</code> : 做GSPO式序列级重加权和裁剪。</li>
+<li><code>old_log_probs: torch.Tensor | None</code> 所需，除非<code>importance_reweighting_method =</code></li>
+</ul>
+<p><code>&quot;none&quot;</code>;形状<code>(batch_size, sequence_length)</code>.</p>
+<ul>
+<li><code>cliprange: float | None = None</code> 剪切参数<code>𝜀</code>,当需要时</li>
+</ul>
+<p><code>importance_reweighting_method</code>是<code>&quot;grpo&quot;</code>或<code>&quot;gspo&quot;</code>.</p>
+<ul>
+<li><code>response_mask: torch.Tensor | None = None</code> 可选形状<code>(batch_size, sequence_length)</code>遮盖响应符。对于GSPO的执行，要求只将序列级对数比响应符平均。</li>
+</ul>
+<p>返回值</p>
+<ul>
+<li><code>tuple[torch.Tensor, dict[str, torch.Tensor]].</code></li>
+<li><code>per_token_policy_gradient_loss</code> 形状<code>(batch_size, sequence_length)</code>,每端政策级损失(在训练循环中分批汇总和序列维度).</li>
+<li><code>metadata</code> 来自相关损失调用的统计数据，如剪切折射组件。</li>
+</ul></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=19"><img src="cs336_spring2026_assignment5_alignment/p19.webp" width="612" height="792" alt="第 19 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-20" aria-labelledby="heading-20"><header class="page-heading"><h2 id="heading-20">第 20 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=20">英文原文</a></header><div class="page-body"><div class="translation"><p>为测试代码，实现 [ <code>adapters.run_compute_policy_gradient_loss</code> ]，然后运行 <code>uv run</code></p>
+<p><code>pytest -k test_compute_policy_gradient_loss_on_policy</code>，确认测试通过。</p>
+<p>最后实现跨词元与序列的汇总函数。在标准 GRPO 中，先对每个序列内的词元取平均，再对各序列取平均。之后还会实现直接除以常数的方法。由前面的推导可知，这种方法更接近最初要估计的策略梯度。</p>
+<h4>题目（<code>aggregate_loss_across_microbatch_sequence</code>）· 跨词元与序列汇总损失（0.5 分）</h4>
+<p>提交要求：提交方法 <code>aggregate_loss_across_microbatch</code>。它接收逐词元策略梯度损失和回答掩码，返回平均损失。本节采用标准 GRPO 的汇总方法，先在序列内取平均，再在序列间取平均，因此可假定 <code>loss_normalization = &quot;sequence&quot;</code>。不支持的输入可抛出 <code>NotImplementedError</code>。</p>
+<p>可采用以下接口。</p>
+<pre><code><span class="syntax-keyword">def</span> <span class="syntax-symbol">aggregate_loss_across_microbatch</span>(
+    per_token_policy_gradient_loss: torch.<span class="syntax-symbol">Tensor</span>,
+    mask: torch.<span class="syntax-symbol">Tensor</span>,
+    loss_normalization: Literal[<span class="syntax-string">"sequence"</span>, <span class="syntax-string">"constant"</span>] = <span class="syntax-string">"sequence"</span>,
+    normalization_constant: <span class="syntax-symbol">int</span> | <span class="syntax-keyword">None</span> = <span class="syntax-keyword">None</span>,
+) -&gt; torch.<span class="syntax-symbol">Tensor</span>:</code></pre>
+<p>根据回答掩码和损失归一化方式，汇总逐词元策略梯度损失。</p>
+<p>参数</p>
+<ul>
+<li><code>per_token_policy_gradient_loss: torch.Tensor</code> 形状<code>(batch_size, sequence_length)</code>,每端政策级损失(在训练循环中分批汇总和序列维度).</li>
+<li><code>mask</code> <code>torch.Tensor</code>形状<code>(batch_size, sequence_length)</code>表示哪些位置应列入损失。</li>
+<li><code>loss_normalization: Literal[&quot;sequence&quot;, &quot;constant&quot;] = &quot;sequence&quot;</code> <code>&quot;sequence&quot;</code> :每个序列的平均损失，然后是序列的平均损失; <code>&quot;constant&quot;</code> :一个常数的正常全损失。</li>
+<li><code>normalization_constant: int | None = None</code> 将损失总额除以:</li>
+</ul>
+<p><code>loss_normalization = &quot;constant&quot;</code> 。</p>
+<p>返回值</p>
+<ul>
+<li><code>loss: torch.Tensor</code> 包含平均损失的滑板。 请确定您以后可以调用这一损失 。</li>
+</ul>
+<p>为测试代码，实现 [ <code>adapters.run_aggregate_loss_across_microbatch</code> ]，然后运行 <code>uv</code></p>
+<p><code>run pytest -k test_aggregate_loss_across_microbatch_sequence</code>，确认测试通过。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=20"><img src="cs336_spring2026_assignment5_alignment/p20.webp" width="612" height="792" alt="第 20 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-21" aria-labelledby="heading-21"><header class="page-heading"><h2 id="heading-21">第 21 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=21">英文原文</a></header><div class="page-body"><div class="translation"><h3>4.2.4 GRPO 训练步骤</h3>
+<p>现在可以将已有组件合起来，得到完整的训练步。</p>
+<h4>梯度累积</h4>
+<p>要提高推理时的 GPU 利用率，需要较大的批次。同策略强化学习将训练批次设为与推理批次一样大，GPU 显存往往不足以一次计算整个批次的梯度。为此，将批次拆成若干微批次，并逐个累积梯度。关键是正确归一化，使累积得到的梯度等于在完整批次上一次计算得到的梯度。</p>
+<p>PyTorch 可以直接累积梯度。每个权重张量有一个保存其梯度的属性 <code>.grad</code>。调用 <code>loss.backward()</code> 前，<code>.grad</code> 的值为 None。调用 <code>loss.backward()</code> 后，<code>.grad</code> 保存计算得到的梯度。通常，我们先更新一次参数，再用 <code>optimizer.zero_grad()</code> 清空梯度，从而重置权重张量的 <code>.grad</code> 属性。</p>
+<pre><code><span class="syntax-comment"># Forward pass.</span>
+logits = <span class="syntax-symbol">model</span>(inputs)
+loss = <span class="syntax-symbol">loss_fn</span>(logits, labels)
+
+<span class="syntax-comment"># Backward pass.</span>
+loss.<span class="syntax-symbol">backward</span>()
+
+<span class="syntax-comment"># Update weights.</span>
+optimizer.<span class="syntax-symbol">step</span>()
+<span class="syntax-comment"># Zero gradients in preparation for next iteration.</span>
+optimizer.<span class="syntax-symbol">zero_grad</span>()</code></pre>
+<p>实现梯度累积时，将批次拆成 <code>𝑘</code> 个微批次，只需调用一次</p>
+<p><code>optimizer.step()</code> 和 <code>optimizer.zero_grad()</code>。若采用先在各序列内取平均、再在序列间取平均的归一化方式，算出微批次平均损失后，还要按其中的序列数重新加权。</p>
+<pre><code>gradient_accumulation_steps = <span class="syntax-number">4</span>
+microbatch_size = <span class="syntax-symbol">len</span>(inputs) // gradient_accumulation_steps
+<span class="syntax-keyword">for</span> i in <span class="syntax-symbol">range</span>(<span class="syntax-number">0</span>, <span class="syntax-symbol">len</span>(inputs), microbatch_size):
+    inputs_microbatch = inputs[i:i+microbatch_size]
+    labels_microbatch = labels[i:i+microbatch_size]
+
+    <span class="syntax-comment"># Forward pass.</span>
+    logits = <span class="syntax-symbol">model</span>(inputs_microbatch)
+    loss = <span class="syntax-symbol">loss_fn</span>(logits, labels_microbatch) * (<span class="syntax-symbol">len</span>(inputs_microbatch) / <span class="syntax-symbol">len</span>(inputs))
+
+    <span class="syntax-comment"># Backward pass.</span>
+    loss.<span class="syntax-symbol">backward</span>()
+<span class="syntax-comment"># Update weights once across entire batch.</span>
+optimizer.<span class="syntax-symbol">step</span>()
+<span class="syntax-comment"># Zero gradients once across entire batch.</span>
+optimizer.<span class="syntax-symbol">zero_grad</span>()</code></pre>
+<p>稍后改用常数归一化时，需要对微批次代码做相应的调整。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=21"><img src="cs336_spring2026_assignment5_alignment/p21.webp" width="612" height="792" alt="第 21 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-22" aria-labelledby="heading-22"><header class="page-heading"><h2 id="heading-22">第 22 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=22">英文原文</a></header><div class="page-body"><div class="translation"><h4>实现训练步骤</h4>
+<p>接下来实现接收一批采样轨迹的 GRPO 训练步。函数输入模型、分词器、优化器、奖励函数、提示词、采样轨迹和各项超参数，累积梯度并执行一次优化器更新。以之前介绍的方法累积梯度，避免显存不足。更新前将梯度范数裁剪到 <code>max_grad_norm</code>。函数返回该批次的训练损失及相关元数据，供记录日志使用。训练步至少应记录以下指标。</p>
+<ul>
+<li>输了</li>
+<li>渐渐规范。</li>
+<li>托肯 ⁇ .</li>
+<li>训练奖励(总数，格式).</li>
+</ul>
+<p>也欢迎您登录其他参数:例如，登录可能有用 <code>pass@k</code> (单位:千美元) <code>k</code> 介于 <code>1</code> 财务报告和已审计财务报表 <code>group_size</code> (即第一个答复中至少有一个正确答案的提示的一小部分)</p>
+<p><code>k</code>推出。</p>
+<h4>题目（<code>grpo_train_step_standard_on_policy</code>）· GRPO 训练步骤（5 分）</h4>
+<p>提交要求：可交付性:根据模型、标定剂和推出情况，对策略梯度进行单一批次更新。对于这部分任务，您只需在政策环境下对标准GRPO执行这一功能，或<code>baseline = &quot;mean&quot;</code>,<code>advantage_normalizer = &quot;std&quot;</code>,</p>
+<p><code>importance_reweighting_method = &quot;none&quot;</code>,和<code>loss_normalization = &quot;sequence&quot;</code>. 请随意为无支持的投入筹集<code>NotImplementedError</code>.</p>
+<p>可采用以下接口。</p>
+<pre><code><span class="syntax-keyword">def</span> <span class="syntax-symbol">grpo_train_step</span>(
+    model: PreTrainedModel,
+    tokenizer: PreTrainedTokenizer,
+    optimizer: Optimizer,
+    gradient_accumulation_steps: <span class="syntax-symbol">int</span>,
+    max_grad_norm: <span class="syntax-symbol">float</span> | <span class="syntax-keyword">None</span>,
+    reward_fn: Callable[[<span class="syntax-symbol">str</span>, <span class="syntax-symbol">str</span>], <span class="syntax-symbol">dict</span>[<span class="syntax-symbol">str</span>, <span class="syntax-symbol">float</span>]],
+    repeated_prompts: <span class="syntax-symbol">list</span>[<span class="syntax-symbol">str</span>],
+    rollout_responses: <span class="syntax-symbol">list</span>[<span class="syntax-symbol">str</span>],
+    repeated_ground_truths: <span class="syntax-symbol">list</span>[<span class="syntax-symbol">str</span>],
+    group_size: <span class="syntax-symbol">int</span>,
+    <span class="syntax-comment"># Reward normalization</span>
+    baseline: Literal[<span class="syntax-string">"mean"</span>, <span class="syntax-string">"none"</span>] = <span class="syntax-string">"mean"</span>,
+    advantage_eps: <span class="syntax-symbol">float</span> = <span class="syntax-number">1e-6</span>,
+    advantage_normalizer: Literal[<span class="syntax-string">"std"</span>, <span class="syntax-string">"none"</span>, <span class="syntax-string">"mean"</span>] = <span class="syntax-string">"std"</span>,
+    <span class="syntax-comment"># Importance reweighting and clipping</span>
+    importance_reweighting_method: Literal[<span class="syntax-string">"none"</span>, <span class="syntax-string">"noclip"</span>, <span class="syntax-string">"grpo"</span>, <span class="syntax-string">"gspo"</span>] = <span class="syntax-string">"none"</span>,
+    old_log_probs: torch.<span class="syntax-symbol">Tensor</span> | <span class="syntax-keyword">None</span> = <span class="syntax-keyword">None</span>,
+    cliprange: <span class="syntax-symbol">float</span> | <span class="syntax-keyword">None</span> = <span class="syntax-keyword">None</span>,
+    <span class="syntax-comment"># Loss normalization</span>
+    loss_normalization: Literal[<span class="syntax-string">"sequence"</span>, <span class="syntax-string">"constant"</span>] = <span class="syntax-string">"sequence"</span>,
+    normalization_constant: <span class="syntax-symbol">int</span> | <span class="syntax-keyword">None</span> = <span class="syntax-keyword">None</span>,
+) -&gt; <span class="syntax-symbol">tuple</span>[torch.<span class="syntax-symbol">Tensor</span>, <span class="syntax-symbol">dict</span>[<span class="syntax-symbol">str</span>, torch.<span class="syntax-symbol">Tensor</span> | <span class="syntax-symbol">float</span>]]:</code></pre></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=22"><img src="cs336_spring2026_assignment5_alignment/p22.webp" width="612" height="792" alt="第 22 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-23" aria-labelledby="heading-23"><header class="page-heading"><h2 id="heading-23">第 23 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=23">英文原文</a></header><div class="page-body"><div class="translation"><p>执行前后传，带<code>gradient_accumulation_steps</code>微管。</p>
+<p>参数</p>
+<ul>
+<li><code>model: PreTrainedModel</code> 胡景花型号进行训练。</li>
+<li><code>tokenizer: PreTrainedTokenizer</code> 托肯尼泽用于标语化。</li>
+<li><code>optimizer: Optimizer</code> 模型优化器。</li>
+<li><code>gradient_accumulation_steps: int</code>每个优化步骤的微管数量。</li>
+<li><code>max_grad_norm: float | None</code> 如果不是<code>None</code>,在调用前将梯度规范剪切到这个值</li>
+</ul>
+<p><code>optimizer.step()</code> 。</p>
+<ul>
+<li><code>reward_fn: Callable[[str, str], dict[str, float]]</code>对地面真相的推出反应进行评分，生成带有密钥的指令<code>&quot;reward&quot;</code>,<code>&quot;format_reward&quot;</code>和<code>&quot;answer_reward&quot;</code>.</li>
+<li><code>repeated_prompts: list[str]</code> 示例的提示。 此列表的长度为</li>
+</ul>
+<p><code>rollout_batch_size</code>,因为每个例子的提示重复<code>group_size</code>倍。</p>
+<ul>
+<li><code>rollout_responses: list[str]</code> 政策推出 本列表的长度为:</li>
+</ul>
+<p><code>rollout_batch_size = n_prompts_per_rollout_batch * group_size</code> 。</p>
+<ul>
+<li><code>repeated_ground_truths: list[str]</code> 例子的底部真理。 此列表的长度是<code>rollout_batch_size</code>, 因为每个例子的底部真理重复<code>group_size</code> 倍数 。</li>
+<li><code>group_size: int</code>每个问题(组)的答复数量。</li>
+<li><code>baseline: Literal[&quot;mean&quot;, &quot;none&quot;]</code> 如果<code>mean</code>,减去每组的奖励;如果<code>none</code>,则什么都不做。</li>
+<li><code>advantage_eps: float</code> 小常数在归一化时避免零分化。</li>
+<li><code>advantage_normalizer: Literal[&quot;std&quot;, &quot;none&quot;, &quot;mean&quot;]</code> 如果<code>std</code>,除以每组标准差;如果<code>none</code>,不做任何事情;如果<code>mean</code>,除以每组平均奖励。</li>
+<li><code>importance_reweighting_method: Literal[&quot;none&quot;, &quot;noclip&quot;, &quot;grpo&quot;, &quot;gspo&quot;]</code> <code>&quot;none&quot;</code> :无重压的重要性; <code>&quot;noclip&quot;</code> 采用不剪切的重压方式; <code>&quot;grpo&quot;</code> : 做PPO/GRPO式的标志级重压和剪接; <code>&quot;gspo&quot;</code> : 做GSPO式序列级重加权和裁剪。</li>
+<li><code>old_log_probs: torch.Tensor | None</code> 所需，除非<code>importance_reweighting_method =</code></li>
+</ul>
+<p><code>&quot;none&quot;</code>;形状<code>(batch_size, sequence_length)</code>.</p>
+<ul>
+<li><code>cliprange: float | None = None</code> 剪切参数<code>𝜀</code>,当需要时</li>
+</ul>
+<p><code>importance_reweighting_method</code>是<code>&quot;grpo&quot;</code>或<code>&quot;gspo&quot;</code>.</p>
+<ul>
+<li><code>loss_normalization: Literal[&quot;sequence&quot;, &quot;constant&quot;] = &quot;sequence&quot;</code> <code>&quot;sequence&quot;</code> : 每一序列平均损失，然后是序列平均损失; <code>&quot;constant&quot;</code> : 常数正常全损失(所有训练固定).</li>
+<li><code>normalization_constant: int | None = None</code> 将损失总额除以:</li>
+</ul>
+<p><code>loss_normalization = &quot;constant&quot;</code> 。</p>
+<p>返回值</p>
+<ul>
+<li><code>tuple[torch.Tensor, dict[str, torch.Tensor]].</code></li>
+<li>损失的刻度。批量损失，根据梯度累积调整。我们返回此值，以便登录它。</li>
+<li>元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据 元数据</li>
+</ul></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=23"><img src="cs336_spring2026_assignment5_alignment/p23.webp" width="612" height="792" alt="第 23 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-24" aria-labelledby="heading-24"><header class="page-heading"><h2 id="heading-24">第 24 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=24">英文原文</a></header><div class="page-body"><div class="translation"><p>为测试代码，实现 [ <code>adapters.run_grpo_train_step</code> ]，然后运行 <code>uv run pytest -k</code></p>
+<p><code>test_grpo_train_step_standard_on_policy</code>,并确认它通过。</p>
+<h3>4.3 实验</h3>
+<p>我们准备建造全程GRPO训练圈,</p>
+<ul>
+<li>装入模型和数据集</li>
+<li>初始化日志( 如 Wandb), vLLM 服务器，优化器</li>
+<li>执行 RL 训练循环</li>
+</ul>
+<p>下面提供了一组建议超参数。脚本正确时，采用这些参数训练，在大多数随机种子下都应看到验证奖励随训练逐步提高。</p>
+<pre><code>n_train_examples = <span class="syntax-number">6400</span>
+n_val_examples = <span class="syntax-number">1024</span>
+num_rollout_steps = <span class="syntax-number">200</span>
+learning_rate = <span class="syntax-number">1e-5</span>
+rollout_batch_size = train_batch_size = <span class="syntax-number">256</span>
+group_size = <span class="syntax-number">8</span>
+gradient_accumulation_steps = <span class="syntax-number">32</span>
+sampling_temperature = <span class="syntax-number">1.0</span>
+sampling_max_tokens = <span class="syntax-number">512</span>
+max_grad_norm = <span class="syntax-number">1.0</span>
+optimizer = torch.<span class="syntax-symbol">optim</span>.<span class="syntax-symbol">AdamW</span>(
+    policy.<span class="syntax-symbol">parameters</span>(), lr=learning_rate, betas=(<span class="syntax-number">0.9</span>, <span class="syntax-number">0.95</span>), weight_decay=<span class="syntax-number">0.0</span>
+)</code></pre>
+<p>注意<code>rollout_batch_size</code>和<code>train_batch_size</code>计数答复，而不是提示。</p>
+<p><code>rollout_batch_size = train_batch_size = 256</code> 是指<code>32</code> 提示器，每个带<code>8</code>推出。</p>
+<p>默认可以每生成 10 个轨迹批次就在验证集上评估一次。思维链和强化学习的结果波动较大，至少应评估 1024 个验证样本。除了记录上一小节的指标，还可保存生成轨迹作定性分析，了解模型的行为。默认可以每 40 个轨迹批次记录一次当前批次的训练轨迹。训练样例可用 <code>data/gsm8k/train.jsonl</code>，验证样例可用 <code>data/gsm8k/test.jsonl</code>。</p>
+<p>由于策略梯度估计器可以有很高的差异，而RL是自我增强的，所以RL训练的轨迹往往有很大的差异。因此，一旦你确信脚本是正确的，我们将要求你用<code>4</code>随机种子来运行RL循环。如果您的脚本不能完全复制，也可以只运行实验<code>4</code>时间。在您的地块中，请绘制一些显示跨径差异的度量表(即不要仅仅绘制平均值),一些合理的选项包括:</p>
+<ul>
+<li>绘制横跨运行的平均值<code>4</code>,并直接绘制实际运行图(对于可读性，它可能有助于将实际运行图放在单独的地块上，或者使用较低的不透明度，减少线厚度，或破折线)</li>
+<li>将平均值和阴影置信间隔一起绘制:具体地说，对于每个步骤，计算样本的平均值和样本标准偏差。然后是合理的间隔<code>𝜇± 1.96 ∗</code><code>𝜎</code><code>√𝑛</code>,其中<code>𝑛</code>是种子的数量。</li>
+</ul></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=24"><img src="cs336_spring2026_assignment5_alignment/p24.webp" width="612" height="792" alt="第 24 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-25" aria-labelledby="heading-25"><header class="page-heading"><h2 id="heading-25">第 25 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=25">英文原文</a></header><div class="page-body"><div class="translation"><ul>
+<li>每一步都刻画刻度与分数和最大值</li>
+</ul>
+<h4>题目（<code>grpo_experiments_standard_on_policy</code>）· 用 GRPO 提高 <code>OLMo-2-0425-1B</code> 在 <code>GSM8K</code> 上的表现（2 个 B200 GPU 小时，10 分）</h4>
+<p>(a) 编写一个操作GRPO训练循环的脚本，并给出一个模型名称、即时训练集</p>
+<p>文件路径、验证集文件路径、采样超参数和训练超参数。脚本先初始化 vLLM 服务、wandb 日志、数据集、模型和优化器。训练循环会反复把模型权重同步到 vLLM，生成训练轨迹，在训练批次上计算策略梯度，并定期记录生成结果和验证集表现。</p>
+<p>提交要求：可交付性:运行关于任务<code>GSM8K</code>和模型<code>OLMo-2-0425-1B</code>的GRPO(标准，政策)的脚本。</p>
+<p>(b) 运行剧本大约50个步骤，确认你看到验证奖励得到改进,</p>
+<p>注意: 奖励从接近零开始是正常的，取决于随机的种子，在我们以非零奖励进行抽样和模型开始改进之前，它可能会采取几个步骤。</p>
+<p>提交要求：可交付性:使你确信您的脚本正确的证据(例如验证奖励改进每个步骤，合理外观的推出).</p>
+<p>(c) 确认脚本正确后，用下列超参数运行训练。</p>
+<p>上面提供的<code>4</code>随机种子，用于<code>OLMo-2-0425-1B</code>的<code>GSM8K</code>。您应该使用零镜头<code>r1_zero</code>的提示。如果代码正确，您应该看到，随着模型的训练，验证奖励会得到改善。</p>
+<p>记录下列指标，并绘制它们随训练进度变化的曲线。展示不同运行之间的波动，例如绘制均值与标准差，或最小值与最大值。</p>
+<ul>
+<li>输了</li>
+<li>渐渐规范。</li>
+<li>托肯 ⁇ .</li>
+<li>训练奖励(总数，格式).</li>
+<li>瓦尔奖(共计，格式).</li>
+<li>Val平均响应长度。</li>
+<li>任何你认为对调试有用的东西。</li>
+</ul>
+<p>定期保存并检查采样轨迹。随着训练进行，模型生成的回答是否有改善？</p>
+<p>提交要求：各条标尺的几句评论和情节，描述它如何在训练上变化，运行之间有多大差异。</p>
+<p>提交要求：训练前后示范推出的几个例子。</p>
+<p>提交要求：可交付性:一种最终验证精度至少达到25%,在随机种子中平均的程序。</p>
+<p>脚本跑通后，可以着手调节超参数并做消融实验。先调学习率，因为它通常对训练影响最大。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=25"><img src="cs336_spring2026_assignment5_alignment/p25.webp" width="612" height="792" alt="第 25 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-26" aria-labelledby="heading-26"><header class="page-heading"><h2 id="heading-26">第 26 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=26">英文原文</a></header><div class="page-body"><div class="translation"><h4>题目（<code>grpo_learning_rate</code>）· 调整学习率（4 个 B200 GPU 小时，3 分）</h4>
+<p>从建议超参数出发，尝试多个学习率，至少包含一个小于建议默认值的学习率和一个大于它的学习率。报告最终验证奖励，若优化过程发散则注明。根据上一部分观测到的运行间方差，决定每种训练设置使用多少个随机种子。后续实验可以用自己调出的学习率代替建议默认值。</p>
+<p>提交要求：可交付性:最终验证奖励与学习率的情节，有几句评论。</p>
+<p>影响 RL 动态的另一个选择是: RL 涉及超重模型的推出，因此，在训练期间，该模型的推出可以由该模型的推出者决定。 我们下面将探索快速选择的效果。</p>
+<h4>题目（<code>grpo_prompt_ablation</code>）· 提示词消融实验（4 个 B200 GPU 小时，3 分）</h4>
+<p>用<code>question_only</code> 的提示和<code>r1_zero_three_shot</code> 的提示来运行 GPRO 脚本，并附带几个随机种子。 与上面的零射<code>r1_zero</code> 的提示结果相比，这些提示是如何表现的？ 哪些提示有最佳的平均回报，以及最小的差异？ 其它记录的度量表是否有其他系统性的差异？ 根据运行之间的差异，你对结果有多有信心？</p>
+<p>提交要求：可交付性:评注，附有参考衡量标准图。</p>
+<h3>5 强化学习算法变体</h3>
+<p>GRPO是语言模型RL的流行选择，但其算法选择在各种论文中受到质疑。 在这个任务中，我们将学习这些选择背后的一些理论论点，并进行控制下的实验，以为自己确定哪种算法是最佳的(至少是我们的模型和数据集组合 ) 。 这一节将涵盖政策设置，下一节将涵盖异策略算法。</p>
+<h3>5.1 Dr. GRPO</h3>
+<p>在GRPO的产生过程中，你可能注意到一系列的选择，这意味着GRPO策略梯度估计器不再有“正确的”期望。 <code>∇</code> <code>𝜃</code> <code>𝐽</code> <code>𝜃</code> 中，从何处 <code>𝐽</code> <code>𝜃</code> 这两种选择是标准偏差优势归一化和序列长度归一化。 在GRPO博士[Z. Liu等人,2025年]的论文中，我们将考虑的第一项偏差是取消这些选择:取消Std归一化，将全部损失除以一个常数而不是每个序列的长度首先归一化。 <code>𝑍</code> ,然后由 GRPO 博士的梯度估计符给出。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p26-11-full.webp" alt="公式：len(𝑦(𝑖,𝑗)) 𝐺 𝐵 𝑔←1 ∑ ∑ (𝑟(𝑦(𝑖,𝑗) | 𝑥(𝑖)) −𝜇𝑖)∇𝜃log 𝜋𝜃(𝑦(𝑖,𝑗) 𝑡
+| 𝑥(𝑖), 𝑦(𝑖,𝑗) &lt;𝑡),
+(33) 𝑍∑ 𝑖=1 𝑗=1 𝑡=1" width="441" height="43" loading="lazy" decoding="async"></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=26"><img src="cs336_spring2026_assignment5_alignment/p26.webp" width="612" height="792" alt="第 26 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-27" aria-labelledby="heading-27"><header class="page-heading"><h2 id="heading-27">第 27 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=27">英文原文</a></header><div class="page-body"><div class="translation"><p>其中<code>𝑍</code>通常被设定为训练批次最大生成长度(即<code>𝑍= 𝐵𝐺𝐿</code>,其中<code>𝐿</code>是最大生成长度(我们的情况是512))。</p>
+<h4>题目（<code>think_about_length_normalization</code>）· 思考长度归一化（1 分）</h4>
+<p>在进行任何实验之前，考虑一下每个序列按序列长度的归一化，和同一常数的归一化所有序列的区别。 每种方法的利弊是什么？ 是否有特定的设置或实例，其中一种方法看起来更好？</p>
+<p>提交要求：可交付性:讨论的几句话。</p>
+<h4>题目（<code>compute_group_normalized_rewards_drgrpo</code>）· Dr. GRPO 的组内归一化（0.5 分）</h4>
+<p>提交要求：可交付性:更新支持方法<code>compute_group_normalized_rewards</code></p>
+<p><code>advantage_normalizer = &quot;none&quot;</code> 虽然GRPO博士使用 <code>baseline = &quot;mean&quot;</code> ,对于这个问题，请添加支持 <code>baseline = &quot;none&quot;</code> .</p>
+<p>为了测试您的代码，执行 [ <code>adapters.run_compute_group_normalized_rewards</code> . 然后，进行测试 <code>uv run pytest -k compute_group_normalized_rewards_drgrpo</code> 并确保您的执行通过。</p>
+<h4>题目（<code>aggregate_loss_across_microbatch_constant</code>）· Dr. GRPO 的损失汇总（0.5 分）</h4>
+<p>提交要求：可交付性:更新支持方法<code>aggregate_loss_across_microbatch</code></p>
+<p><code>loss_normalization = &quot;constant&quot;</code> 。</p>
+<p>为测试代码，实现 [ <code>adapters.run_aggregate_loss_across_microbatch</code> ]，然后运行 <code>uv</code></p>
+<p><code>run pytest -k test_aggregate_loss_across_microbatch_constant</code>，确认测试通过。</p>
+<h3>5.2 拒绝采样微调</h3>
+<p>我们接下来将研究的算法更简单一些，通常称为“拒绝微调”或“专家迭代 ” ( EI ) 。 名称中表示，该算法包括取样一系列推出，保留正确的推出，然后在这些正确的推出上进行有监督的微调(即尽量减少下个字预测日志损失 ) 。 具体来说，我们的RFT梯度是:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p27-15-full.webp" alt="公式：len(𝑦(𝑖,𝑗)) 𝐺 𝐵 ∑ 𝟙{𝑟(𝑦(𝑖,𝑗) | 𝑥(𝑖)) = 1}
+∑ ,
+(34) 𝑔←∇𝜃 log 𝜋𝜃(𝑦(𝑖,𝑗) 𝑡
+| 𝑥(𝑖), 𝑦(𝑖,𝑗) &lt;𝑡) 1
+𝑍∑ 𝑖=1 𝑗=1 𝑡=1 [ ]" width="452" height="49" loading="lazy" decoding="async">
+<p>地点 <code>𝑍</code> 常态化(如GRPO博士),以及 <code>𝟙{𝑟(𝑦</code> <code>(𝑖,𝑗)</code> <code>|</code> <code>𝑥</code> <code>(𝑖)</code> <code>) = 1}</code> 是一个只保留正确反应的指标函数。在下面的问题中，我们将考虑RFT梯度是否实际上是一个策略梯度(即它是否真正优化了预期的奖励) <code>𝐽</code> <code>𝜃</code> 如以往一样，在作为 PyTorch 损失执行时，返回负目标，以便尽可能减少损失，使估计值呈现梯度上升。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=27"><img src="cs336_spring2026_assignment5_alignment/p27.webp" width="612" height="792" alt="第 27 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-28" aria-labelledby="heading-28"><header class="page-heading"><h2 id="heading-28">第 28 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=28">英文原文</a></header><div class="page-body"><div class="translation"><h4>题目（<code>think_about_rft</code>）· 思考 RFT（2 分）</h4>
+<p>回顾RFT目标(不断归一化)是通过以下方式确定的:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p28-02-full.webp" alt="公式：𝐺 ∑ 𝐽𝜃= 1 𝟙{𝑟(𝑦(𝑗) | 𝑥) = 1} log 𝜋𝜃(𝑦(𝑗) | 𝑥),
+(35) 𝑍∑ 𝑥 𝑗=1" width="370" height="40" loading="lazy" decoding="async">
+<p>其中<code>𝑥</code>为即时，每个<code>𝑦</code><code>(𝑗)</code>表示响应<code>𝑦</code><code>(𝑗)</code><code>∼</code>.</p>
+<p><code>iid</code> <code>𝜋</code> <code>𝜃</code> <code>(⋅|</code> <code>𝑥)</code>, <code>𝐺</code> 是我们从政策中抽样的几代人, <code>𝑍</code> 是我们的常态化者, <code>𝑟</code> 是奖励函数，然后由 <code>∇</code> <code>𝜃</code> <code>𝐽</code> <code>𝜃</code> 给出 RF010).</p>
+<p>与此相反,GPRO博士的策略梯度估计值(即GPRO的常态化和无常态化)是由下列因素给出的:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p28-12-full.webp" alt="公式：𝐺 ∑ (𝑟(𝑦(𝑗) | 𝑥) −𝜇)∇𝜃log 𝜋𝜃(𝑦(𝑗) | 𝑥),
+(36) 1
+𝑍∑ 𝑥 𝑗=1" width="358" height="40" loading="lazy" decoding="async">
+<p>其中<code>𝜇</code>表示该组平均值<code>𝜇=</code><code>1</code></p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p28-19.webp" alt="公式：𝐺∑𝐺" width="38" height="24" loading="lazy" decoding="async">
+<p><code>𝑗=1</code> <code>𝑟(𝑦</code> <code>(𝑗)</code> <code>|</code> <code>𝑥)</code> 假设我们的奖励功能<code>𝑟</code>是二进制的，比较和对比这些目标。 这些目标有相同的期望吗？ 你期望哪些差异较小？ 直觉上，你是否喜欢其中之一？</p>
+<p>提交要求：可交付性:讨论的几句话。</p>
+<h3>5.3 MaxRL</h3>
+<p>最后，我们将探索最近一种名为“最大概率强化学习”的方法，也称为“最大概率强化学习 ” [F. Tajwar et al., 2026] 。 MaxRL 并没有像GRPO那样，或者像GRPO博士那样，将优势归一化，而是建议用该组的平均值来划分。 这一选择导致以下梯度估计:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p28-24-full.webp" alt="公式：len(𝑦(𝑖,𝑗)) 𝐺 𝐵 𝑟(𝑦(𝑖,𝑗) | 𝑥(𝑖)) −𝜇𝑖 𝑔←1 ∑ ∑ ∇𝜃log 𝜋𝜃(𝑦(𝑖,𝑗) 𝑡
+| 𝑥(𝑖), 𝑦(𝑖,𝑗) &lt;𝑡).
+(37) 𝑍∑ 𝜇𝑖 𝑖=1 𝑗=1 𝑡=1" width="438" height="43" loading="lazy" decoding="async">
+<p>请注意，在最初的MaxRL纸中，它们不是一个常态化的<code>𝑍</code>,而是将批次中的符号总数<code>∑</code><code>𝐵</code>除以。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p28-40.webp" alt="公式：𝑖=1 ∑𝐺" width="44" height="26" loading="lazy" decoding="async">
+<p><code>𝑗=1</code> <code>len(𝑦</code> <code>(𝑖,𝑗)</code> <code>)</code> 在这项任务中，我们将使用常态归一化器，这样，相对于我们的其他基线而言，移动部件会更少，从而更容易孤立归一化的效果。 <code>𝜇</code> <code>𝑖</code> 改为 <code>std</code> <code>𝑖</code> .</p>
+<p>在下面的问题中，我们将做一些基本的数学来探索不同优势归一化者的效果。 直觉上，除以平均奖励<code>𝜇</code><code>𝑖</code>将平均增加重量的更困难的提示，与较容易的提示相比，这些提示更可能减少<code>𝜇</code><code>𝑖</code> 。 我们可以通过定义我们预期奖励的重新加权版本，使这种直觉正式化:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p28-43.webp" alt="公式：𝐽𝜃,𝑤= 𝐸𝑥∼𝜌[𝑤(𝑥, stopgrad(𝜋𝜃))𝐸𝑦∼𝜋𝜃𝑟(𝑦| 𝑥)],
+(38)" width="384" height="22" loading="lazy" decoding="async">
+<p>地点 <code>𝑤(𝑥, stopgrad(𝜋</code> <code>𝜃</code> <code>))</code> 重新加权提示 <code>𝑥</code> ,例如，基于其困难 <code>𝜂(𝑥) = 𝐸</code> <code>𝑦∼𝜋</code> <code>𝜃</code> <code>𝑟(𝑦|</code> <code>𝑥)</code> 现行政策预期的奖励 <code>𝑥</code> ,以及 <code>stopgrad</code> 这表明我们没有通过重加权功能采取梯度。 在接下来的问题中，我们将得出我们迄今所看到的每个优势归一化者的重加权难度。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=28"><img src="cs336_spring2026_assignment5_alignment/p28.webp" width="612" height="792" alt="第 28 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-29" aria-labelledby="heading-29"><header class="page-heading"><h2 id="heading-29">第 29 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=29">英文原文</a></header><div class="page-body"><div class="translation"><h4>题目（<code>derive_difficulty_reweightings</code>）· 推导不同优势归一化方法对样本难度的重新加权（6 分）</h4>
+<p>回顾，从总和上看，标准策略梯度由下列因素给出:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p29-02.webp" alt="公式：∇𝜃𝐽𝜃= ∇𝜃𝐸𝑥∼𝜌[𝐸𝑦∼𝜋𝜃𝑟(𝑦| 𝑥)],
+(39)" width="330" height="22" loading="lazy" decoding="async">
+<p>地点 <code>𝜌</code> 是我们迅速分发的提示 <code>𝑥</code> , <code>𝜋</code> <code>𝜃</code> 表示我们的政策，和 <code>𝑟(𝑦|</code> <code>𝑥)</code> 表示是否为 <code>𝑦</code> 是对下列内容的正确反应: <code>𝑥</code> 在此问题上，我们将得出由我们的GPRO变体优化的替代目标，在这些变体中，这些代体的形式是:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p29-04.webp" alt="公式：∇𝜃𝐽𝜃,𝑤= ∇𝜃𝐸𝑥∼𝜌[𝑤(𝑥, stopgrad(𝜋𝜃))𝐸𝑦∼𝜋𝜃𝑟(𝑦| 𝑥)]
+(40)" width="378" height="22" loading="lazy" decoding="async">
+<p>某些重置于提示<code>𝑤</code>(我们没有通过<code>𝑤</code>)进行区分)。</p>
+<p>(a) 回顾GRPO博士的策略梯度估计值由下列因素给出:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p29-07-full.webp" alt="公式：𝐺 𝐸𝑥∼𝜌[ 1 (𝑟(𝑦(𝑗) | 𝑥) −𝜇)∇𝜃log 𝜋𝜃(𝑦(𝑗) | 𝑥)]
+(41) 𝑍∑ 𝑗=1" width="358" height="40" loading="lazy" decoding="async">
+<p>其中<code>𝜇</code>表示该组平均值<code>𝜇=</code><code>1</code></p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p29-13.webp" alt="公式：𝐺∑𝐺" width="38" height="24" loading="lazy" decoding="async">
+<p><code>𝑗=1</code> <code>𝑟(𝑦</code> <code>(𝑗)</code> <code>|</code> <code>𝑥)</code> . 设定常态化器<code>𝑍=</code> <code>𝐺</code>和组大小<code>𝐺→∞</code>, 对于什么重加权功能<code>𝑤</code>来说，这个估计器相当于优化代位目标<code>𝐽</code> <code>𝜃,𝑤</code> ?</p>
+<p>提交要求：可交付性:以问题参数的子集表示，并有几句话说明理由。</p>
+<p>(b) 假设经常归一化,GPRO的估算者与GPRO博士不同，因为它</p>
+<p>除以标准偏差 :</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p29-18-full.webp" alt="公式：𝐺 𝑟(𝑦(𝑗) | 𝑥) −𝜇 𝐸𝑥∼𝜌[ 1 𝑍∑ std
+∇𝜃log 𝜋𝜃(𝑦(𝑗) | 𝑥)],
+(42) 𝑗=1" width="357" height="42" loading="lazy" decoding="async">
+<p>在其中<code>std</code>表示组标准偏差。设置常态器<code>𝑍= 𝐺</code>和组大小<code>𝐺→∞</code>,对于什么重加权功能<code>𝑤</code>,这个估计器相当于优化代位目标<code>𝐽</code><code>𝜃,𝑤</code>?</p>
+<p>提交要求：可交付性:以问题参数的子集表示，并有几句话说明理由。</p>
+<p>(c) MaxRL改为按组平均值除以，或</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p29-27-full.webp" alt="公式：𝐺 𝑟(𝑦(𝑗) | 𝑥) −𝜇 𝐸𝑥∼𝜌[ 1 𝑍∑ 𝜇
+∇𝜃log 𝜋𝜃(𝑦(𝑗) | 𝑥)].
+(43) 𝑗=1" width="357" height="42" loading="lazy" decoding="async">
+<p>设置常态化器<code>𝑍= 𝐺</code>和组大小<code>𝐺→∞</code>,用于何种重置功能<code>𝑤</code>,这个估计值相当于优化代位目标<code>𝐽</code><code>𝜃,𝑤</code>?</p>
+<p>提交要求：可交付性:以问题参数的子集表示，并有几句话说明理由。</p>
+<h4>题目（<code>think_about_advantage_normalization</code>）· 思考优势归一化（2 分）</h4></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=29"><img src="cs336_spring2026_assignment5_alignment/p29.webp" width="612" height="792" alt="第 29 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-30" aria-labelledby="heading-30"><header class="page-heading"><h2 id="heading-30">第 30 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=30">英文原文</a></header><div class="page-body"><div class="translation"><p>在进行任何实验之前，先考虑一下集团、集团或没有实现优势归一化的集团优势的区别。 每种方法的利弊是什么？ 有没有一种方法看起来更好的具体设置或实例？</p>
+<p>提交要求：可交付性:讨论的几句话。</p>
+<h4>题目（<code>compute_group_normalized_rewards_maxrl</code>）· MaxRL 的组内归一化（0.5 分）</h4>
+<p>提交要求：可交付性:更新支持方法<code>compute_group_normalized_rewards</code></p>
+<p><code>advantage_normalizer = &quot;mean&quot;</code>. 就像<code>advantage_normalizer = &quot;std&quot;</code>,你应该加上</p>
+<p><code>advantage_eps</code>致归一化者，避免零分。</p>
+<p>为了测试您的代码，执行 [ <code>adapters.run_compute_group_normalized_rewards</code> . 然后，进行测试 <code>uv run pytest -k compute_group_normalized_rewards_maxrl</code> 并确保您的执行通过。</p>
+<h3>5.4 实验</h3>
+<p>我们现在正准备进行实验来探索这些不同的策略梯度估计。 首先，我们需要更新我们的<code>grpo_train_step</code>方法来支持这些变化，我们在上面已经执行了这些变化。 具体设置如下:</p>
+<ul>
+<li><code>GRPO_constant</code> : <code>baseline = &quot;mean&quot;</code> , <code>advantage_normalizer = &quot;std&quot;</code> , <code>loss_normalization = &quot;constant&quot;</code></li>
+<li><code>Dr_GRPO</code> : <code>baseline = &quot;mean&quot;</code> , <code>advantage_normalizer = &quot;none&quot;</code> , <code>loss_normalization = &quot;constant&quot;</code></li>
+<li><code>RFT</code> : <code>baseline = &quot;none&quot;</code> , <code>advantage_normalizer = &quot;none&quot;</code> , <code>loss_normalization = &quot;constant&quot;</code></li>
+<li><code>MaxRL</code> (不断归一化): <code>baseline = &quot;mean&quot;</code>, <code>advantage_normalizer = &quot;mean&quot;</code>, ,,</li>
+</ul>
+<pre><code>loss_normalization = <span class="syntax-string">"constant"</span></code></pre>
+<p>为了加快训练，请注意，一旦我们计算出每个序列的常态优势，零优势序列就不需要传入模型，因为它们对梯度的贡献为0。 由于我们的奖励是二进制，序列在两种情况下将无优势:</p>
+<ul>
+<li>如果<code>baseline = &quot;mean&quot;</code>,一个组中的序列如果都获得相同的奖励，则将获得零优势。</li>
+<li>如果<code>baseline = &quot;none&quot;</code>,任何带有零奖励的序列都会有零优势。</li>
+</ul>
+<p>一旦我们prune 0-advantage 序列，我们也可以减少<code>gradient_accumulation_steps</code>相同的因子(即我们可以保持我们的<code>microbatch_size</code>相同):例如，如果一半的序列有零优势，我们可以采取<code>𝑘</code>.</p>
+<p>将梯度累积步数设为 <code>2</code>，原先则为 <code>𝑘</code>。这项优化对于会产生不少零奖励序列的 <code>RFT</code> 尤其有用。推导与实现时，需确认跳过这些序列与保留它们时得到的梯度相同。</p>
+<h4>题目（<code>grpo_train_step_variants_on_policy</code>）· GRPO 训练步骤的变体（2.5 分）</h4></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=30"><img src="cs336_spring2026_assignment5_alignment/p30.webp" width="612" height="792" alt="第 30 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-31" aria-labelledby="heading-31"><header class="page-heading"><h2 id="heading-31">第 31 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=31">英文原文</a></header><div class="page-body"><div class="translation"><p>提交要求：可交付性:更新你的<code>grpo_train_step</code>方法，以支持各种政策变体(仍采用<code>importance_reweighting_method = &quot;none&quot;</code>),这些选项包括<code>baseline:</code></p>
+<p><code>Literal[&quot;mean&quot;, &quot;none&quot;]</code>,<code>advantage_normalizer: Literal[&quot;std&quot;, &quot;none&quot;, &quot;mean&quot;]</code>,以及</p>
+<p><code>loss_normalization: Literal[&quot;sequence&quot;, &quot;constant&quot;]</code> 另外，为了加快训练，你的方法应该避免将零优势序列传递到模型中。</p>
+<p>请注意，对于<code>baseline = &quot;none&quot;</code>,不正确的样本获得零奖赏，因此损失的重量为零，因此没有必要通过模型传递。您可以利用这个事实来调整执行并加快训练。</p>
+<p>为测试代码，实现 [ <code>adapters.run_grpo_train_step</code> ]，然后运行 <code>uv run pytest -k</code></p>
+<p><code>test_grpo_train_step_variants_on_policy</code>,并确认它通过。</p>
+<p>实现训练步之后，就可以运行实验，看看这些方法的表现是否优于标准 GRPO。沿用之前的超参数，以便比较实验结果。</p>
+<p>若要判断方法优劣，最严谨的做法是分别调优各自的超参数。本作业算力有限，调参成本较高。另一种做法是先调优基线，再把同一组超参数用于其他方法。例如，我们已为标准 GRPO 调好学习率，后续实验会沿用它。如果新方法仍优于基线，可以说它达到了更高的表现，因为这个未专门调优的学习率提供了该方法充分调优后性能的一个下界。如果新方法表现较差，由于还没充分调参，不能据此断言它不如基线。</p>
+<h4>题目（<code>grpo_experiments_variants_on_policy</code>）· 比较不同强化学习算法的表现（8 个 B200 GPU 小时，10 分）</h4>
+<p>沿用标准 GRPO 实验的超参数，包括你选择的学习率。运行以下变体，每种使用 <code>4</code> 个随机种子，并采用零样本 <code>r1_zero</code> 提示词。</p>
+<ul>
+<li><code>GRPO_constant</code> :标准GRPO,但经常为损失汇总进行归一化，而不是顺序归一化。</li>
+<li><code>Dr_GRPO</code>: <code>GRPO_constant</code>但与<code>advantage_normalizer = &quot;none&quot;</code>.</li>
+<li><code>RFT</code> : <code>GRPO_constant</code> 但使用<code>advantage_normalizer = &quot;none&quot;</code>和<code>baseline = &quot;none&quot;</code>. 注意，对于这种方法，不需要通过正在训练的模型传递不正确的样本，这应该加快训练。</li>
+<li><code>MaxRL</code> : <code>GRPO_constant</code> 但与<code>advantage_normalizer = &quot;mean&quot;</code>. 注意，最初的 MaxRL 执行使损失常态化，每小批量的令牌数，但我们将采用常态化代替。</li>
+</ul>
+<p>与您之前运行的标准 GRPO 运行相比，这些方法是如何运行的？ 哪些方法的平均性能最好，哪些方法的差异最小？ 您认为是否有方法可以从超参数调制中获益？ 根据运行之间的差异，您对结果有多有信心？</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=31"><img src="cs336_spring2026_assignment5_alignment/p31.webp" width="612" height="792" alt="第 31 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-32" aria-labelledby="heading-32"><header class="page-heading"><h2 id="heading-32">第 32 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=32">英文原文</a></header><div class="page-body"><div class="translation"><p>提交要求：可交付性:评注，附有参考衡量标准图。</p>
+<h3>6 异策略强化学习</h3>
+<p>迄今为止，我们的实验和算法已经完全在政策上，这意味着每个梯度估计器都使用从正在更新的模型中直接提取的样本(即我们每批测试1个训练步骤，而训练批量的大小与每批测试相等 ) 。 在本节中，我们将探索异策略强化学习，它每批测试采取多个训练步骤，并有可能加快训练，而代价是潜在的不稳定性和更高的算法复杂性。</p>
+<h3>6.1 重要性重加权</h3>
+<p>在香草版的策略梯度中，我们抽取了一批回复，然后对这些回复采取一个大批量的梯度步骤。 但是，如果我们把批量分成一系列小型批量，然后每批量采取一个训练步骤，我们也许希望该模式能更快地训练。 这种方法被称为“不政策RL ” , 与我们最初的“不政策RL ” ( On-policy RL)方法形成对比，我们每批推理采取一个训练步骤。</p>
+<p>这种方法被称为“异策略强化学习”的原因是，在第一个小批判步骤之后，目前的政策与我们在推理中采用的政策不同。 样本现在“异策略的”或“定价 ” : 它们与我们想计算策略梯度的现行政策不同。 如果我们将推理政策称为<code>𝜋</code><code>0</code>,将现行政策称为<code>𝜋</code><code>𝜃</code>,那么我们有以下几点:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p32-06.webp" alt="公式：𝐸𝑥∼𝜌𝐸𝑦∼𝜋0(𝑦| 𝑥)[𝑟(𝑦| 𝑥)∇𝜃log 𝜋𝜃(𝑦| 𝑥)] ≠𝐸𝑥∼𝜌𝐸𝑦∼𝜋𝜃(𝑦| 𝑥)[𝑟(𝑦| 𝑥)∇𝜃log 𝜋𝜃(𝑦| 𝑥)].
+(44)" width="474" height="22" loading="lazy" decoding="async">
+<p>左侧是我们“消极的”异策略估计量，我们假装反应<code>𝑦</code>来自我们当前的政策，并机械地运用同样的步骤来计算我们的策略梯度。 这个公式表明，这个天真的估计者没有正确的预期。</p>
+<p>纠正这种偏差的方法之一是使用重要性重估，这会产生以下的估算值:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p32-09-full.webp" alt="公式：𝐸𝑥∼𝜌𝐸𝑦∼𝜋0(𝑦| 𝑥)[𝜋𝜃(𝑦| 𝑥) 𝜋0(𝑦| 𝑥)𝑟(𝑦| 𝑥)∇𝜃log 𝜋𝜃(𝑦| 𝑥)],
+(45)" width="394" height="35" loading="lazy" decoding="async">
+<p>我们应用了重要加权数<code>𝜋</code><code>𝜃</code><code>(𝑦|</code><code>𝑥)</code></p>
+<p><code>𝜋</code> <code>0</code> <code>(𝑦|</code> <code>𝑥)</code> 。这些重量具有增重的效果 <code>𝑦</code> 与现行政策仍然相关 <code>𝜋</code> <code>𝜃</code> ,而低重量的“积分”样品则低。 <code>𝜋</code> <code>𝜃</code> <code>(𝑦|</code> <code>𝑥)</code> 。不难看出，这一修改后的表达方式有正确的期望:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p32-13-full.webp" alt="公式：𝐸𝑥∼𝜌𝐸𝑦∼𝜋0(𝑦| 𝑥)[𝜋𝜃(𝑦| 𝑥) 𝜋0(𝑦| 𝑥)𝑟(𝑦| 𝑥)∇𝜃log 𝜋𝜃(𝑦| 𝑥)] = 𝐸𝑥∼𝜌𝐸𝑦∼𝜋𝜃(𝑦| 𝑥)[𝑟(𝑦| 𝑥)∇𝜃log 𝜋𝜃(𝑦| 𝑥)].
+(46)" width="499" height="35" loading="lazy" decoding="async">
+<p>缺点是，重要性的重新加权会增加我们估计者的差异:如果重要性重量<code>𝜋</code><code>𝜃</code><code>(𝑦|</code><code>𝑥)</code></p>
+<p><code>𝜋</code> <code>0</code> <code>(𝑦|</code> <code>𝑥)</code> 能够像大 <code>𝐶</code> 我们的差异也可能因为一个因素而爆炸 <code>𝐶</code> 这个问题使得天真的重要性重新加权不适用于语言模型，其重要性的加权是产品。 <code>len(𝑦)</code> 术语，使其在响应长度上成指数化:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p32-17-full.webp" alt="公式：len(𝑦) 𝜋𝜃(𝑦| 𝑥)
+𝜋0(𝑦| 𝑥) = ∏ 𝜋𝜃(𝑦𝑡| 𝑥, 𝑦&lt;𝑡)
+𝜋0(𝑦𝑡| 𝑥, 𝑦&lt;𝑡).
+(47) 𝑡=1" width="347" height="42" loading="lazy" decoding="async">
+<p>因此，与“消极”的不加权政策估计器相比，这种不加权政策估计器具有很高的偏差，但没有通过重新加权引入更多的偏差，这种重新加权估计器具有零偏差，但差异很大。 以下方法将停留在中间的某个地方，提出各种推力论来克服这种偏差-偏差的权衡。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=32"><img src="cs336_spring2026_assignment5_alignment/p32.webp" width="612" height="792" alt="第 32 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-33" aria-labelledby="heading-33"><header class="page-heading"><h2 id="heading-33">第 33 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=33">英文原文</a></header><div class="page-body"><div class="translation"><h3>6.2 PPO 与 GRPO 风格的重要性重加权及裁剪</h3>
+<h3>6.2.1 词元级重加权</h3>
+<p>标准方法最早在PPO[J. Schulman 等人,2017年]中提出，并在GRPO[Z. Shao等人,2024年]中也采用，它是为了进行象征级重要性的重新加权，而不是顺序级的重新加权。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p33-03-full.webp" alt="公式：len(𝑦) 𝑟(𝑦| 𝑥) ∑ .
+(48) 𝐸𝑥∼𝜌𝐸𝑦∼𝜋0(𝑦| 𝑥) 𝜋𝜃(𝑦𝑡| 𝑥, 𝑦&lt;𝑡)
+𝜋0(𝑦𝑡| 𝑥, 𝑦&lt;𝑡)∇𝜃log 𝜋𝜃(𝑦𝑡| 𝑥, 𝑦&lt;𝑡) 𝑡=1 [ ]" width="433" height="45" loading="lazy" decoding="async">
+<p>请注意，这一表达法与我们上文所研究的“原则”序列级估计法不同，可重写如下(随着时间的推移扩大):</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p33-12-full.webp" alt="公式：len(𝑦) len(𝑦) 𝑟(𝑦| 𝑥) ∏ ∑ .
+(49) ∇𝜃log 𝜋𝜃(𝑦𝑡| 𝑥, 𝑦&lt;𝑡) 𝐸𝑥∼𝜌𝐸𝑦∼𝜋0(𝑦| 𝑥) 𝑡=1 𝑡=1 [ ( 𝜋𝜃(𝑦𝑡| 𝑥, 𝑦&lt;𝑡)
+𝜋0(𝑦𝑡| 𝑥, 𝑦&lt;𝑡)) ]" width="454" height="45" loading="lazy" decoding="async">
+<p>在潜入这个修改过的表达式之前，请注意重新加权的术语不再指数化<code>len(𝑦)</code>,从而大幅减小了差异。</p>
+<p>与任务前几节一样，为了更好地理解这一估计值，我们将得出这一估计值最优化的替代目标。 具体地说，让我们<code>̃𝜋</code><code>𝑡</code>表示我们从旧政策<code>𝜋</code><code>0</code>中抽查所有时间步骤的替代政策，但步骤<code>𝑡</code>从<code>𝜋</code><code>𝜃</code>抽取:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p33-28-full.webp" alt="公式：len(𝑦) 𝑡−1 ∏ .
+(50) 𝜋𝑡(𝑦| 𝑥) = (∏ 𝜋0(𝑦𝑠| 𝑥, 𝑦&lt;𝑠))𝜋𝜃(𝑦𝑡| 𝑥, 𝑦&lt;𝑡) 𝜋0(𝑦𝑠| 𝑥, 𝑦&lt;𝑠) 𝑠=1 𝑠=𝑡+1 ( )" width="443" height="45" loading="lazy" decoding="async">
+<p>如果我们假设所有答复的长度都相同<code>𝐿</code>, 就会发现象征性的重新加权可以优化每份答复<code>̃𝜋</code><code>𝑡</code>下的预期奖励，或者</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p33-40-full.webp" alt="公式：𝐿 𝐽token 𝜃
+= 𝐸𝑥[∑ 𝐸𝑦∼̃𝜋𝑡(𝑦| 𝑥)[𝑟(𝑦| 𝑥)]].
+(51) 𝑡=1" width="363" height="40" loading="lazy" decoding="async">
+<p>这一事实直接源于用重要的重置术语改写这一代名词目标:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p33-46-full.webp" alt="公式：𝐿 ∇𝜃𝐽token 𝜃
+= ∇𝜃𝐸𝑥[∑ 𝐸𝑦∼̃𝜋𝑡(𝑦| 𝑥)[𝑟(𝑦| 𝑥)]]
+(52) 𝑡=1" width="459" height="40" loading="lazy" decoding="async">
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p33-51-full.webp" alt="公式：𝐿 = ∇𝜃𝐸𝑥[∑ 𝐸𝑦∼𝜋0(𝑦| 𝑥)[𝜋𝜃(𝑦𝑡| 𝑥, 𝑦&lt;𝑡) 𝜋0(𝑦𝑡| 𝑥, 𝑦&lt;𝑡)𝑟(𝑦| 𝑥)]]
+(53) 𝑡=1" width="415" height="40" loading="lazy" decoding="async">
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p33-56-full.webp" alt="公式：𝐿 = 𝐸𝑥[𝐸𝑦∼𝜋0(𝑦| 𝑥)[∑ 𝜋𝜃(𝑦𝑡| 𝑥, 𝑦&lt;𝑡)
+𝜋0(𝑦𝑡| 𝑥, 𝑦&lt;𝑡)𝑟(𝑦| 𝑥)∇𝜃log 𝜋𝜃(𝑦𝑡| 𝑥, 𝑦&lt;𝑡)]],
+(54) 𝑡=1" width="415" height="40" loading="lazy" decoding="async">
+<p>最终一步从我们整个任务中 一直使用的日志衍生工具中走出来。</p>
+<p>这个代位目标让我们直观地了解了象征级重新加权所引入的偏见。 <code>𝑡</code> -第1个词，前缀 <code>𝑦</code> <code>&lt;𝑡</code> 从 <code>𝜋</code> <code>0</code> 而不是从 <code>𝜋</code> <code>𝜃</code> ,因此它可能不能代表当前模型的前缀。 <code>𝑦</code> <code>𝑡</code> 从我们的现行政策 <code>𝜋</code> <code>𝜃</code> 后缀 <code>𝑦</code> <code>&gt;𝑡</code> 从 <code>𝜋</code> <code>0</code> 而不是从 <code>𝜋</code> <code>𝜃</code> 换句话说，当目标评估行动时, <code>𝑦</code> <code>𝑡</code> 影响未来的步骤，它做这个评估 根据的行为 过时的政策 <code>𝜋</code> <code>0</code> ,而不是现行政策 <code>𝜋</code> <code>𝜃</code> 。这两种偏差都通过顺序级加以纠正。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=33"><img src="cs336_spring2026_assignment5_alignment/p33.webp" width="612" height="792" alt="第 33 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-34" aria-labelledby="heading-34"><header class="page-heading"><h2 id="heading-34">第 34 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=34">英文原文</a></header><div class="page-body"><div class="translation"><p>重新加权，可以适当重新加权前缀和后缀(以增加差异的代价计算 ) 。 直觉上，随着<code>𝜋</code> <code>𝜃</code> 距离<code>𝜋</code> <code>0</code> 更远，这些偏差将更为严重。</p>
+<h4>题目（<code>derive_surrogate_objectives</code>）· 推导各种重要性重加权方法的代理目标（2 分）</h4>
+<p>上面，我们看到这种象征性重要性重新加权在替代政策下优化了预期的回报，我们从旧政策中抽取了除一个职位以外的所有职位。 假设我们考虑采用以下策略梯度估计器给出的“不合理”重要性重新加权方法:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p34-03-full.webp" alt="公式：𝐿 2 ∑ 𝜋𝜃(𝑦2𝑡−1 | 𝑥, 𝑦&lt;2𝑡−1)𝜋𝜃(𝑦2𝑡| 𝑥, 𝑦&lt;2𝑡)
+𝜋0(𝑦2𝑡−1 | 𝑥, 𝑦&lt;2𝑡−1)𝜋0(𝑦2𝑡| 𝑥, 𝑦&lt;2𝑡)𝑟(𝑦| 𝑥)∇𝜃[log(𝜋𝜃(𝑦2𝑡−1 | 𝑥, 𝑦&lt;2𝑡−1)𝜋𝜃(𝑦2𝑡| 𝑥, 𝑦&lt;2𝑡))](55) 𝑡=1" width="475" height="44" loading="lazy" decoding="async">
+<p>我们的现行政策是<code>𝜋</code><code>𝜃</code>,<code>𝜋</code><code>0</code>是我们陈旧的取样政策,<code>𝑦∼𝜋</code><code>0</code><code>(𝑦|</code><code>𝑥)</code>是什么替代目标？</p>
+<p>提交要求：可交付性:以问题参数的子集表示，并附有衍生词。</p>
+<h3>6.2.2 裁剪</h3>
+<p>除了象征级重置外,PPO和GRPO引入的另一个heuristic是重要重量剪切。 正如我们上文所见，重要重置重置的差异变得更加严重，因为 <code>𝜋</code> <code>𝜃</code> 移动距离 <code>𝜋</code> <code>0</code> 我们的代位目标告诉我们，象征级重新加权的偏差也变得更加严重。 因此，为了保持异策略强化学习稳定，我们需要确保 <code>𝜋</code> <code>𝜃</code> 保持接近点 <code>𝜋</code> <code>0</code> .</p>
+<p>确保<code>𝜋</code><code>𝜃</code>保持接近<code>𝜋</code><code>0</code>的最简单方式是减少每批推理的训练步骤，但一些推理的分批可能允许更多的步骤。 为了从我们的算法中挤出性能，我们希望采取尽可能多的步骤，只要我们的推理分批允许我们这样做。 为了实现这一目标，一套方法需要大量或小量重的剪切术语。</p>
+<p>近期的论文对如何实施剪报的细节意见不一，但在此任务中，我们将实施PPO的剪报方法，该方法一直坚持到GRPO,似乎也是主要的方法。 首先，将符号级重新加权与标准GRPO目标相结合，产生了以下损失功能:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p34-14-full.webp" alt="公式：len(𝑦(𝑖,𝑗)) 𝐺 𝐵 𝑟(𝑦(𝑖,𝑗) | 𝑥(𝑖)) −𝜇𝑖 𝐽GRPO-off-policy-noclip ∑ ∑ 𝜃
+=
+1
+𝐵𝐺∑ 1
+len(𝑦(𝑖,𝑗)) std𝑖 𝜋𝜃(𝑦𝑡| 𝑥, 𝑦&lt;𝑡)
+𝜋0(𝑦𝑡| 𝑥, 𝑦&lt;𝑡),
+(56) 𝑖=1 𝑗=1 𝑡=1" width="476" height="43" loading="lazy" decoding="async">
+<p>从我们的推理政策<code>𝜋</code><code>0</code>中抽取样本。你可以检查区分这一目标是否给了我们上面给出的象征性的加权策略梯度估计值，但具有GRPO的优势和顺序归一化。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p34-29.webp" alt="公式：𝑟(𝑦(𝑖,𝑗) | 𝑥(𝑖))−𝜇𝑖" width="73" height="19" loading="lazy" decoding="async">
+<p>我们准备为这一目标增加剪报。 让<code>𝐴</code> <code>(𝑖,𝑗)</code> <code>=</code></p>
+<p><code>std</code> <code>𝑖</code>表示迅速<code>𝑗</code>反应<code>𝑖</code>和让<code>𝑤</code>反应<code>(𝑖,𝑗)</code>的优势。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p34-32.webp" alt="公式：𝑡
+= 𝜋𝜃(𝑦𝑡| 𝑥,𝑦&lt;𝑡)" width="93" height="23" loading="lazy" decoding="async">
+<p><code>𝜋</code> <code>0</code> <code>(𝑦</code> <code>𝑡</code> <code>|</code> <code>𝑥,𝑦</code> <code>&lt;𝑡</code> <code>)</code> 表示 <code>𝑡</code> - 重要重加权术语，这个目标的剪辑版本如下:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p34-34-full.webp" alt="公式：len(𝑦(𝑖,𝑗)) 𝐺 𝐵 𝐽GRPO-off-policy-clip ∑ min(𝐴(𝑖,𝑗)𝑤(𝑖,𝑗) 𝑡
+, 𝐴(𝑖,𝑗) clip(𝑤(𝑖,𝑗) 𝑡
+, [1 −𝜀, 1 + 𝜀])), (57) 𝜃
+=
+1
+𝐵𝐺∑ 1
+len(𝑦(𝑖,𝑗))
+∑ 𝑖=1 𝑗=1 𝑡=1" width="509" height="43" loading="lazy" decoding="async"></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=34"><img src="cs336_spring2026_assignment5_alignment/p34.webp" width="612" height="792" alt="第 34 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-35" aria-labelledby="heading-35"><header class="page-heading"><h2 id="heading-35">第 35 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=35">英文原文</a></header><div class="page-body"><div class="translation"><p>其中<code>clip(𝑤, [1 −𝜀, 1 + 𝜀]) = min(max(𝑤, 1 −𝜀), 1 + 𝜀)</code>剪切间隔的重要重量<code>[1 −</code><code>𝜀, 1 + 𝜀]</code>. 一个略微直观的写这个目标的方法如下[J. Achiam, 2018]:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p35-01-full.webp" alt="公式：len(𝑦(𝑖,𝑗)) 𝐺 𝐵 min(𝑤(𝑖,𝑗) 𝑡
+, 1 + 𝜀)𝐴(𝑖,𝑗) if 𝐴(𝑖,𝑗) ≥0 𝐽GRPO-off-policy-clip ∑ .
+(58) 𝜃
+=
+1
+𝐵𝐺∑ 1
+len(𝑦(𝑖,𝑗))
+∑ max(𝑤(𝑖,𝑗) 𝑖=1 𝑗=1 𝑡
+, 1 −𝜀)𝐴(𝑖,𝑗) if 𝐴(𝑖,𝑗) &lt; 0 𝑡=1
+{" width="484" height="53" loading="lazy" decoding="async">
+<p>在这个目标下，该模型被激励到具有高优势的超重动作，直到它把动作<code>1 + 𝜀</code>比旧政策更重。 此时,<code>min</code>走<code>1 + 𝜀</code>路径，并通过它加以区分，产生零梯度。 负优势动作类似:该模型被激励降低动作的重量，直到它把动作<code>1 −𝜀</code>比旧政策更轻，此时，该动作的梯度变为零。 因此，通过梯度，我们得到以下策略梯度估计器:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p35-17-full.webp" alt="公式：len(𝑦(𝑖,𝑗)) 𝐺 𝐵 ∑ mask(𝑖,𝑗) ∇𝜃𝐽GRPO-off-policy-clip 𝑡
+𝑤(𝑖,𝑗) 𝑡
+𝐴(𝑖,𝑗)∇𝜃log 𝜋𝜃(𝑦𝑡| 𝑥, 𝑦&lt;𝑡)
+(59) 𝜃
+=
+1
+𝐵𝐺∑ 1
+len(𝑦(𝑖,𝑗))
+∑ 𝑖=1 𝑗=1 𝑡=1" width="492" height="43" loading="lazy" decoding="async">
+<p>带有遮罩功能</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p35-31-full.webp" alt="公式：𝟙{𝑤(𝑖,𝑗) 𝑡
+&lt; 1 + 𝜀} if 𝐴(𝑖,𝑗) ≥0 mask(𝑖,𝑗) (60) 𝑡
+= 𝟙{𝑤(𝑖,𝑗) 𝑡
+&gt; 1 −𝜀} if 𝐴(𝑖,𝑗) &lt; 0 {" width="377" height="53" loading="lazy" decoding="async">
+<p>并掩盖了负面优势的轻度重力 而不是小度重力</p>
+<p>我们现在有了我们需要执行的数学<code>importance_reweighting_method = &quot;noclip&quot;</code>和</p>
+<p><code>importance_reweighting_method = &quot;grpo&quot;</code>,即我们的损失函数，应对应<code>𝐽</code><code>GRPO-off-policy-noclip</code></p>
+<p><code>𝜃</code>和<code>𝐽</code> <code>GRPO-off-policy-clip</code></p>
+<p><code>𝜃</code>. 与政策案例一样，将负目标从损失执行中返回，以便梯度下降实现预期梯度上升更新。</p>
+<h4>题目（<code>compute_policy_gradient_loss_off_policy</code>）· 使用词元级重加权的异策略策略梯度（1 分）</h4>
+<p>提交要求：可交付性:更新支持方法<code>compute_policy_gradient_loss</code></p>
+<p><code>importance_reweighting_method = &quot;noclip&quot;</code>或<code>&quot;grpo&quot;</code>,使用<code>old_log_probs</code>和</p>
+<p><code>cliprange</code> 参数 。 <code>old_log_probs</code> 表示用于生成展开的模型下的每根日志概率，您必须在训练脚本中添加几行来计算这些参数 。 <code>cliprange</code> 表示剪切强度参数 <code>𝜀</code> 。</p>
+<p>为测试代码，实现 [ <code>adapters.run_compute_policy_gradient_loss</code> ]，然后运行 <code>uv run</code></p>
+<p><code>pytest -k test_compute_policy_gradient_loss_off_policy</code>，确认测试通过。</p>
+<p>注意:虽然剪辑在PPO中是作为防止当前政策偏离旧政策的一种方式，但也可以认为是减少重估者重要性差异的一种方式，因为我们正在压垮过大的重要重量名词。 如果我们不太担心偏离旧政策，想要在更新中更加积极，那么控制差异的一个简单、更直接的方法就是直接上行-缩小梯度估量者的重要性:</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=35"><img src="cs336_spring2026_assignment5_alignment/p35.webp" width="612" height="792" alt="第 35 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-36" aria-labelledby="heading-36"><header class="page-heading"><h2 id="heading-36">第 36 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=36">英文原文</a></header><div class="page-body"><div class="translation"><img class="formula" src="cs336_spring2026_assignment5_alignment/p36-00-full.webp" alt="公式：len(𝑦(𝑖,𝑗)) 𝐺 𝐵 ∑ min(𝑤(𝑖,𝑗) 𝑡
+, 1 + 𝜀)𝐴(𝑖,𝑗)∇𝜃log 𝜋𝜃(𝑦𝑡| 𝑥, 𝑦&lt;𝑡),
+(61) ̂𝑔←
+1
+𝐵𝐺∑ 1
+len(𝑦(𝑖,𝑗))
+∑ 𝑖=1 𝑗=1 𝑡=1" width="461" height="43" loading="lazy" decoding="async">
+<p>与PPO/GRPO不同的是，我们依然通过超过<code>1 + 𝜀</code> 的行动来采取非零梯度。 CISPO(MiniMax 等人,2025年 ) 中提出了这个更简单的剪辑程序(注:它们也通过逐组符号计数而不是按顺序计数来规范，但我们为简单化而写出序列归一化的目标 ) 。 可选的，欢迎你尝试CISPO,并将其与其他剪辑方法进行比较。</p>
+<h3>6.3 GSPO</h3>
+<p>如上所述，逐词元重加权忽略了前缀及后缀的重加权，因此存在偏差。GSPO 的作者发现 GRPO 不稳定，并主张改为逐序列重加权 [C. Zheng et al., 2025]。逐序列的重要性权重是 <code>𝐿</code> 项的乘积。为了处理这个问题，他们将表达式取 <code>1</code></p>
+<p><code>𝐿</code> 次幂。也就是使用整条序列的重要性权重的几何平均值作重加权，而非直接用乘积。由此得到下面的损失函数。</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p36-15-full.webp" alt="公式：𝐺 𝐵 𝐽GRPO-off-policy-gspo ∑ min(𝐴(𝑖,𝑗)𝑠(𝑖,𝑗), 𝐴(𝑖,𝑗) clip(𝑠(𝑖,𝑗), [1 −𝜀, 1 + 𝜀])),
+(62) 𝜃
+=
+1
+𝐵𝐺∑ 𝑖=1 𝑗=1" width="461" height="40" loading="lazy" decoding="async">
+<p>在那里，我们现在有一个序列级 重要重量重量 <code>𝑠</code> <code>(𝑖,𝑗)</code> 时间步骤共享:</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p36-24-full.webp" alt="公式：len(𝑦(𝑖,𝑗)) 1
+len(𝑦(𝑖,𝑗)) 𝑠(𝑖,𝑗) = ∏ .
+(63) 𝜋𝜃(𝑦𝑡| 𝑥, 𝑦&lt;𝑡)
+𝜋0(𝑦𝑡| 𝑥, 𝑦&lt;𝑡) 𝑡=1 ( )" width="370" height="53" loading="lazy" decoding="async">
+<p>请注意，如果没有<code>1</code><code>len(𝑦</code><code>(𝑖,𝑗)</code><code>)</code>和不剪接，这个目标就成为了序列级重重度策略梯度损失。采用几何平均值和剪切法，以偏差为代价，减少差异。另一个注是，在采用梯度时，我们自然会因几何平均值而获得序列长度归一化(以下公式中短短短不计):</p>
+<img class="formula" src="cs336_spring2026_assignment5_alignment/p36-34-full.webp" alt="公式：𝐺 𝐵 ∑ ∇𝜃𝐽GRPO-off-policy-gspo 𝐴(𝑖,𝑗)∇𝜃𝑠(𝑖,𝑗)
+(64) 𝜃
+=
+1
+𝐵𝐺∑ 𝑖=1 𝑗=1 len(𝑦(𝑖,𝑗)) 𝐺 𝐵 ∑ ∇𝜃log 𝜋𝜃(𝑦𝑡| 𝑥, 𝑦&lt;𝑡)).
+(65) =
+1
+𝐵𝐺∑ 𝐴(𝑖,𝑗)𝑠(𝑖,𝑗)
+1
+len(𝑦(𝑖,𝑗))
+∑ 𝑖=1 𝑗=1 𝑡=1" width="475" height="83" loading="lazy" decoding="async">
+<p>因此，如果您想要将GSPO应用到您最喜欢的常态RL算法(可选的),您就需要改变您序列级重要性加权中的引号。</p>
+<h4>题目（<code>think_about_importance_reweighting</code>）· 思考重要性重加权（2 分）</h4>
+<p>考虑三种离策略强化学习的重要性重加权方案。(a) 省去重加权。(b) 使用 PPO 或 GRPO 风格的裁剪式逐词元重要性重加权。(c) 使用 GSPO 风格的裁剪式逐序列重要性重加权，权重采用几何平均值。在偏差与方差之间，这三种方案各处于什么位置？哪些情况下，其中一种方法直观上会更合适？</p>
+<p>提交要求：可交付性:评注的几句。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=36"><img src="cs336_spring2026_assignment5_alignment/p36.webp" width="612" height="792" alt="第 36 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-37" aria-labelledby="heading-37"><header class="page-heading"><h2 id="heading-37">第 37 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=37">英文原文</a></header><div class="page-body"><div class="translation"><p>在下面的问题中，我们将实施GSPO损失。请记住以数字稳定的方式计算几何平均值。</p>
+<h4>题目（<code>compute_policy_gradient_loss_off_policy_gspo</code>）· 使用序列级重加权的异策略策略梯度（1 分）</h4>
+<p>提交要求：可交付性:更新支持方法<code>compute_policy_gradient_loss</code></p>
+<p><code>importance_reweighting_method = &quot;gspo&quot;</code>,它使用<code>old_log_probs</code>和<code>cliprange</code>的参数。 <code>old_log_probs</code>表示用于生成推开的模型下的每根日志概率，你必须在训练脚本中添加几行来计算这些概率。</p>
+<p><code>cliprange</code>表示剪切强度参数<code>𝜀</code>. 如上，返回负目标，以便最小化损失实现梯度上升。</p>
+<p>为测试代码，实现 [ <code>adapters.run_compute_policy_gradient_loss</code> ]，然后运行 <code>uv run</code></p>
+<p><code>pytest -k test_compute_policy_gradient_loss_off_policy_gspo</code>，确认测试通过。</p>
+<h3>6.4 实验</h3>
+<p>我们现在具备了更新我们<code>grpo_train_step</code>方法以支持非政策性训练的必要组成部分。</p>
+<h4>题目（<code>grpo_train_step_off_policy</code>）· 异策略 GRPO 训练步骤（2.5 分）</h4>
+<p>提交要求：可交付性:更新您的<code>grpo_train_step</code>方法，以支持非政策论证<code>importance_reweighting_method</code>,<code>old_log_probs</code>,<code>cliprange</code>. 该功能现在应该支持全部论证。</p>
+<p>为测试代码，实现 [ <code>adapters.run_grpo_train_step</code> ]，然后运行 <code>uv run pytest -k</code></p>
+<p><code>test_grpo_train_step_off_policy</code>,并确认它通过。</p>
+<p>离策略训练是否确实更快，训练稳定性会下降多少，哪种重加权或裁剪方式表现最好？下面的实验将探究这些问题。请沿用之前强化学习实验的超参数，并将离策略倍数设为 32，也就是每个推理批次执行 32 次训练更新。</p>
+<pre><code>rollout_batch_size = <span class="syntax-number">256</span>
+train_batch_size = <span class="syntax-number">8</span>
+gradient_accumulation_steps = <span class="syntax-number">1</span></code></pre>
+<p>裁剪范围可默认采用以下原论文给出的值，对应上文推导中的 <code>𝜀</code>。你也可以自行调节这些值。</p>
+<ul>
+<li><code>offpolicy_clip</code> : <code>cliprange = 0.2</code></li>
+<li><code>offpolicy_gspo</code> : <code>cliprange = 3e-4</code></li>
+</ul>
+<p>请注意，您还需要在训练脚本中添加几行内容来计算<code>old_log_probs</code>, 才能通过重新加权的损失 。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=37"><img src="cs336_spring2026_assignment5_alignment/p37.webp" width="612" height="792" alt="第 37 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-38" aria-labelledby="heading-38"><header class="page-heading"><h2 id="heading-38">第 38 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=38">英文原文</a></header><div class="page-body"><div class="translation"><h4>题目（<code>grpo_experiments_off_policy</code>）· 比较不同异策略算法的表现（8 个 B200 GPU 小时，10 分）</h4>
+<p>沿用标准 GRPO 实验的超参数，包括你选择的学习率。运行下列变体，每种使用 <code>4</code> 个随机种子，并采用零样本 <code>r1_zero</code> 提示词。你也可以选择上一节中喜欢的强化学习算法变体。</p>
+<ul>
+<li><code>offpolicy_naive</code>: 将训练批次缩小到推断批次的1/32<code>256</code>,而不是使推断和训练批次的大小相等(均为<code>256</code>)</li>
+</ul>
+<p><code>32</code> <code>= 8</code>）。梯度累积步数应按同样比例减少，让 GPU 仍能充分利用。保持 <code>importance_reweighting_method = &quot;none&quot;</code>。</p>
+<ul>
+<li><code>offpolicy_noclip</code>: <code>offpolicy_naive</code>与<code>importance_reweighting_method = &quot;noclip&quot;</code>.</li>
+<li><code>offpolicy_clip</code>: <code>offpolicy_naive</code>与<code>importance_reweighting_method = &quot;grpo&quot;</code>.</li>
+<li><code>offpolicy_gspo</code>: <code>offpolicy_naive</code>与<code>importance_reweighting_method = &quot;gspo&quot;</code>.</li>
+</ul>
+<p>除了已在记录的指标，还要记录发生裁剪的比例。</p>
+<p>各方法与此前的完全同策略 GRPO 相比，表现如何？改用离策略后，训练稳定性和运行间方差有什么变化？两种裁剪方式的裁剪比例有何区别，哪一种看起来更稳定？哪些方法可能可以通过进一步调参得到改善？根据运行间方差，你对结论有多大把握？</p>
+<p>提交要求：可交付性:评注，附有参考衡量标准图。</p>
+<h3>7 尝试自定义策略梯度估计量</h3>
+<h4>题目（<code>try_your_own</code>）· 尝试自定义策略梯度估计量（10 分）</h4>
+<p>现在，你已经看到文献中所提出的各种策略梯度估计，以及它们背后的一些理论，现在是时候由你提出自己的理论了。 以下是一些建议:</p>
+<ul>
+<li>你可以尝试不同的优势估计器，诱导不同的重磅 超过提示。</li>
+<li>你可以尝试另一种重压策略</li>
+<li>你可以在优势估计器中尝试不同的奖励基准。</li>
+</ul>
+<p>提出您自己的策略梯度估计器。然后，用<code>OLMo-2-0425-1B</code>在<code>GSM8K</code>上相同的RL设置来运行，并将其与我们已经尝试过的基线方法进行比较，使用多种随机种子，并固定问题参数，使结果具有可比性。 请只改变与迄今为止所尝试的方法相对的一件事(即这一任务中至少应该包括一种先前的方法，这样你的方法就只能改变一件事 ) 。</p>
+<p>您提议的修改背后的理论理由或直觉是什么？ 您提议的修改是否超越了基线？</p>
+<p>提交要求：可交付性:有参考指标图支持的评语，以及可选择的数学推论，如果这些推论有助于证明你的做法合理。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=38"><img src="cs336_spring2026_assignment5_alignment/p38.webp" width="612" height="792" alt="第 38 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-39" aria-labelledby="heading-39"><header class="page-heading"><h2 id="heading-39">第 39 页</h2><a href="cs336_spring2026_assignment5_alignment.pdf#page=39">英文原文</a></header><div class="page-body"><div class="translation"><h3>参考文献</h3>
+<p>[1] J.Li等人,“DataComp-LM:为语言模型寻找下一代训练集”。 <a href="https://arxiv.org/abs/2406.11794">https://arxiv.org/abs/2406.11794</a></p>
+<p>[2] T. OLMo等人,“2 OLMo 2 Furous”。 <a href="https://arxiv.org/abs/2501.00656">https://arxiv.org/abs/2501.00656</a></p>
+<p>[3] K. Cobbe等人,“训练核实人解决数学词问题”。 <a href="https://arxiv.org/abs/2110.14168">https://arxiv.org/abs/2110.14168</a></p>
+<p>[4] DeepSeek-AI等人,“DeepSeek-R1:通过强化学习激励法学硕士的理性能力”。 <a href="https://arxiv.org/abs/2501.12948">https://arxiv.org/abs/2501.12948</a></p>
+<p>[5] W. Kwon 等人,“使用网页服务的大语文模型的有效记忆管理”。</p>
+<p>[6] Z. Liu等人,“了解R1-Zero-Like训练:关键观点”。 <a href="https://arxiv.org/abs/2503.20783">https://arxiv.org/abs/2503.20783</a></p>
+<p>[7] OpenAI等人,“OpenAI o1系统卡”。 <a href="https://arxiv.org/abs/2412.16720">https://arxiv.org/abs/2412.16720</a></p>
+<p>[8] Z. Shao等人,“深思茅斯:在开放语言模型中推进数学理性的限度”。 <a href="https://arxiv.org/abs/2402.03300">https://arxiv.org/abs/2402.03300</a></p>
+<p>[9] J. Achiam,&quot;Spinning Up in Deep Instructions Learning,&quot; 2018. (原始内容存档于2018-09-30).</p>
+<p>[10] N. Lambert,“从人类反馈中学习的强制措施”[在线]。</p>
+<p><a href="https://rlhfbook.com/">https://rlhfbook.com/</a></p>
+<p>[11] R.J. Williams,“关于连接器加固的简单统计梯度跟踪算法</p>
+<p>&quot; 机器学习，第8卷，第3-4期，第229-256页,1992年, doi:10.1007/BF00992696。</p>
+<p>[12] F. Tajwar等人,“马克西姆相似性强化学习”[在线]。</p>
+<p><a href="https://arxiv.org/abs/2602.02710">https://arxiv.org/abs/2602.02710</a></p>
+<p>[13] J. Schulman、F. Wolski、P. Dhariwal、A. Radford和O. Klimov,“近似政策优化</p>
+<p>[在线]。 可用:<a href="https://arxiv.org/abs/1707.06347">https://arxiv.org/abs/1707.06347</a></p>
+<p>[14] T. Degris, M. White, 和 R. S. Sutton, “Off-Policy Actor-Critic”,[在线]。</p>
+<p><a href="https://arxiv.org/abs/1205.4839">https://arxiv.org/abs/1205.4839</a></p>
+<p>[15] J. Achiam,“简化的PPO-Clip目标”。</p>
+<p><a href="https://drive.google.com/file/d/1PDzn9RPvaXjJFZkGeapMHbHGiWWW20Ey/view">https://drive.google.com/file/d/1PDzn9RPvaXjJFZkGeapMHbHGiWWW20Ey/view</a></p>
+<p>[16] MiniMax 等人,“MiniMax-M1:高效地与闪电计算放大试验-时间</p>
+<p>注意,[在线]。可查阅:<a href="https://arxiv.org/abs/2506.13585">https://arxiv.org/abs/2506.13585</a></p>
+<p>[17] C. Zheng等人,“集团序列政策优化”[在线]。</p>
+<p><a href="https://arxiv.org/abs/2507.18071">https://arxiv.org/abs/2507.18071</a></p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_spring2026_assignment5_alignment.pdf#page=39"><img src="cs336_spring2026_assignment5_alignment/p39.webp" width="612" height="792" alt="第 39 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section></article>
+    </div>
+  </main>
+  <script>
+    function updateCurrentPage() {
+      for (const link of document.querySelectorAll(".page-index a")) {
+        if (link.hash === location.hash) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    }
+    addEventListener("hashchange", updateCurrentPage);
+    updateCurrentPage();
+    addEventListener("beforeprint", () => {
+      for (const image of document.querySelectorAll(".slides .page-preview img, .formula")) image.loading = "eager";
+    });
+  </script>
+</body>
+</html>

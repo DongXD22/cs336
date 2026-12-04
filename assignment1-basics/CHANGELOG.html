@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>更新日志 | Stanford CS336 中文资料</title>
+  <link rel="stylesheet" href="../../reader.css">
+</head>
+<body>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="../../index.html">Stanford CS336 中文资料</a>
+    <nav aria-label="资料导航"><a href="CHANGELOG.md">Markdown</a><a href="../../../assignments/assignment1-basics/CHANGELOG.md">英文原文</a></nav>
+  </div></header>
+  <main class="wrap markdown">
+    <header class="document-header"><h1>更新日志</h1></header>
+    <article class="page"><div class="translation"><p>作业代码或 PDF 的所有更改都会记录在此。</p>
+<h2 id="2603-2026-04-07">[26.0.3] 2026-04-07</h2>
+<ul>
+<li>讲义：将排行榜运行时限从 90 分钟调整为 45 分钟。</li>
+</ul>
+<h2 id="2602-2026-04-06">[26.0.2] 2026-04-06</h2>
+<ul>
+<li>讲义：修正 SGD 示例中的错误。</li>
+<li>代码：添加 <code>CLAUDE.md</code>。</li>
+</ul>
+<h2 id="2601-2026-04-05">[26.0.1] 2026-04-05</h2>
+<ul>
+<li>讲义：修正若干笔误和失效链接。</li>
+<li>代码：将部分 H100 的引用更新为 B200。</li>
+<li>代码：更新 AdamW 测试夹具，覆盖 26.0.0 中修正的问题。这个问题此前应该也未造成影响。</li>
+</ul>
+<h2 id="2600-2026-03-30">[26.0.0] 2026-03-30</h2>
+<ul>
+<li>讲义：从 LaTeX 迁移至 Typst。</li>
+<li>讲义：修正数十处笔误。</li>
+<li>讲义：默认使用 B200。</li>
+<li>讲义：澄清分词的部分细节。</li>
+<li>讲义：更新用于成本核算的架构。</li>
+<li>讲义：修正 AdamW 与论文的差异，涉及权重衰减和梯度更新的先后顺序。</li>
+<li>讲义：撤销列优先和行优先顺序方面的改动。</li>
+<li>代码：修正许多测试，并细化测试条件。</li>
+<li>代码：修订适配器和测试中的张量类型标注。</li>
+</ul>
+<h2 id="106-2025-08-28">[1.0.6] 2025-08-28</h2>
+<ul>
+<li>讲义：修正 RoPE 公式中的错误。</li>
+<li>代码：修正适配器的类型标注。</li>
+<li>代码：重新生成依赖锁定结果。</li>
+<li>代码：小幅整理格式。</li>
+</ul>
+<h2 id="105-2025-04-15">[1.0.5] 2025-04-15</h2>
+<ul>
+<li>代码：添加提交脚本，修正笔误。</li>
+<li>代码：采用 <code>uv_build</code> 作为软件包构建系统。</li>
+<li>讲义：修正 RoPE 的索引。</li>
+<li>代码：修正语言模型输入被截断时的测试。</li>
+<li>代码：使用 Ruff 格式化和检查代码。</li>
+<li>代码：简化快照测试。</li>
+<li>代码：使所有代码兼容 <code>ty</code> 类型检查。</li>
+</ul>
+<h2 id="104---2025-04-08">[1.0.4] - 2025-04-08</h2>
+<h3 id="新增">新增</h3>
+<ul>
+<li>讲义：补充预分词并行化的指导，并提供分块的起始代码。</li>
+<li>讲义：补充在预分词之前移除特殊词元的指导，应按这些词元切分。</li>
+</ul>
+<h3 id="变更">变更</h3>
+<ul>
+<li>讲义：修正使用 MPS 后端编译模型的命令。</li>
+</ul>
+<h2 id="103---2025-04-07">[1.0.3] - 2025-04-07</h2>
+<h3 id="新增-1">新增</h3>
+<ul>
+<li>代码：添加 BPE 训练时移除特殊词元的测试。</li>
+</ul>
+<h3 id="变更-1">变更</h3>
+<ul>
+<li>讲义：修正 RoPE 的索引偏一错误。</li>
+<li>代码：修复 Intel Mac 的兼容性，在 x86_64 的 macOS 上支持 Python 3.11 和 PyTorch 2.2.2。</li>
+</ul>
+<h2 id="102---2025-04-03">[1.0.2] - 2025-04-03</h2>
+<h3 id="新增-2">新增</h3>
+<ul>
+<li>代码：补齐 <code>Linear</code> 和 <code>Embedding</code> 的测试。</li>
+</ul>
+<h3 id="变更-2">变更</h3>
+<ul>
+<li>讲义：修正 RMSNorm 接口。</li>
+<li>讲义：在 RMSNorm 和 SwiGLU 的规格中补充改善数值稳定性的提示。</li>
+<li>讲义：说明 BPE 的简化示例仅按空白字符做朴素预分词，实际实现仍须使用给定的正则表达式。</li>
+<li>讲义：修正 RMSNorm 的文档字符串。</li>
+</ul>
+<h2 id="101---2025-04-02">[1.0.1] - 2025-04-02</h2>
+<h3 id="变更-3">变更</h3>
+<ul>
+<li>代码：为 RoPE 测试增加容差。</li>
+<li>代码：确保测试时在 CPU 上加载。</li>
+<li>代码：修正文档字符串中的类型标注，让 VS Code 中的张量标注更易阅读（请修一下，@Microsoft）。</li>
+</ul>
+<h2 id="100---2025-04-01">[1.0.0] - 2025-04-01</h2>
+<h3 id="新增-3">新增</h3>
+<ul>
+<li>代码：引入 <code>uv</code> 环境。</li>
+<li>代码：为张量添加类型标注。</li>
+<li>代码：增加快照测试，可用 <code>--update-snapshots</code> 更新快照，仅适用于参考解答。</li>
+<li>代码和讲义：增加 SwiGLU。</li>
+<li>代码和讲义：增加 RoPE。</li>
+<li>讲义：增加 einops。</li>
+<li>代码和讲义：增加新的消融环节。</li>
+<li>讲义：补充计算资源有限时的建议。</li>
+<li>讲义：从零实现 <code>Linear</code> 和 <code>Embedding</code>。</li>
+</ul>
+<h3 id="变更-4">变更</h3>
+<ul>
+<li>讲义：全面调整格式、结构和措辞。</li>
+<li>讲义：重新定义注意力。</li>
+<li>讲义：将 GeLU 替换为 SiLU。</li>
+<li>讲义：调整参数初始化。</li>
+<li>讲义：移除 dropout。</li>
+<li>讲义：重绘插图。</li>
+<li>讲义：更新实验。</li>
+<li>讲义：更新 BPE 的解释和系统相关内容，说明解答中一些反常行为的原因。</li>
+</ul>
+<h3 id="修复">修复</h3>
+<ul>
+<li>代码：修复 <code>test_get_batch</code>，使其能处理 <code>AssertionError: Torch not compiled with CUDA enabled</code>。</li>
+<li>讲义：澄清梯度裁剪使用在全部参数上计算的范数。</li>
+<li>代码：修正梯度裁剪测试中比较了错误张量的问题。</li>
+<li>代码：测试无梯度参数是否被跳过，以及能否正确计算多个参数的范数。</li>
+</ul>
+<h2 id="016---2024-04-13">[0.1.6] - 2024-04-13</h2>
+<h3 id="新增-4">新增</h3>
+<h3 id="变更-5">变更</h3>
+<h3 id="修复-1">修复</h3>
+<ul>
+<li>讲义：将 TinyStories 的预计运行时间改为 30–40 分钟。</li>
+<li>讲义：补充如何使用 <code>np.memmap</code> 或 <code>np.load</code> 的 <code>mmap_mode</code> 参数。</li>
+<li>代码：修正 <code>get_tokenizer()</code> 的文档字符串。</li>
+<li>讲义：明确 <code>main_experiment</code> 题应使用与 TinyStories 实验相同的设置。</li>
+<li>代码：将 layernorm 的引用替换为 RMSNorm。</li>
+</ul>
+<h2 id="015---2024-04-06">[0.1.5] - 2024-04-06</h2>
+<h3 id="新增-5">新增</h3>
+<h3 id="变更-6">变更</h3>
+<ul>
+<li>讲义：澄清优先选择字典序较大的合并这一示例，明确需要比较元组。</li>
+</ul>
+<h3 id="修复-2">修复</h3>
+<ul>
+<li>讲义：修正 TinyStories 预期训练词元数，应为 327,680,000。</li>
+<li>代码：修正 <code>run_get_lr_cosine_schedule</code> 返回值文档中的笔误。</li>
+<li>代码：修正 <code>test_tokenizer.py</code> 中的笔误。</li>
+</ul>
+<h2 id="014---2024-04-04">[0.1.4] - 2024-04-04</h2>
+<h3 id="新增-6">新增</h3>
+<h3 id="变更-7">变更</h3>
+<ul>
+<li>代码：在非 Linux 系统上跳过与 <code>Tokenizer</code> 内存有关的测试，因为不同系统对 <code>RLIMIT_AS</code> 的支持不一致。</li>
+<li>代码：调整 Transformer 端到端前向传播测试的绝对容差 <code>atol</code>。</li>
+<li>代码：移除模型相关测试中的 dropout，提高跨平台确定性。</li>
+<li>代码：为 <code>run_multihead_self_attention</code> 适配器添加 <code>attn_pdrop</code>。</li>
+<li>代码：澄清适配器中 <code>{q,k,v}_proj</code> 的维度顺序。</li>
+<li>代码：增大交叉熵测试的绝对容差 <code>atol</code>。</li>
+<li>代码：移除 <code>test_get_lr_cosine_schedule</code> 中不必要的警告。</li>
+</ul>
+<h3 id="修复-3">修复</h3>
+<ul>
+<li>讲义：修正 <code>Tokenizer.__init__</code> 的签名，补上 <code>self</code>。</li>
+<li>讲义：说明 <code>Tokenizer.from_files</code> 应为类方法。</li>
+<li>讲义：澄清 <code>adamwAccounting</code> 中列出的模型超参数。</li>
+<li>讲义：澄清 <code>adamwAccounting</code> 第 (b) 小问使用与 GPT-2 XL 规模相仿的课程架构。</li>
+<li>讲义：将 softmax 题移至第一次提及 softmax 的位置，即第 3.4.3 节「缩放点积注意力」。</li>
+<li>讲义：移除 AdamW 伪代码中多余的初始化 <code>t = 0</code>。</li>
+<li>讲义：补充 BPE 训练所需的资源。</li>
+</ul>
+<h2 id="013---2024-04-02">[0.1.3] - 2024-04-02</h2>
+<h3 id="新增-7">新增</h3>
+<h3 id="变更-8">变更</h3>
+<ul>
+<li>讲义：编辑 <code>adamWAccounting</code> 第 (d) 小问，定义 MFU，并说明通常假定反向传播的 FLOP 数是前向传播的两倍。</li>
+<li>讲义：补充 <code>Tokenizer.decode</code> 收到对应无效 UTF-8 字节的输入 ID 时应如何处理的提示。</li>
+</ul>
+<h3 id="修复-4">修复</h3>
+<h2 id="012---2024-04-02">[0.1.2] - 2024-04-02</h2>
+<h3 id="新增-8">新增</h3>
+<ul>
+<li>讲义：补充提交到排行榜的说明。</li>
+</ul>
+<h3 id="变更-9">变更</h3>
+<h3 id="修复-5">修复</h3>
+<h2 id="011---2024-04-01">[0.1.1] - 2024-04-01</h2>
+<h3 id="新增-9">新增</h3>
+<ul>
+<li>代码：在 <code>README.md</code> 中说明并鼓励提交拉取请求和议题。</li>
+</ul>
+<h3 id="变更-10">变更</h3>
+<ul>
+<li>讲义：更新预分词的动机，说明仅在标点符号上存在差异的词元应如何处理。</li>
+<li>讲义：移除各节末尾的总分。</li>
+<li>讲义：指出 LLaMA、GPT-3 等大语言模型常用 AdamW 系数 <code>(0.9, 0.95)</code>。PyTorch 默认值为 <code>(0.9, 0.999)</code>。</li>
+<li>讲义：明确写出 <code>adamw</code> 题的提交内容。</li>
+<li>代码：将 <code>test_serialization::test_checkpoint</code> 重命名为 <code>test_serialization::test_checkpointing</code>，和讲义一致。</li>
+<li>代码：略微放宽 <code>test_train_bpe_speed</code> 的时限。</li>
+</ul>
+<h3 id="修复-6">修复</h3>
+<ul>
+<li>代码：修复 <code>train_bpe</code> 测试中预期的合并与词表未正确体现平局时选取字典序最大词元对的问题。
+<ul>
+<li>用于和 Hugging Face 实现比较的参考实现沿用了 GPT-2 分词器的做法，将人类不可直接阅读的字节映射为可显示的 Unicode 字符串。为匹配 Hugging Face 的代码，我们曾误用映射后的 Unicode 表示来比较平局项，本应比较原始字节。</li>
+</ul></li>
+<li>讲义：修正按推荐 TinyStories 超参数构建的模型的非嵌入参数数量，见第 7.2 节。</li>
+<li>讲义：在 <code>decoding</code> 题中将 <code>&lt;|endofsequence|&gt;</code> 替换为 <code>&lt;|endoftext|&gt;</code>。</li>
+<li>代码：修正安装命令 <code>pip install -e .'[test]'</code>，提高与 zsh 的兼容性。</li>
+<li>讲义：修正若干小的笔误和格式问题。</li>
+</ul>
+<h2 id="010---2024-04-01">[0.1.0] - 2024-04-01</h2>
+<p>初次发布。</p>
+</div></article>
+  </main>
+</body>
+</html>

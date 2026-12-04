@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CS336 2026 年春季作业 2 · 系统 | Stanford CS336 中文资料</title>
+  <link rel="stylesheet" href="../../reader.css">
+</head>
+<body>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="../../index.html">Stanford CS336 中文资料</a>
+    <nav aria-label="资料导航"><a href="README.md">Markdown</a><a href="../../../assignments/assignment2-systems/README.md">英文原文</a></nav>
+  </div></header>
+  <main class="wrap markdown">
+    <header class="document-header"><h1>CS336 2026 年春季作业 2 · 系统</h1></header>
+    <article class="page"><div class="translation"><p>完整作业要求见<a href="./cs336_assignment2_systems.html">中文版作业讲义</a>（<a href="./cs336_assignment2_systems.pdf">英文原版</a>）。</p>
+<p>如发现讲义或代码中的问题，欢迎在 GitHub 提交议题，或发起拉取请求提供修正。</p>
+<h2 id="配置">配置</h2>
+<p>当前作业目录的结构如下。</p>
+<ul>
+<li><a href="./cs336-basics/"><code>./cs336-basics</code></a>包含 <code>cs336_basics</code> 模块及对应的 <code>pyproject.toml</code>。该模块包含课程团队对作业 1 的语言模型实现。你也可以用自己的实现替换这个目录。</li>
+<li><a href="./cs336_systems/"><code>./cs336_systems</code></a>起初几乎是空的。你将在这里实现优化后的 Transformer 语言模型。可以把作业 1 中需要的代码从 <code>cs336-basics</code> 复制过来作为起点。你还将在这个模块中实现分布式训练和优化。</li>
+</ul>
+<p>目录结构大致如下。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> cs336_basics  <span class="co"># 名为 cs336_basics 的 Python 模块</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">│</span>   ├── __init__.py</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">│</span>   └── ... 从作业 1 沿用的 cs336_basics 模块中的其他文件 ...</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> cs336_systems  <span class="co"># </span><span class="al">TODO</span><span class="co">(you)：你将在作业 2 中编写的代码</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">│</span>   ├── __init__.py</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">│</span>   └── ... TODO<span class="er">(</span><span class="ex">you</span><span class="kw">)</span><span class="ex">：作业</span> 2 所需的其他文件或目录 ...</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> README.md</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> pyproject.toml</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ex">└──</span> ... TODO<span class="er">(</span><span class="ex">you</span><span class="kw">)</span><span class="ex">：作业</span> 2 所需的其他文件或目录 ...</span></code></pre></div>
+<p>如果要用自己在作业 1 中实现的代码，可以替换 <code>cs336-basics</code> 目录，或修改外层的 <code>pyproject.toml</code>，使其指向你的实现。</p>
+<p>我们使用 <code>uv</code> 管理依赖。可以运行以下命令确认 <code>cs336-basics</code> 包可以导入。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> uv run python</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Using</span> CPython 3.13.13</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">Creating</span> virtual environment at: /path/to/uv/env/dir</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>      <span class="ex">Built</span> cs336-systems @ file:///path/to/systems/dir</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>      <span class="ex">Built</span> cs336-basics @ file:///path/to/basics/dir</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">Installed</span> 78 packages in 168ms</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="ex">Python</span> 3.13.13 <span class="er">(</span><span class="ex">main,</span> Apr  7 2026, 20:49:46<span class="kw">)</span> <span class="ex">[Clang</span> 22.1.1 ] on linux</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="ex">Type</span> <span class="st">&quot;help&quot;</span>, <span class="st">&quot;copyright&quot;</span>, <span class="st">&quot;credits&quot;</span> or <span class="st">&quot;license&quot;</span> for more information.</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> import <span class="ex">cs336_basics</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="ex">...</span></span></code></pre></div>
+<p><code>uv run</code> 会按 <code>pyproject.toml</code> 中的定义自动安装依赖。</p>
+<h2 id="提交">提交</h2>
+<p>运行 <code>./test_and_make_submission.sh</code>。脚本会安装代码依赖、运行测试，并将输出打包为 gzip 压缩的 tar 文件。课程团队应能解开你提交的文件，再次运行 <code>./test_and_make_submission.sh</code> 来验证测试结果。</p>
+</div></article>
+  </main>
+</body>
+</html>

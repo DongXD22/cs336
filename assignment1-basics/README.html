@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CS336 2025 年春季作业 1 · 基础 | Stanford CS336 中文资料</title>
+  <link rel="stylesheet" href="../../reader.css">
+</head>
+<body>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="../../index.html">Stanford CS336 中文资料</a>
+    <nav aria-label="资料导航"><a href="README.md">Markdown</a><a href="../../../assignments/assignment1-basics/README.md">英文原文</a></nav>
+  </div></header>
+  <main class="wrap markdown">
+    <header class="document-header"><h1>CS336 2025 年春季作业 1 · 基础</h1></header>
+    <article class="page"><div class="translation"><p>完整作业要求见<a href="./cs336_assignment1_basics.html">中文版作业讲义</a>（<a href="./cs336_assignment1_basics.pdf">英文原版</a>）。此处保留了上游 README 的学期标题。随本地资料分发的 PDF 标明为 2026 年春季版本。</p>
+<p>如发现讲义或代码中的问题，欢迎在 GitHub 提交议题，或发起拉取请求提供修正。</p>
+<h2 id="配置">配置</h2>
+<p>以下命令在当前作业目录中运行。</p>
+<h3 id="环境">环境</h3>
+<p>我们用 <code>uv</code> 管理环境，方便复现、迁移和使用。建议参考<a href="https://github.com/astral-sh/uv#installation">官方安装说明</a>，也可以运行 `pip install uv` 或 `brew install uv`。推荐阅读 <code>uv</code> 的<a href="https://docs.astral.sh/uv/guides/projects/#managing-dependencies">项目依赖管理指南</a>。</p>
+<p>现在可以使用下列命令运行仓库里的 Python 文件。必要时，<code>uv</code> 会自动解析依赖并激活环境。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="op">&lt;</span>python_file_path<span class="op">&gt;</span></span></code></pre></div>
+<h3 id="运行单元测试">运行单元测试</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pytest</span></code></pre></div>
+<p>最初所有测试都会因为 <code>NotImplementedError</code> 而失败。请补全 <a href="./tests/adapters.py"><code>./tests/adapters.py</code></a> 中的函数，将自己的实现接入测试。</p>
+<h3 id="下载数据">下载数据</h3>
+<p>下载 TinyStories 和 OpenWebText 的一个子集。本地目录已包含 <a href="./data/TinyStoriesV2-GPT4-valid.txt">TinyStories 验证集</a>。</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> data</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> data</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-train.txt</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://huggingface.co/datasets/stanford-cs336/owt-sample/resolve/main/owt_train.txt.gz</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">gunzip</span> owt_train.txt.gz</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://huggingface.co/datasets/stanford-cs336/owt-sample/resolve/main/owt_valid.txt.gz</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="fu">gunzip</span> owt_valid.txt.gz</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span></code></pre></div>
+</div></article>
+  </main>
+</body>
+</html>

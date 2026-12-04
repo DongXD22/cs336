@@ -1,0 +1,14 @@
+# @package _global_
+
+paths:
+  # 将路径设为你自己的数据。数据应使用 GPT-2 分词器处理。
+  train_bin: /path/to/your/tokenized/data.bin
+  
+  # 此验证集已用 GPT-2 分词器处理，请保留此设置。
+  valid_bin: /shared-data/tokenized_paloma_c4_100_domains_validation.bin
+  
+  model_output: output/your_data
+
+training:
+  wandb_entity: ???  # 设为你的 wandb 实体，例如 pliang
+  wandb_project: cs336-data

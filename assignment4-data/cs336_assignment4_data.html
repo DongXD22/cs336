@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>作业 4 · 数据 | Stanford CS336 中文资料</title>
+  <link rel="stylesheet" href="../../reader.css">
+</head>
+<body class="assignment">
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="../../index.html">Stanford CS336 中文资料</a>
+    <nav aria-label="资料导航"><a href="../../index.html#assignments">返回资料索引</a><a href="cs336_assignment4_data.pdf">英文 PDF</a></nav>
+  </div></header>
+  <main class="wrap">
+    <header class="document-header"><h1>作业 4 · 数据</h1>
+    <p>共 16 页，页码与原版一致。展开「查看此页原图」核对图表、公式和题目要求。正文译文含机器翻译。</p></header>
+    <div class="reader">
+      <aside class="page-index"><h2>跳转页码</h2><nav aria-label="页码"><a href="#page-1" aria-label="第 1 页">1</a>
+<a href="#page-2" aria-label="第 2 页">2</a>
+<a href="#page-3" aria-label="第 3 页">3</a>
+<a href="#page-4" aria-label="第 4 页">4</a>
+<a href="#page-5" aria-label="第 5 页">5</a>
+<a href="#page-6" aria-label="第 6 页">6</a>
+<a href="#page-7" aria-label="第 7 页">7</a>
+<a href="#page-8" aria-label="第 8 页">8</a>
+<a href="#page-9" aria-label="第 9 页">9</a>
+<a href="#page-10" aria-label="第 10 页">10</a>
+<a href="#page-11" aria-label="第 11 页">11</a>
+<a href="#page-12" aria-label="第 12 页">12</a>
+<a href="#page-13" aria-label="第 13 页">13</a>
+<a href="#page-14" aria-label="第 14 页">14</a>
+<a href="#page-15" aria-label="第 15 页">15</a>
+<a href="#page-16" aria-label="第 16 页">16</a></nav></aside>
+      <article class="pages" aria-label="讲义正文"><section class="page" id="page-1" aria-labelledby="heading-1"><header class="page-heading"><h2 id="heading-1">第 1 页</h2><a href="cs336_assignment4_data.pdf#page=1">英文原文</a></header><div class="page-body"><div class="translation"><p>CS336 作业 4（数据）</p>
+<p>筛选语言模型的训练数据</p>
+<p>版本 26.0.1</p>
+<p>CS336 课程团队</p>
+<p>2026 年春季</p>
+<h3>1 作业概览</h3>
+<p>本次作业将让你动手处理网络抓取数据，把它筛选成可用于语言建模的训练数据。</p>
+<h4>需要实现的内容</h4>
+<ol>
+<li>将 Common Crawl 的 HTML 转成纯文本。</li>
+<li>以多种方式筛选提取的文本，例如处理有害内容和个人身份信息。</li>
+<li>对训练数据去重。</li>
+</ol>
+<h4>需要运行的实验</h4>
+<ol>
+<li>在不同数据集上训练语言模型，了解具体的数据处理决策如何影响性能。</li>
+</ol>
+<h4>代码结构</h4>
+<p>本作业的代码和讲义均发布于以下 GitHub 仓库。</p>
+<pre><code>github.com/stanford-cs336/assignment4-data</code></pre>
+<p>请用 <code>git clone</code> 克隆仓库。如果有更新，课程团队会发通知，届时可用 <code>git pull</code> 获取最新版。</p>
+<ol>
+<li><code>cs336_basics/*</code> 包含训练作业 1 模型所需的代码。模型经过少量优化，将作业 1 中手工实现的部分组件替换为 PyTorch 原生组件，例如使用 PyTorch 内置的交叉熵内核。另附支持多 GPU 分布式数据并行训练的脚本。你将用该脚本在筛选后的数据上训练模型。</li>
+<li><code>cs336_data/*</code> 是你编写作业 4 代码的位置。</li>
+</ol>
+<p>我们创建了 <code>cs336_data</code> 模块，提供起始代码与待实现的占位内容。</p>
+<ol start="3">
+<li><code>tests/*.py</code> 包含你必须通过的全部测试。这些测试会调用以下位置定义的接口。</li>
+</ol>
+<p>请实现 <code>tests/adapters.py</code> 中的适配器，将自己的代码接入测试。调试时可以编写更多测试，也可以修改测试代码，但你的实现必须能够通过课程原始测试套件。</p>
+<ol start="4">
+<li><code>README.md</code> 提供预期目录结构及环境配置的详细说明。</li>
+</ol>
+<h4>提交方式</h4>
+<p>请向 Gradescope 提交以下文件。</p>
+<ul>
+<li><code>writeup.pdf</code>。用排版后的文档回答所有书面问题。</li>
+<li><code>code.zip</code>。包含你编写的全部代码。</li>
+</ul></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment4_data.pdf#page=1"><img src="cs336_assignment4_data/p01.webp" width="612" height="792" alt="第 1 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-2" aria-labelledby="heading-2"><header class="page-heading"><h2 id="heading-2">第 2 页</h2><a href="cs336_assignment4_data.pdf#page=2">英文原文</a></header><div class="page-body"><div class="translation"><h3>2 筛选 Common Crawl</h3>
+<p>大语言模型的训练数据主要来自互联网，大多数研究人员直接使用公开的抓取数据。最常用的公开抓取数据来自非营利组织 Common Crawl。该组织免费提供网页语料库，累计已收录跨度为 17 年的逾 2,500 亿个页面。¹</p>
+<p>将 Common Crawl（CC）原始存档转成语言模型可用的训练数据，需要大量处理。举例来说，原始网页是 HTML，我们需要从中提取文本。此外，网页可能质量较低、完全或近似重复，或包含有害内容和敏感信息。我们可以过滤掉这些页面，或只从数据集中移除不需要的内容。本次作业将搭建一个完成其中若干步骤的流程，把原始互联网数据转化成可用于训练语言模型的数据集。</p>
+<h3>2.1 查看数据</h3>
+<p>着手实现之前，先查看原始数据并熟悉它的结构。CC 数据有三种格式。</p>
+<h4>WARC</h4>
+<p>WARC（Web ARChive）存储原始 CC 数据，包括页面 ID 和 URL、元数据、HTTP 请求详情（例如请求的时间和服务器的 IP 地址），以及页面的原始内容（例如 HTML）。</p>
+<h4>WAT</h4>
+<p>WAT（Web Archive Transformation）存储从 WARC 文件提取并保存为 JSON 对象的高层元数据，例如 HTML 页面中的链接列表和页面标题。</p>
+<h4>WET</h4>
+<p>WET（Web Extracted Text）存储从原始 HTML 页面提取的纯文本。</p>
+<p>接下来会查看一个 WARC 文件和与之配对的 WET 文件。两者均来自 Common Crawl 的 2026 年抓取存档，下载命令如下。</p>
+<pre><code><span class="syntax-comment"># Download a sample WARC file.
+</span><span class="syntax-keyword">$ </span><span class="syntax-symbol">wget</span> https://data.commoncrawl.org/crawl-data/CC-MAIN-2026-12/segments/1741613651012.6/
+warc/CC-MAIN-20260310152245-20260310182245-00000.warc.gz
+<span class="syntax-keyword"># </span>Download its corresponding WET file.
+<span class="syntax-keyword">$ </span><span class="syntax-symbol">wget</span> https://data.commoncrawl.org/crawl-data/CC-MAIN-2026-12/segments/1741613651012.6/
+wet/CC-MAIN-20260310152245-20260310182245-00000.warc.wet.gz</code></pre>
+<p>这些文件可在下列路径找到。</p>
+<ul>
+<li><code>/shared-data/CC/example.warc.gz</code></li>
+<li><code>/shared-data/CC/example.warc.wet.gz</code></li>
+</ul>
+<p>注意：这些文件包含未经筛选的互联网网页，其中可能有大量潜在有害的内容。如遇不想阅读的文档，可以继续滚动并跳过它。</p>
+<p>¹ <a href="https://commoncrawl.org/">https://commoncrawl.org/</a></p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment4_data.pdf#page=2"><img src="cs336_assignment4_data/p02.webp" width="612" height="792" alt="第 2 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-3" aria-labelledby="heading-3"><header class="page-heading"><h2 id="heading-3">第 3 页</h2><a href="cs336_assignment4_data.pdf#page=3">英文原文</a></header><div class="page-body"><div class="translation"><h4>题目（<code>look_at_cc</code>）· 查看 Common Crawl（4 分）</h4>
+<p>（a）使用上面路径提供的 WARC 文件。先看里面的第一个网页。</p>
+<p>该文件经过 gzip 压缩，可以用以下命令浏览。</p>
+<pre><code><span class="syntax-keyword">$ </span><span class="syntax-symbol">zcat</span> /shared-data/CC/example.warc.gz | less</code></pre>
+<p>在 <code>less</code> 中，使用方向键、Page Up 或 Page Down 浏览文件，按 q 退出。</p>
+<p>查看第一个网页。它的 URL 是什么？现在还能访问吗？只看原始 HTML，能判断这个网页大概在讲什么吗？</p>
+<p>提交要求：用 2–3 句话作答。</p>
+<p>（b）接下来查看对应的 WET 文件。</p>
+<pre><code><span class="syntax-keyword">$ </span><span class="syntax-symbol">zcat</span> /shared-data/CC/example.warc.wet.gz | less</code></pre>
+<p>WET 文件中的 HTTP 头部（例如 <code>Content-Length</code>）不属于提取出的文本内容。查看第一个样本，可以看到它包含刚才那段原始 HTML 中提取出的文本。</p>
+<p>注意，提取结果中有许多文字对应 HTML 的页面结构，并非页面正文。你认为提取工具应当过滤掉哪些文字？从训练数据质量的角度考虑，用这样的文字训练模型可能会出现什么问题？另一方面，模型有可能从该页面学到哪些有用信息？</p>
+<p>提交要求：用 3–4 句话作答。</p>
+<p>（c）训练样本的好坏很大程度上取决于使用场景。</p>
+<p>举例说明在哪个应用领域保留这个训练样本有帮助，在哪个领域可能无益。</p>
+<p>提交要求：用 1–2 句话作答。</p>
+<p>（d）为了更清楚地了解 Common Crawl 中有哪些内容，再看一些样本。</p>
+<p>浏览另外 25 条 WET 记录。针对每条记录，简要记录文档语言（如果能辨认）、域名和页面类型等信息。浏览了多少个样本后，你才看到一个自己认为「高质量」的网页？</p>
+<p>提交要求：给出 25 份文档的简短标注，包含各自的语言、域名、页面类型和其他备注。报告你看了几个样本才遇到一个高质量样本。</p>
+<h3>2.2 将 HTML 转成纯文本</h3>
+<p>通过查看上面的 WARC 和 WET 文件，你可能已发现，从 HTML 提取正文并不容易。提取流程通常会查找 HTML 中的可见内容，例如本应包含文本块的 <code>&lt;p&gt;</code> 标签。这样提取出的内容，可能远多于人在浏览器里看到网页时认为的正文。例如，打开 Stack Overflow 页面时，核心内容是提问和回答，但菜单选项、指向 Stack Exchange 其他无关页面的链接、页脚，以及注册和登录链接等技术上都是可见文本，很难可靠地将它们和正文区分开。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment4_data.pdf#page=3"><img src="cs336_assignment4_data/p03.webp" width="612" height="792" alt="第 3 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-4" aria-labelledby="heading-4"><header class="page-heading"><h2 id="heading-4">第 4 页</h2><a href="cs336_assignment4_data.pdf#page=4">英文原文</a></header><div class="page-body"><div class="translation"><p>有许多工具可以提取文本。本作业使用 Resiliparse 库提取文本。² Resiliparse 还能解决一个更基础的问题，即判断原始字节内容的字符编码。虽然网上大多数网页采用 UTF-8（按维基百科的数据为 98.2%），我们的提取流程也应能稳健处理其他编码。</p>
+<h4>注意</h4>
+<p>建议用 FastWARC 遍历每个 WARC 文件中的记录。以下类可能会用到。</p>
+<pre><code><span class="syntax-keyword">from</span> fastwarc.warc <span class="syntax-keyword">import</span> ArchiveIterator, WarcRecordType</code></pre>
+<h4>题目（<code>extract_text</code>）· 将 HTML 转成纯文本（3 分）</h4>
+<p>（a）编写一个函数，从包含原始 HTML 的字节串中提取文本。</p>
+<p>使用 <code>resiliparse.extract.html2text.extract_plain_text</code> 进行提取。这个函数要求输入字符串，因此需要先把字节串解码成 Unicode 字符串。输入不一定使用 UTF-8 编码，UTF-8 解码失败时，函数应能检测编码。</p>
+<p>Resiliparse 提供的 <code>resiliparse.parse.encoding.detect_encoding()</code> 可能有用。</p>
+<p>提交要求：函数接收包含 HTML 的字节串，返回提取出的文本字符串。实现适配器 [<code>run_extract_text_from_html_bytes</code>]，并确保通过 <code>uv run pytest -k test_extract_text_from_html_bytes</code>。</p>
+<p>（b）对单个 WARC 文件运行你编写的文本提取函数。</p>
+<p>将输出与对应 WET 文件中提取出的文本进行比较。两者有哪些异同？哪种提取结果更好？</p>
+<p>提交要求：用 2–3 句话比较你自己的函数和对应 WET 文件提取出的文本。</p>
+<h3>2.3 语言识别</h3>
+<p>网页使用数千种语言。对于大多数算力预算而言，要在大规模训练中有效利用这么多语言的数据并不容易。因此，许多从 Common Crawl 构建的语言建模训练集只包含有限的几种语言。</p>
+<p>fastText（<a href="https://fasttext.cc">https://fasttext.cc</a>）提供高效的文本分类器，可用于语言识别。这个库既提供在自己的数据上训练分类器的工具，也提供一系列预训练模型，其中包括语言识别模型。可以下载其中的 <code>lid.176.bin</code> 模型，下载地址为 <a href="https://fasttext.cc/docs/en/language-identification.html">https://fasttext.cc/docs/en/language-identification.html</a>;，也可在 <code>/shared-data/classifiers/lid.176.bin</code> 找到。</p>
+<p>语言筛选通常根据分类器的得分决定是否保留网页。请用 fastText 的语言识别分类器来实现语言筛选函数，并返回反映预测置信度的非负得分。</p>
+<p>² <a href="https://resiliparse.chatnoir.eu/en/stable/index.html">https://resiliparse.chatnoir.eu/en/stable/index.html</a></p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment4_data.pdf#page=4"><img src="cs336_assignment4_data/p04.webp" width="612" height="792" alt="第 4 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-5" aria-labelledby="heading-5"><header class="page-heading"><h2 id="heading-5">第 5 页</h2><a href="cs336_assignment4_data.pdf#page=5">英文原文</a></header><div class="page-body"><div class="translation"><h4>题目（<code>language_identification</code>）· 语言识别（6 分）</h4>
+<p>（a）编写一个函数，接收一个 Unicode 字符串并识别</p>
+<p>字符串中使用的主要语言。函数应返回一个二元组，包含语言标识符，以及介于 <code>0</code> 和 <code>1</code> 之间、表示预测置信度的得分。</p>
+<p>提交要求：执行语言识别并返回最可能的语言和置信度得分的函数。实现适配器 [<code>run_identify_language</code>]，并确保通过 <code>uv run pytest -k test_identify_language</code> 中的两个测试。这些测试分别用 en 和 zh 标识英语与中文，必要时应在测试适配器中重新映射语言标签。</p>
+<p>（b）语言模型的推理行为很大程度上取决于</p>
+<p>训练数据。因此，数据筛选流程中的问题可能会传导到下游。你认为语言识别流程出错可能带来哪些问题？在面向用户的产品等风险较高的场景中，你会如何缓解这些问题？</p>
+<p>提交要求：用 2–5 句话作答。</p>
+<p>（c）在从 WARC 文件提取的文本上运行你的语言识别系统。</p>
+<p>请使用先前实现的文本提取函数。随机选取 20 个样本，手动标注语言，并与分类器的预测比较。报告分类器的错误。有多少比例的文档是英语？根据观察结果，筛选时选择什么置信度阈值较合适？</p>
+<p>提交要求：用 2–5 句话作答。</p>
+<h3>2.4 个人身份信息</h3>
+<p>网上有大量可以用于联系或识别个人的信息，例如电子邮件地址、电话号码和 IP 地址。面向用户的语言模型通常不应输出真人的此类信息。一种常见做法是遮蔽训练数据集中的这类信息。</p>
+<p>接下来分别实现三个遮蔽流程，处理（a）电子邮件地址、（b）电话号码和（c）IP 地址。</p>
+<h4>题目（<code>mask_pii</code>）· 个人身份信息（3 分）</h4>
+<p>（a）编写一个遮蔽电子邮件地址的函数。函数接收一个字符串，并将其中</p>
+<p>所有电子邮件地址替换为 <code>&quot;|||EMAIL_ADDRESS|||&quot;</code>。为识别邮件地址，可以查找能够可靠匹配的正则表达式。</p>
+<p>提交要求：编写一个函数，将给定字符串中的所有电子邮件地址统一替换为 <code>&quot;|||EMAIL_ADDRESS|||&quot;</code>，并返回包含新字符串和遮蔽次数的二元组。实现适配器 [<code>run_mask_emails</code>]，并确保通过 <code>uv run pytest -k test_mask_emails</code> 中的全部测试。</p>
+<p>（b）编写一个遮蔽电话号码的函数。函数接收一个字符串，</p>
+<p>将其中所有电话号码替换为 <code>&quot;|||PHONE_NUMBER|||&quot;</code>。电话号码的书写格式五花八门，可靠识别难度很高，</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment4_data.pdf#page=5"><img src="cs336_assignment4_data/p05.webp" width="612" height="792" alt="第 5 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-6" aria-labelledby="heading-6"><header class="page-heading"><h2 id="heading-6">第 6 页</h2><a href="cs336_assignment4_data.pdf#page=6">英文原文</a></header><div class="page-body"><div class="translation"><p>但至少要覆盖美国最常见的电话号码格式，也要能处理书写方式的细微变化。</p>
+<p>提交要求：编写一个函数，将给定字符串中的电话号码替换为 <code>&quot;|||PHONE_NUMBER|||&quot;</code>，并返回包含新字符串和遮蔽次数的二元组。实现适配器 [<code>run_mask_phone_numbers</code>]，并确保通过 <code>uv run pytest -k test_mask_phones</code>。</p>
+<p>（c）编写一个遮蔽 IP 地址的函数。本题只需处理 IPv4 地址，</p>
+<p>即用点隔开的 4 个不超过 255 的数。函数接收一个字符串，并将其中所有 IPv4 地址替换为 <code>&quot;|||IP_ADDRESS|||&quot;</code>。</p>
+<p>提交要求：编写一个函数，将给定字符串中的 IPv4 地址替换为 <code>&quot;|||IP_ADDRESS|||&quot;</code>，并返回包含新字符串和遮蔽次数的二元组。实现适配器 [<code>run_mask_ips</code>]，并确保通过 <code>uv run pytest -k test_mask_ips</code>。</p>
+<p>（d）如果直接在训练集上使用这些筛选方法，</p>
+<p>可能给语言模型的下游使用带来哪些问题？你会如何减轻这些问题？</p>
+<p>提交要求：用 2–5 句话作答。</p>
+<p>（e）使用先前实现的文本提取函数，从 WARC 文件中提取文本，并在提取结果上运行个人身份信息遮蔽函数。</p>
+<p>随机查看 20 个发生了替换的样本，举出一些误报和漏报的例子。</p>
+<p>提交要求：用 2–5 句话作答。</p>
+<h3>2.5 有害内容</h3>
+<p>未经过滤的网页存档中，有大量我们不希望语言模型在推理时复述的文字。其中一些样本甚至来自维基百科这类通常无害的网站，例如某些页面上的用户留言会包含恶意言论。虽然几乎不可能明确划定有害内容的范围，许多数据筛选流程仍会过滤掉主要由有害内容构成的页面。</p>
+<p>识别这类内容有许多方法，包括统计禁用词表中的词汇，以及用人工标注的数据训练简单分类器。本部分关注两大类有害内容。第一类是不宜在工作场合查看的内容（NSFW），包括色情、粗俗用语或其他可能令人不适的内容。第二类是有毒言论，指「粗鲁、不尊重或不合理，可能让他人退出讨论的语言」。³ 我们将使用 Dolma 项目 [1] 提供的 <code>fasttext</code> 预训练模型，判断输入文本是否属于上述任一类别。这些分类器在 Jigsaw Toxic Comments 数据集上训练，该数据集包含按多种标签分类的维基百科评论。⁴</p>
+<p>可在以下地址下载 NSFW 分类器。</p>
+<p><code>dolma-artifacts.org/.../jigsaw_fasttext_bigrams_nsfw_final.bin</code> 。</p>
+<p>可在以下地址下载仇恨言论分类器。</p>
+<p><code>dolma-artifacts.org/.../jigsaw_fasttext_bigrams_hatespeech_final.bin</code> 。</p>
+<p>这两个分类器也放在共享数据目录中。</p>
+<p>3 <a href="https://current.withgoogle.com/the-current/toxicity/">https://current.withgoogle.com/the-current/toxicity/</a></p>
+<p>4 <a href="https://paperswithcode.com/dataset/toxic-comment-classification-challenge">https://paperswithcode.com/dataset/toxic-comment-classification-challenge</a></p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment4_data.pdf#page=6"><img src="cs336_assignment4_data/p06.webp" width="612" height="792" alt="第 6 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-7" aria-labelledby="heading-7"><header class="page-heading"><h2 id="heading-7">第 7 页</h2><a href="cs336_assignment4_data.pdf#page=7">英文原文</a></header><div class="page-body"><div class="translation"><ul>
+<li><code>/shared-data/classifiers/dolma_fasttext_hatespeech_jigsaw_model.bin</code> 是预训练的仇恨及有毒言论分类器。</li>
+<li><code>/shared-data/classifiers/dolma_fasttext_nsfw_jigsaw_model.bin</code> 是预训练的 NSFW 内容分类器。</li>
+</ul>
+<p>用这些模型实现一个函数。函数接收包含页面内容的 Unicode 字符串，返回标签（例如 toxic 或 non-toxic）及置信度得分。</p>
+<h4>题目（<code>harmful_content</code>）· 有害内容（6 分）</h4>
+<p>（a）编写一个检测 NSFW 内容的函数。</p>
+<p>提交要求：函数判断给定字符串是否包含 NSFW 内容，返回包含标签和置信度得分的二元组。实现适配器 [<code>run_classify_nsfw</code>]，并确保通过 <code>uv run pytest -k test_classify_nsfw</code>。该测试取自 Jigsaw 数据集，仅用于基本功能检查。你应自行验证分类器的准确性。</p>
+<p>（b）编写一个检测有毒言论的函数。</p>
+<p>提交要求：函数判断给定字符串是否含有有毒言论，返回由标签和置信度得分组成的二元组。实现适配器 [<code>run_classify_toxic_speech</code>]，并确保通过 <code>uv run pytest -k</code></p>
+<p><code>test_classify_toxic_speech</code>。这也是取自 Jigsaw 的基本功能检查。</p>
+<p>（c）用这些筛选方法生成训练集时，</p>
+<p>可能给语言模型的下游使用带来哪些问题？你会如何缓解这些问题？</p>
+<p>提交要求：用 2–5 句话作答。</p>
+<p>（d）使用先前实现的文本提取函数，从 WARC 文件中提取文本，并运行有害内容筛选器。</p>
+<p>随机查看 20 个样本，将分类器的预测与你自己的判断比较，并报告分类器的错误。有害文档占多大比例？根据观察结果，筛选时应选择哪些置信度阈值？</p>
+<p>提交要求：用 2–5 句话作答。</p>
+<h3>2.6 质量规则</h3>
+<p>即使按语言过滤页面并移除有害内容，剩余网页中仍有相当一部分不适合用于训练语言模型。「质量」难以定义，不过查看 Common Crawl 样本有助于识别下列低质量内容。</p>
+<ul>
+<li>正文需要付费才能看的页面</li>
+<li>链接失效时显示的占位页面</li>
+<li>登录、注册或联系表单</li>
+<li>以照片或视频等非文本内容为主的页面，这类内容会在文本提取时丢失</li>
+</ul>
+<p>Gopher 论文 [2] 描述了一套简单的质量筛选规则，可从网络抓取数据中剔除类似的低质量文本。这些启发式规则容易理解，往往能覆盖很多明显不适合的样本。Gopher 的质量规则包括</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment4_data.pdf#page=7"><img src="cs336_assignment4_data/p07.webp" width="612" height="792" alt="第 7 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-8" aria-labelledby="heading-8"><header class="page-heading"><h2 id="heading-8">第 8 页</h2><a href="cs336_assignment4_data.pdf#page=8">英文原文</a></header><div class="page-body"><div class="translation"><p>若干基于文档长度、词长、符号与词的比例，以及是否存在某些英语停用词的条件。本作业要实现 Gopher 论文 [2] 中的部分规则。具体来说，应移除符合以下任一条件的文档。</p>
+<ul>
+<li>少于 50 个词或多于 100,000 个词。</li>
+<li>平均词长不在 3–10 个字符的范围内。</li>
+<li>超过 30% 的行以省略号「<code>...</code>」结尾。</li>
+<li>含至少一个字母字符的词所占比例不到 80%。</li>
+</ul>
+<p>Gopher 使用的全部质量筛选规则见论文附录 A。</p>
+<h4>题目（<code>gopher_quality_filters</code>）· Gopher 质量筛选规则（3 分）</h4>
+<p>（a）至少实现上面列出的 Gopher 质量规则。</p>
+<p>将文本分割为词时，可以考虑使用 NLTK，</p>
+<p>特别是 <code>nltk.word_tokenize</code>，但本题不强制使用。</p>
+<p>提交要求：编写一个函数，以字符串作为唯一参数，返回表示文本是否通过 Gopher 质量规则的布尔值。实现适配器 [<code>run_gopher_quality_filter</code>]，并确保你的筛选函数通过 <code>uv run pytest -</code></p>
+<p><code>k test_gopher</code> 。</p>
+<p>（b）对从 WARC 文件中提取的文本运行你的规则筛选器。</p>
+<p>请使用先前实现的文本提取函数。随机查看 20 个样本，把筛选结果与你自己的判断进行比较，并说明两者不一致的情况。</p>
+<p>提交要求：用 2–5 句话作答。</p>
+<h3>2.7 质量分类器</h3>
+<p>接下来考虑 Gopher 规则所能捕捉的简单句法特征之外的质量依据。质量排序在语言模型训练之前就已是信息检索的基本问题。搜索引擎利用的经典信号之一是网页的链接结构，因为高质量页面往往也会链接到高质量页面 [3]。OpenAI 构建 GPT-2 [4] 的训练集 WebText 时也用了类似的思路，收集由超过最低 Reddit karma 分数阈值的评论所链接的页面。还可以从维基百科获取高质量链接，因为维基百科页面所引用的外部来源通常值得信赖 [5]。</p>
+<p>使用受控来源通常能获得优质内容，但按现在的标准，得到的数据集规模较小。OpenWebText 约有 40 GB 文本，而 The Pile 的大小是它的 20 倍以上。一种办法是用这些参考页面作为正例，用从 Common Crawl 随机选取的页面作为负例，训练一个 fastText 分类器。分类器输出质量分数，用于过滤整个 Common Crawl 中的网页。质量阈值决定了精确率和召回率之间的权衡。</p>
+<p>本部分要求构建一个质量分类器。为方便作业，我们从近期的维基百科转储中提取了参考链接，并放在共享数据目录下的 <code>/shared-data/wiki/enwiki-20260501-extracted_urls.txt.gz</code>。文件包含截至 2026 年 5 月在英语维基百科页面上找到的外部链接。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment4_data.pdf#page=8"><img src="cs336_assignment4_data/p08.webp" width="612" height="792" alt="第 8 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-9" aria-labelledby="heading-9"><header class="page-heading"><h2 id="heading-9">第 9 页</h2><a href="cs336_assignment4_data.pdf#page=9">英文原文</a></header><div class="page-body"><div class="translation"><p>请从这些 URL 中抽取一个子集，作为训练分类器的「高质量」文本正例。正例仍可能含有不需要的内容，可以用先前实现的语言识别和规则筛选等方法进一步提高质量。给定一个 URL 文件，可以用 <code>wget</code> 抓取这些页面并保存为 WARC 格式。</p>
+<pre><code><span class="syntax-symbol">wget</span> <span class="syntax-symbol">--timeout</span>=<span class="syntax-number">5</span> <span class="syntax-string">\
+</span><span class="syntax-symbol">    -i</span> subsampled_positive_urls.txt <span class="syntax-string">\
+</span><span class="syntax-symbol">    --warc-file</span>=subsampled_positive_urls.warc <span class="syntax-string">\
+</span><span class="syntax-symbol">    -O</span> /dev/null</code></pre>
+<h4>题目（<code>quality_classifier</code>）· 质量分类器（15 分）</h4>
+<p>（a）训练一个质量分类器，给定文本后返回数值质量得分。</p>
+<p>提交要求：供下一小题使用的质量分类器。</p>
+<p>（b）编写一个函数，为页面赋予高质量或低质量的标签。</p>
+<p>同时给出对该标签的置信度得分。</p>
+<p>提交要求：函数以字符串作为唯一参数，返回由标签（是否高质量）和置信度得分组成的二元组。实现适配器 [<code>run_classify_quality</code>]。作为基本功能检查，运行 <code>uv run pytest -k test_classify_quality</code>，确保函数能正确分类给出的两个样本。</p>
+<h3>3 去重</h3>
+<p>网页中有大量重复内容。归档页、常见网页服务器生成的 404 页等默认页面，有时彼此完全一样。但大部分重复出现在更细的粒度。以 Stack Overflow 的提问页为例，每页都有独有内容，如问题、评论和回答，但页眉、菜单选项和页脚等内容在渲染时通常会逐字重复。本节先处理这种完全重复，再看如何处理近似重复。</p>
+<h3>3.1 完全相同行去重</h3>
+<p>处理完全重复的一种简单方法是只保留在整个语料库中出现一次的文档行。这能消除很大一部分重复内容，例如前面提到的页眉和菜单选项。在比较简单的情况中，去掉在其他地方逐字重复的行后，剩下的往往就是各页独有的核心内容，例如 Stack Overflow 的问题和回答。</p>
+<p>首先遍历语料库一次，统计每一行出现的次数。再遍历一次，重写每份文档，只保留出现过一次的行。</p>
+<p>直接保存计数的朴素数据结构，可能需要与保存语料库中所有不同文本行一样多的空间。一个简单的节省内存的方法是用每一行的哈希值作为键。这样键的大小固定，与文本行的长度无关。接下来实现这个去重方法。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment4_data.pdf#page=9"><img src="cs336_assignment4_data/p09.webp" width="612" height="792" alt="第 9 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-10" aria-labelledby="heading-10"><header class="page-heading"><h2 id="heading-10">第 10 页</h2><a href="cs336_assignment4_data.pdf#page=10">英文原文</a></header><div class="page-body"><div class="translation"><h4>题目（<code>exact_deduplication</code>）· 完全相同行去重（3 分）</h4>
+<p>编写一个函数，接收输入文件的路径列表，对这些文件执行完全相同行去重。首先统计每一行在语料库中出现的次数，用哈希值作为键以节省内存。然后重写各文件，仅保留在整个语料库中只出现一次的行。</p>
+<p>提交要求：一个执行完全相同行去重的函数，接收两个参数，即（a）输入文件的路径列表和（b）输出目录。应以相同文件名将每个输入文件重写到输出目录，并删去在全部输入文件中出现多次的行。例如，如果输入路径是</p>
+<p><code>a/1.txt</code> 和 <code>a/2.txt</code>，输出目录是 <code>b/</code>，函数应写出文件 <code>b/1.txt</code> 和 <code>b/2.txt</code>。实现适配器 [<code>run_exact_line_deduplication</code>]，并确保通过 <code>uv</code></p>
+<p><code>run pytest -k test_exact_line_deduplication</code> 。</p>
+<h3>3.2 用 MinHash 和 LSH 对文档去重</h3>
+<p>精确去重可以移除多个网页中一字不差的内容，但无法处理内容略有不同的文档。以软件许可证为例，许可证文件常从模板生成，只需填入年份和软件作者姓名。因此，采用 MIT 许可证的项目之间，许可证文本大体相同，但并非逐字重复。移除这类大体由模板生成的重复内容需要模糊去重。为了高效地对整份文档做模糊去重，我们采用最小哈希（MinHash）和局部敏感哈希（LSH）。⁵</p>
+<p>模糊去重需要定义文档之间的相似度。这里用各文档的 n-gram 集合之间的 Jaccard 相似度。集合 <code>𝑆</code> 与 <code>𝑇</code> 的 Jaccard 相似度定义为 <code>|𝑆∩𝑇|</code></p>
+<p><code>|𝑆∪𝑇|</code>。一种朴素的模糊去重做法是将每份文档表示为 n-gram 集合，计算所有文档对的 Jaccard 相似度，将超过某一阈值的文档对标为重复。不过，这种方法不适用于 Common Crawl 等大规模文档集合。此外，直接存储 n-gram 集合会比存储文档本身占用更多内存。</p>
+<h4>最小哈希（MinHash）</h4>
+<p>为节省内存，用一个签名替代文档的 n-gram 集合。构造签名时，希望比较两份文档的签名就能近似得到它们各自 n-gram 集合的 Jaccard 相似度。MinHash 签名满足这一要求。要计算文档 n-gram 集合 <code>𝑆= {𝑠</code><code>1</code><code>, ..., 𝑠</code><code>𝑛</code><code>}</code> 的 MinHash 签名，需要 <code>𝑘</code> 个不同的哈希函数 <code>ℎ</code><code>1</code><code>, ..., ℎ</code><code>𝑘</code>。⁶ 每个哈希函数把一个 n-gram 映射为整数。给定哈希函数 <code>ℎ</code><code>𝑖</code>，文档的 n-gram 集合 <code>𝑆</code> 的 MinHash 为 <code>minhash(ℎ</code><code>𝑖</code><code>, 𝑆) = min(ℎ</code><code>𝑖</code><code>(𝑠</code><code>1</code><code>), ℎ</code><code>𝑖</code><code>(𝑠</code><code>2</code><code>), ..., ℎ</code><code>𝑖</code><code>(𝑠</code><code>𝑛</code><code>))</code>。文档 n-gram 集合 <code>𝑆</code> 的签名是 <code>ℝ</code><code>𝑘</code> 中的一个向量。第 <code>𝑖</code> 个元素是 <code>𝑆</code> 在随机哈希函数 <code>ℎ</code><code>𝑖</code> 下的 MinHash，即 <code>[minhash(ℎ</code><code>1</code><code>, 𝑆), minhash(ℎ</code><code>2</code><code>, 𝑆), ..., minhash(ℎ</code><code>𝑘</code><code>, 𝑆)]</code>。</p>
+<p>对两个文档的 n-gram 集合 <code>𝑆</code><code>1</code> 和 <code>𝑆</code><code>2</code>，可用签名中 MinHash 相同的列所占比例来近似它们的 Jaccard 相似度。证明见参考文献 [6] 第 3 章第 3.3.3 节。例如，给定两个文档签名 <code>[1, 2, 3, 2]</code> 和 <code>[5, 2, 3, 4]</code>，对应 n-gram 集合的 Jaccard</p>
+<p>⁵ 有关 LSH 和 MinHash 的详细说明，请参阅 J. Leskovec、A. Rajaraman 和 J. D. Ullman 的著作 [6] 第 3 章，在线版本见 infolab.stanford.edu/ullman/mmds/ch3n.pdf。</p>
+<p>⁶ 这 <code>𝑘</code> 个不同的哈希函数可以来自同一函数族，各自使用不同的种子。例如，MurmurHash3 是一个哈希函数族，指定一个种子便得到其中一个特定的哈希函数。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment4_data.pdf#page=10"><img src="cs336_assignment4_data/p10.webp" width="612" height="792" alt="第 10 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-11" aria-labelledby="heading-11"><header class="page-heading"><h2 id="heading-11">第 11 页</h2><a href="cs336_assignment4_data.pdf#page=11">英文原文</a></header><div class="page-body"><div class="translation"><p>相似度约为 <code>2/4</code>，因为这两个签名的第二列和第三列有相同的 MinHash 值。</p>
+<h4>局部敏感哈希（LSH）</h4>
+<p>MinHash 提供节省内存的文档表示，可以保留任意文档对的期望相似度。不过，要找出最相似的文档，仍需要比较所有文档对。LSH 能高效地把可能高度相似的文档分入同一个桶。要对文档签名（<code>ℝ</code><code>𝑘</code> 中的向量）使用 LSH，可将每个签名切分为 <code>𝑏</code> 个分带，每个分带包含 <code>𝑟</code> 个 MinHash 值，满足 <code>𝑘= 𝑏𝑟</code>。例如，由 100 个随机哈希函数得到的 100 元素文档签名，可以分成 2 个各含 50 个 MinHash 值的分带、4 个各含 25 个值的分带，或 50 个各含 2 个值的分带等。若两个文档在某个分带的哈希值完全相同，则分入同一个桶，成为候选重复项。因此，在签名长度固定时，提高分带数量会提高召回率、降低精确率。</p>
+<p>举个例子，假设文档 <code>𝐷</code><code>1</code> 的 MinHash 签名为 <code>[1, 2, 3, 4, 5, 6]</code>，文档 <code>𝐷</code><code>2</code> 的签名为 <code>[1, 2, 3, 5, 1, 2]</code>。如果使用 3 个分带、每个分带包含 2 个 MinHash 值，那么 <code>𝐷</code><code>1</code> 的第一带是 <code>[1, 2]</code>，<code>𝐷</code><code>1</code> 的第二带是 <code>[3, 4]</code>，<code>𝐷</code><code>1</code> 的第三带是 <code>[5, 6]</code>。同样，<code>𝐷</code><code>2</code> 的第一带是 <code>[1, 2]</code>，<code>𝐷</code><code>2</code> 的第二带是 <code>[3, 5]</code>，<code>𝐷</code><code>2</code> 的第三带是 <code>[1, 2]</code>。由于两个文档的第一带哈希值相同（均为 <code>[1, 2]</code>），<code>𝐷</code><code>1</code> 和 <code>𝐷</code><code>2</code> 在第一带中会分到同一个桶。其他分带中的哈希值不同，因此不会把它们分到同一个桶。只要有一带分到同一个桶，就会被视为候选重复项，其他分带是否匹配不影响该判定。</p>
+<p>找到候选重复项后，可以用多种方法处理。例如，计算候选文档对的 Jaccard 相似度，并将高于设定阈值的文档对标为重复。</p>
+<p>最后，把不同桶中判定为重复的文档合并成簇。例如，若文档 A 与 B 在同一个桶中匹配且实际 Jaccard 相似度高于阈值，而文档 B 与 C 在另一个桶中同样符合这两个条件，便将 A、B 和 C 组成一个簇。在每个簇中随机保留一份文档，其余全部删除。</p>
+<h4>题目（<code>minhash_deduplication</code>）· 用 MinHash 和 LSH 对文档去重（8 分）</h4>
+<p>编写一个函数，接收一组输入文件路径，用 MinHash 和 LSH 执行模糊文档去重。具体来说，计算各路径对应文档的 MinHash 签名，以给定的分带数执行 LSH，找到候选重复项。然后计算各候选文档对的实际 n-gram Jaccard 相似度，并对高于给定阈值的文档去重。为提高召回率，可参考 [7]，在计算 MinHash 签名或比较 Jaccard 相似度前先规范化文本，包括转为小写、移除标点、统一空白字符、移除变音符号，以及做 NFD Unicode 规范化。</p>
+<p>提交要求：一个实现模糊文档去重的函数，至少接收以下参数：（a）输入文件的路径列表，（b）计算 MinHash 签名使用的哈希函数个数，（c）LSH 使用的分带数，（d）计算 MinHash 签名的 n-gram 长度（以词计），以及（e）输出目录。可以</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment4_data.pdf#page=11"><img src="cs336_assignment4_data/p11.webp" width="612" height="792" alt="第 11 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-12" aria-labelledby="heading-12"><header class="page-heading"><h2 id="heading-12">第 12 页</h2><a href="cs336_assignment4_data.pdf#page=12">英文原文</a></header><div class="page-body"><div class="translation"><p>假设用于计算 MinHash 签名的哈希函数个数能被 LSH 分带数整除。</p>
+<p>函数应以原有文件名将输入文件写入输出目录，仅保留（a）未成为候选重复项的文档，和（b）在各桶归并成簇后随机选中保留的文档。例如，若输入路径为 <code>a/1.txt</code> 和</p>
+<p><code>a/2.txt</code>，输出目录为 <code>b/</code>，函数应写出 <code>b/1.txt</code> 和 <code>b/2.txt</code>。实现适配器 [<code>run_minhash_deduplication</code>]，并确保通过 <code>uv run pytest -k</code></p>
+<p><code>test_minhash_deduplication</code> 。</p>
+<h3>4 筛选用于语言建模的数据</h3>
+<p>前面实现了多种筛选网络抓取数据的基础操作。接下来用它们构建语言建模训练数据。</p>
+<p>本部分的目标是筛选一组 Common Crawl 的 WET 文件，生成语言建模训练数据。输入 WET 文件已经过英语筛选，仅保留 fastText 的 <code>lid.176.bin</code> 语言识别模型判断为英语的概率至少为 70% 的文档。这些文件放在 <code>/shared-data/english-wet-data</code>，可以从这里开始。</p>
+<p>具体来说，筛选 Common Crawl 数据来训练 Transformer 语言模型，使其在 Paloma 基准 [8] 的 C4 100 domains 子集上的验证困惑度尽可能低。作业考查的是数据质量，请勿改动模型架构或训练流程。该数据集包含 C4 语言建模数据集 [9] 中最常见的 100 个域名的样本，副本放在 <code>/shared-data/tokenized_paloma_c4_100_domains_validation.bin</code>（已使用 GPT-2 分词器分词）。可以浏览这份数据来熟悉其内容，加载方法如下。</p>
+<pre><code><span class="syntax-keyword">import</span> numpy <span class="syntax-keyword">as</span> np
+data = np.<span class="syntax-symbol">fromfile</span>(
+    <span class="syntax-string">"/shared-data/tokenized_paloma_c4_100_domains_validation.bin"</span>,
+    dtype=np.<span class="syntax-symbol">uint16</span>
+)
+
+<span class="syntax-keyword">from</span> transformers <span class="syntax-keyword">import</span> AutoTokenizer
+tokenizer = AutoTokenizer.<span class="syntax-symbol">from_pretrained</span>(<span class="syntax-string">"gpt2"</span>)
+<span class="syntax-symbol">print</span>(tokenizer.<span class="syntax-symbol">decode</span>(data[<span class="syntax-number">0</span>:<span class="syntax-number">2000</span>]))</code></pre>
+<p>在自己的筛选数据集上训练一个采用 GPT-2 small 结构的模型，并评估其在 C4 100 上的困惑度。</p>
+<p>可使用 Paloma 验证数据来构建处理 Common Crawl WET 文件的筛选规则或分类器。禁止将验证数据直接复制进训练数据，模型绝不能在训练时看到验证集中的任何内容。</p>
+<p>这批 WET 文件的数据量仍然很大。为提高处理效率，建议尽可能使用多进程。Python 的</p>
+<p><code>concurrent.futures</code> 或 <code>multiprocessing</code> 接口可能有用。下面用一个最小示例说明如何通过</p>
+<p><code>concurrent.futures</code> 将函数分发到多个进程并行执行。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment4_data.pdf#page=12"><img src="cs336_assignment4_data/p12.webp" width="612" height="792" alt="第 12 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-13" aria-labelledby="heading-13"><header class="page-heading"><h2 id="heading-13">第 13 页</h2><a href="cs336_assignment4_data.pdf#page=13">英文原文</a></header><div class="page-body"><div class="translation"><pre><code><span class="syntax-keyword">import</span> concurrent.futures
+<span class="syntax-keyword">import</span> os
+
+<span class="syntax-keyword">from</span> tqdm <span class="syntax-keyword">import</span> tqdm
+
+<span class="syntax-keyword">def</span> <span class="syntax-symbol">process_single_wet_file</span>(input_path: <span class="syntax-symbol">str</span>, output_path: <span class="syntax-symbol">str</span>):
+    <span class="syntax-comment"># TODO: read input path, process the input, and write the output to output_path</span>
+    <span class="syntax-keyword">return</span> output_path
+
+<span class="syntax-comment"># Set up the executor</span>
+num_cpus = <span class="syntax-symbol">len</span>(os.<span class="syntax-symbol">sched_getaffinity</span>(<span class="syntax-number">0</span>))
+executor = concurrent.<span class="syntax-symbol">futures</span>.<span class="syntax-symbol">ProcessPoolExecutor</span>(max_workers=num_cpus)
+wet_filepaths = [<span class="syntax-string">"a.warc.wet.gz"</span>, <span class="syntax-string">"b.warc.wet.gz"</span>, <span class="syntax-string">"c.warc.wet.gz"</span>]
+output_directory_path = <span class="syntax-string">"/path/to/output_directory/"</span>
+
+futures = []
+<span class="syntax-keyword">for</span> wet_filepath in wet_filepaths:
+    <span class="syntax-comment"># For each warc.wet.gz filepath, submit a job to the executor and get a future back</span>
+    wet_filename = <span class="syntax-symbol">str</span>(pathlib.<span class="syntax-symbol">Path</span>(wet_filepath).<span class="syntax-symbol">name</span>)
+    future = executor.<span class="syntax-symbol">submit</span>(
+        process_single_wet_file,
+        wet_filepath,
+        os.<span class="syntax-symbol">path</span>.<span class="syntax-symbol">join</span>(output_directory_path, wet_filename)
+    )
+    <span class="syntax-comment"># Store the futures</span>
+    futures.<span class="syntax-symbol">append</span>(future)
+
+<span class="syntax-comment"># Iterate over the completed futures as they finish, using a progress bar</span>
+<span class="syntax-comment"># to keep track of progress.</span>
+<span class="syntax-keyword">for</span> future in <span class="syntax-symbol">tqdm</span>(
+        concurrent.<span class="syntax-symbol">futures</span>.<span class="syntax-symbol">as_completed</span>(futures),
+        total=<span class="syntax-symbol">len</span>(wet_filepaths),
+):
+    output_file = future.<span class="syntax-symbol">result</span>()
+    <span class="syntax-symbol">print</span>(<span class="syntax-string">f"Output file written: {</span>output_file<span class="syntax-string">}"</span>)</code></pre>
+<p>对大块文本，可以使用 <code>concurrent.futures</code> 或 <code>multiprocessing</code> 做本地并行。要将输入分发给 Modal 上的多个工作进程，调用 <code>.map(...)</code>。</p>
+<p>建议用 FastWARC 库迭代各 WET 文件中的记录，再用 tldextract 库从 URL 提取域名，供后续筛选。以下类可能用得上。</p>
+<pre><code><span class="syntax-keyword">from</span> fastwarc.warc <span class="syntax-keyword">import</span> ArchiveIterator, WarcRecordType
+<span class="syntax-keyword">from</span> tldextract <span class="syntax-keyword">import</span> TLDExtract</code></pre>
+<h4>题目（<code>filter_data</code>）· 筛选用于语言建模的数据（6 分）</h4>
+<p>（a）编写一个脚本，从一组 Common Crawl WET 文件中筛出语言建模数据。</p>
+<p>文件位于 <code>/shared-data/english-wet-data</code>。可自由使用作业前面实现的任何基础操作，也可以探索其他生成数据的筛选器和方法，例如按 n-gram 语言模型的困惑度筛选。目标是用筛选后的数据训练模型，使其在 Paloma 基准的 C4 100 domains 子集上的困惑度尽可能低。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment4_data.pdf#page=13"><img src="cs336_assignment4_data/p13.webp" width="612" height="792" alt="第 13 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-14" aria-labelledby="heading-14"><header class="page-heading"><h2 id="heading-14">第 14 页</h2><a href="cs336_assignment4_data.pdf#page=14">英文原文</a></header><div class="page-body"><div class="translation"><p>再次强调，可以使用 Paloma 验证集来构建处理 Common Crawl WET 文件的筛选规则或分类器，但禁止将验证数据直接复制进训练数据。</p>
+<p>脚本应报告每个筛选步骤保留了多少样本，以便了解各步骤对最终数据的影响。</p>
+<p>提交要求：一个脚本或一组脚本，对提供的 Common Crawl WET 文件并行筛选，生成语言建模数据。另用文字说明每个筛选步骤移除的样本占全部丢弃样本的比例。</p>
+<p>（b）筛选提供的 WET 文件需要多长时间？这批数据原本包含 2,500 个原始 WET 文件。</p>
+<p>筛选完整的 Common Crawl 存档又需要多久？</p>
+<p>提交要求：数据筛选流程的运行时间。</p>
+<p>得到语言建模数据后，检查一些样本，了解数据内容。</p>
+<h4>题目（<code>inspect_filtered_data</code>）· 检查筛选后的数据（4 分）</h4>
+<p>（a）从筛选后的数据集中随机取 5 个样本。评价其质量和是否适合语言建模，</p>
+<p>尤其考虑到我们的目标是最小化 C4 100 domains 基准上的困惑度。</p>
+<p>提交要求：最终筛选数据中的 5 个随机样本。考虑到文档可能很长，只展示相关片段即可。每个样本用 1–2 句话描述内容，并说明是否值得用于语言建模。</p>
+<p>（b）选取 5 个被脚本删除或修改过的 Common Crawl WET 样本。</p>
+<p>筛选流程的哪一步删除或修改了每份文档？你认为这样处理合理吗？</p>
+<p>提交要求：从原始 WET 中随机选取 5 个被丢弃的样本。考虑到文档可能很长，只展示相关片段即可。每个样本用 1–2 句话描述内容，并说明删除它是否合理。</p>
+<p>（c）如果上述分析表明数据处理流程还有改进空间，</p>
+<p>可以先调整流程，再训练模型。请报告试过的数据改动或迭代版本。</p>
+<p>提交要求：描述你试过的数据改动或迭代版本。</p>
+<p>训练语言模型前需要对数据分词。请使用 GPT-2 分词器，</p>
+<p>通过 <code>transformers</code> 将筛选后的数据编码为整数 ID 序列，供模型训练使用。请在每篇文档末尾加上 GPT-2 的序列结束词元 <code>&lt;|endoftext|&gt;</code>。下面是起始代码。</p>
+<pre><code><span class="syntax-keyword">import</span> multiprocessing
+
+<span class="syntax-keyword">import</span> numpy <span class="syntax-keyword">as</span> np
+<span class="syntax-keyword">from</span> tqdm <span class="syntax-keyword">import</span> tqdm</code></pre></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment4_data.pdf#page=14"><img src="cs336_assignment4_data/p14.webp" width="612" height="792" alt="第 14 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-15" aria-labelledby="heading-15"><header class="page-heading"><h2 id="heading-15">第 15 页</h2><a href="cs336_assignment4_data.pdf#page=15">英文原文</a></header><div class="page-body"><div class="translation"><pre><code><span class="syntax-keyword">from</span> transformers <span class="syntax-keyword">import</span> AutoTokenizer
+
+input_path = <span class="syntax-string">"path/to/your/filtered/data"</span>
+output_path = <span class="syntax-string">"path/to/your/tokenized/data"</span>
+
+tokenizer = AutoTokenizer.<span class="syntax-symbol">from_pretrained</span>(<span class="syntax-string">"gpt2"</span>)
+
+<span class="syntax-keyword">def</span> <span class="syntax-symbol">tokenize_line_and_add_eos</span>(line):
+    <span class="syntax-keyword">return</span> tokenizer.<span class="syntax-symbol">encode</span>(line) + [tokenizer.<span class="syntax-symbol">eos_token_id</span>]
+
+<span class="syntax-keyword">with</span> <span class="syntax-symbol">open</span>(input_path) <span class="syntax-keyword">as</span> f:
+    lines = f.<span class="syntax-symbol">readlines</span>()
+
+pool = multiprocessing.<span class="syntax-symbol">Pool</span>(multiprocessing.<span class="syntax-symbol">cpu_count</span>())
+chunksize = <span class="syntax-number">100</span>
+results = []
+<span class="syntax-keyword">for</span> result in <span class="syntax-symbol">tqdm</span>(
+    pool.<span class="syntax-symbol">imap</span>(tokenize_line_and_add_eos, lines, chunksize=chunksize),
+    total=<span class="syntax-symbol">len</span>(lines),
+    desc=<span class="syntax-string">"Tokenizing lines"</span>
+):
+    results.<span class="syntax-symbol">append</span>(result)
+
+pool.<span class="syntax-symbol">close</span>()
+pool.<span class="syntax-symbol">join</span>()
+
+<span class="syntax-comment"># Flatten the list of ids and convert to numpy array</span>
+all_ids = [token_id <span class="syntax-keyword">for</span> sublist in results <span class="syntax-keyword">for</span> token_id in sublist]
+<span class="syntax-symbol">print</span>(<span class="syntax-string">f"Tokenized and encoded {</span>input_path<span class="syntax-string">} into {</span><span class="syntax-symbol">len</span>(all_ids)<span class="syntax-string">} tokens"</span>)
+ids_array = np.<span class="syntax-symbol">array</span>(all_ids, dtype=np.<span class="syntax-symbol">uint16</span>)
+ids_array.<span class="syntax-symbol">tofile</span>(output_path)</code></pre>
+<h4>题目（<code>tokenize_data</code>）· 数据分词（2 分）</h4>
+<p>编写一个脚本，为筛选后的数据分词并序列化。为兼容给定的训练脚本，请按照上面示例，用 <code>ids_array.tofile(output_path)</code> 进行序列化，其中 <code>ids_array</code> 是数据类型为 <code>np.uint16</code> 的 NumPy 整数 ID 数组。</p>
+<p>筛选后的数据集有多少个词元？</p>
+<p>提交要求：对筛选后的数据分词并序列化的脚本，以及生成的数据集中的词元数。</p>
+<p>数据集分词后，就可以在上面训练模型。我们将在生成的数据上训练一个 GPT-2 small 结构的模型，参数量约为 4.3 亿，并定期在 C4 100 domains 数据集上测量验证表现。训练使用 8 张 B200 GPU 和数据并行，每张设备的批大小为 128，共运行 16,384 个优化步骤。当上下文长度为 512 时，训练期间共采样约 <code>2</code><code>33</code><code>= 8.6𝐵</code> 个训练词元。我们的同配置训练在约 2 小时内完成。</p>
+<p>7 <a href="https://github.com/stanford-cs336/assignment4-data/blob/master/scripts/train.py">https://github.com/stanford-cs336/assignment4-data/blob/master/scripts/train.py</a></p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment4_data.pdf#page=15"><img src="cs336_assignment4_data/p15.webp" width="612" height="792" alt="第 15 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-16" aria-labelledby="heading-16"><header class="page-heading"><h2 id="heading-16">第 16 页</h2><a href="cs336_assignment4_data.pdf#page=16">英文原文</a></header><div class="page-body"><div class="translation"><p>使用位于 <code>scripts/train.py</code> 的 <code>train.py</code> 脚本启动训练。⁷ 可以在 <code>cs336_basics/train_config.py</code> 中查看将使用的超参数。通过 <code>--train-bin</code> 传入分词后的训练数据路径。</p>
+<pre><code><span class="syntax-symbol">uv</span> run modal run scripts/train.py <span class="syntax-symbol">--train-bin</span> /root/data/your_data.bin</code></pre>
+<p>再次强调，本作业的目标是通过优化数据来降低验证损失。请勿修改模型、优化过程或训练脚本。</p>
+<p>训练完成后，可使用以下命令从保存的模型中采样。</p>
+<pre><code><span class="syntax-symbol">uv</span> run modal run scripts/generate_with_gpt2_tok.py <span class="syntax-symbol">--model-path</span> /root/data/output/your_data</code></pre>
+<h4>题目（<code>train_model</code>）· 训练模型（8 分）</h4>
+<p>在分词后的数据集上训练一个语言模型，采用 GPT-2 small 结构，参数量约为 4.3 亿。定期测量模型在 C4 100 domains 上的验证损失。模型取得的最低验证损失是多少？</p>
+<p>提交要求：记录到的最低验证损失、对应的学习曲线，以及对所做工作的说明。</p>
+<h3>参考文献</h3>
+<p>[1] L. Soldaini et al., “Dolma: An Open Corpus of Three Trillion Tokens for Language Model Pretraining</p>
+<p>Research,” arXiv preprint arXiv:2402.00159, 2024.</p>
+<p>[2] J. W. Rae et al., “Scaling language models: Methods, analysis &amp; insights from training gopher,” arXiv</p>
+<p>preprint arXiv:2112.11446, 2021.</p>
+<p>[3] L. Page, S. Brin, R. Motwani, and T. Winograd, “The pagerank citation ranking: Bring order to the</p>
+<p>web,” in Proc. of the 7th International World Wide Web Conf, 1998.</p>
+<p>[4] A. Radford et al., “Language models are unsupervised multitask learners,” OpenAI blog, vol. 1, no. 8,</p>
+<ul>
+<li>9, 2019.</li>
+</ul>
+<p>[5] H. Touvron et al., “LLaMA: Open and Efficient Foundation Language Models.” 2023.</p>
+<p>[6] J. Leskovec, A. Rajaraman, and J. D. Ullman, Mining of Massive Datasets, 2nd ed. USA: Cambridge</p>
+<p>University Press, 2014.</p>
+<p>[7] G. Penedo et al., “The RefinedWeb Dataset for Falcon LLM: Outperforming Curated Corpora with</p>
+<p>Web Data, and Web Data Only.” 2023.</p>
+<p>[8] I. Magnusson et al., “Paloma: A Benchmark for Evaluating Language Model Fit.” 2023.</p>
+<p>[9] C. Raffel et al., “Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer,”</p>
+<p>Journal of Machine Learning Research, vol. 21, no. 140, pp. 1–67, 2020，在线版 <a href="http://jmlr.org/papers/v21/20-074.html">http://jmlr.org/papers/v21/20-074.html</a></p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment4_data.pdf#page=16"><img src="cs336_assignment4_data/p16.webp" width="612" height="792" alt="第 16 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section></article>
+    </div>
+  </main>
+  <script>
+    function updateCurrentPage() {
+      for (const link of document.querySelectorAll(".page-index a")) {
+        if (link.hash === location.hash) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    }
+    addEventListener("hashchange", updateCurrentPage);
+    updateCurrentPage();
+    addEventListener("beforeprint", () => {
+      for (const image of document.querySelectorAll(".slides .page-preview img, .formula")) image.loading = "eager";
+    });
+  </script>
+</body>
+</html>

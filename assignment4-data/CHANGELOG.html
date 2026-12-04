@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>更新日志 | Stanford CS336 中文资料</title>
+  <link rel="stylesheet" href="../../reader.css">
+</head>
+<body>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="../../index.html">Stanford CS336 中文资料</a>
+    <nav aria-label="资料导航"><a href="CHANGELOG.md">Markdown</a><a href="../../../assignments/assignment4-data/CHANGELOG.md">英文原文</a></nav>
+  </div></header>
+  <main class="wrap markdown">
+    <header class="document-header"><h1>更新日志</h1></header>
+    <article class="page"><div class="translation"><p>作业代码或 PDF 的所有更改都会记录在此。</p>
+<h2 id="2601---2026-05-07">[26.0.1] - 2026-05-07</h2>
+<h2 id="变更">变更</h2>
+<ul>
+<li>自动创建本地数据目录。</li>
+</ul>
+<h2 id="2600---2026-05-06">[26.0.0] - 2026-05-06</h2>
+<h2 id="变更-1">变更</h2>
+<ul>
+<li>将筛选 5,000 个原始 WET 文件的任务调整为从 2,500 个原始 WET 文件中提取仅含英语的 WET 文件。</li>
+<li>将最终训练设置更新为 8 张 B200 GPU、16,384 步和 86 亿个词元。</li>
+</ul>
+<h2 id="104---2025-05-19">[1.0.4] - 2025-05-19</h2>
+<h3 id="变更-2">变更</h3>
+<ul>
+<li>代码：将排行榜运行所需的训练词元数减半。</li>
+</ul>
+<h2 id="103---2025-05-18">[1.0.3] - 2025-05-18</h2>
+<h3 id="变更-3">变更</h3>
+<ul>
+<li>代码：将 Paloma 验证集的文件名更新为 <code>tokenized_paloma_c4_100_domains_validation.bin</code>。这是通过 <code>np.fromfile("/data/paloma/tokenized_paloma_c4_100_domains_validation.bin", dtype=np.uint16)</code> 加载的二进制文件。</li>
+<li>讲义：补充使用 <code>np.fromfile</code> 加载验证集的说明，并更新文件名引用。</li>
+</ul>
+<h2 id="102---2025-05-12">[1.0.2] - 2025-05-12</h2>
+<h3 id="变更-4">变更</h3>
+<ul>
+<li>代码：更新 <code>README.md</code>，明确应使用课程提供的训练脚本。</li>
+<li>代码：在 <code>pyproject.toml</code> 和 <code>uv.lock</code> 中加入处理 WARC 的依赖 <code>fastwarc</code> 和 <code>tldextract</code>。</li>
+<li>讲义：将用 <code>fastwarc</code> 遍历 WARC 记录的提示提前。</li>
+<li>讲义：修正 Together 集群上仇恨言论分类器和 NSFW 分类器的路径。</li>
+</ul>
+<h2 id="101---2025-05-11">[1.0.1] - 2025-05-11</h2>
+<h3 id="变更-5">变更</h3>
+<ul>
+<li>讲义：明确应使用课程提供的训练脚本。</li>
+<li>讲义：将最终筛选步骤对 WARC 文件的引用改为 WET。</li>
+<li>讲义：补充处理 WET 文件时可用的类。</li>
+</ul>
+<h2 id="100---2025-05-07">[1.0.0] - 2025-05-07</h2>
+<h3 id="新增">新增</h3>
+<ul>
+<li>代码：添加获取全部资源的脚本。</li>
+</ul>
+<h3 id="变更-6">变更</h3>
+<ul>
+<li>代码：改进随作业提供的训练脚本。</li>
+<li>讲义：更新为 2025 年数据。</li>
+<li>讲义：大部分任务改用 WET 文件。</li>
+<li>代码：将部署改为使用 <code>uv</code>。</li>
+</ul>
+<h2 id="004---2024-05-29">[0.0.4] - 2024-05-29</h2>
+<h3 id="新增-1">新增</h3>
+<ul>
+<li>讲义：在 <code>train_model</code> 题中明确说明课程方提供训练脚本。</li>
+</ul>
+<h3 id="变更-7">变更</h3>
+<h3 id="修复">修复</h3>
+<h2 id="003---2024-05-26">[0.0.3] - 2024-05-26</h2>
+<h3 id="新增-2">新增</h3>
+<h3 id="变更-8">变更</h3>
+<h3 id="修复-1">修复</h3>
+<ul>
+<li>讲义：在训练命令中添加 <code>--device cuda</code>。</li>
+</ul>
+<h2 id="002---2024-05-19">[0.0.2] - 2024-05-19</h2>
+<h3 id="新增-3">新增</h3>
+<ul>
+<li>讲义：补充使用 <code>concurrent.futures</code> 和 <code>submitit</code> 进行并行处理的示例。</li>
+<li>讲义：为每道题标注分值。</li>
+</ul>
+<h3 id="变更-9">变更</h3>
+<h3 id="修复-2">修复</h3>
+<h2 id="001---2024-05-14">[0.0.1] - 2024-05-14</h2>
+<h3 id="新增-4">新增</h3>
+<h3 id="变更-10">变更</h3>
+<h3 id="修复-3">修复</h3>
+<ul>
+<li>代码：修正 <code>run_mask_emails</code>、<code>run_mask_phone_numbers</code> 和 <code>run_mask_ips</code> 适配器的类型签名。</li>
+<li>代码：修正 NSFW 分类器测试的预期标签。</li>
+<li>讲义：修正 <code>quality_classifier</code> 题中引用适配器 <code>run_classify_quality</code> 时的笔误。</li>
+<li>讲义：修正 Dolma 的 NSFW 和仇恨言论分类器链接，原先的 Hugging Face 链接指向同一个模型二进制文件。</li>
+</ul>
+<h2 id="000---2024-05-10">[0.0.0] - 2024-05-10</h2>
+<p>初次发布。</p>
+</div></article>
+  </main>
+</body>
+</html>

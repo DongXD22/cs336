@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>更新日志 | Stanford CS336 中文资料</title>
+  <link rel="stylesheet" href="../../reader.css">
+</head>
+<body>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="../../index.html">Stanford CS336 中文资料</a>
+    <nav aria-label="资料导航"><a href="CHANGELOG.md">Markdown</a><a href="../../../assignments/assignment2-systems/CHANGELOG.md">英文原文</a></nav>
+  </div></header>
+  <main class="wrap markdown">
+    <header class="document-header"><h1>更新日志</h1></header>
+    <article class="page"><div class="translation"><p>作业代码或 PDF 的所有更改都会记录在此。</p>
+<h2 id="2614---2026-05-01">[26.1.4] - 2026-05-01</h2>
+<ul>
+<li>代码：分片模型的测试改用首维长度为偶数的张量，以兼容不同的实现。</li>
+</ul>
+<h2 id="2613---2026-04-28">[26.1.3] - 2026-04-28</h2>
+<ul>
+<li>讲义：采用正确的 FA3 风格反向传播，分两趟计算，一趟计算 dK 和 dV，另一趟计算 dQ。</li>
+<li>讲义：统一反向和前向算法的记号。</li>
+<li>讲义：建议用 DDP 测试验证 DDP 实现。</li>
+</ul>
+<h2 id="2612---2026-04-28">[26.1.2] - 2026-04-28</h2>
+<ul>
+<li>代码：修复与 <code>__init__.py</code> 有关的包存在性问题。</li>
+<li>代码：放宽 FSDP 测试中判定相等的条件。</li>
+<li>讲义：修正 DDP 测试文件的名称。</li>
+</ul>
+<h2 id="2611---2026-04-20">[26.1.1] - 2026-04-20</h2>
+<ul>
+<li>讲义：移除针对 H100 的说明，改用 B200 并介绍 TMA。</li>
+</ul>
+<h2 id="2610---2026-04-16">[26.1.0] - 2026-04-16</h2>
+<ul>
+<li>讲义：整理措辞，修正几处前后不一致的地方。</li>
+<li>讲义：修正 Triton 代码的编译问题。</li>
+<li>讲义：减少性能分析部分的工作量。</li>
+</ul>
+<h2 id="2600---2026-04-15">[26.0.0] - 2026-04-15</h2>
+<ul>
+<li>讲义：细化 Nsight Systems 性能分析指引。</li>
+<li>讲义：将排行榜任务替换为在两张 B200 上执行完整前向和反向传播。</li>
+<li>讲义：增加激活检查点小节。</li>
+<li>讲义：减少过量的基准测试，移除多 GPU 参数扫描。</li>
+<li>讲义：增加 FSDP 小节。</li>
+<li>讲义：移除分桶 DDP。</li>
+</ul>
+<h2 id="105---2025-07-03">[1.0.5] - 2025-07-03</h2>
+<h3 id="修复">修复</h3>
+<ul>
+<li>代码：修正适配器中有关 FlashAttention2 的笔误。</li>
+</ul>
+<h3 id="新增">新增</h3>
+<ul>
+<li>代码：采用 uv 构建后端来构建软件包。</li>
+</ul>
+<h2 id="104---2025-04-27">[1.0.4] - 2025-04-27</h2>
+<h3 id="修复-1">修复</h3>
+<ul>
+<li>讲义：修正排行榜提交细节。</li>
+<li>讲义：将 DDP 性能分析工具从 PyTorch Profiler 改为 Nsight。</li>
+</ul>
+<h3 id="新增-1">新增</h3>
+<ul>
+<li>讲义：明确哪些注意力实现需要进行基准测试。</li>
+</ul>
+<h2 id="103---2025-04-24">[1.0.3] - 2025-04-24</h2>
+<h3 id="修复-2">修复</h3>
+<ul>
+<li>讲义：<code>memory_profiling</code> 第 (b) 小问应扫描上下文长度。</li>
+<li>讲义：将 FA2 Triton 起始代码中的关键字参数从 <code>tile_shape</code> 改为 <code>block_shape</code>。</li>
+<li>讲义：修正 <code>flash_backward</code> 题目中的一处笔误。</li>
+<li>讲义：使用 <code>uv run</code> 启动 all-gather 示例。</li>
+</ul>
+<h2 id="102---2025-04-22">[1.0.2] - 2025-04-22</h2>
+<h3 id="新增-2">新增</h3>
+<ul>
+<li>讲义：澄清 FlashAttention 自动求导函数的接口。</li>
+<li>讲义：澄清注意力基准测试需提交的内容。</li>
+</ul>
+<h3 id="修复-3">修复</h3>
+<ul>
+<li>讲义：修正 FlashAttention 算法中几处记号问题。</li>
+<li>讲义：修正 FlashAttention 反向传播节省开销的数学错误及说明。</li>
+<li>讲义：为注意力基准测试改用合理的参数。</li>
+</ul>
+<h3 id="移除">移除</h3>
+<ul>
+<li>讲义：移除与新版 PyTorch 不兼容的部分显存基准测试。</li>
+</ul>
+<h2 id="101---2025-04-17">[1.0.1] - 2025-04-17</h2>
+<h3 id="新增-3">新增</h3>
+<ul>
+<li>代码：为 FlashAttention 前向实现添加 logsumexp 测试。</li>
+<li>讲义：澄清 FlashAttention 自动求导函数的接口。</li>
+<li>代码：在前向和反向传播中都测试 <code>causal=True</code>。</li>
+</ul>
+<h2 id="100---2025-04-16">[1.0.0] - 2025-04-16</h2>
+<h3 id="新增-4">新增</h3>
+<ul>
+<li>讲义和代码：增加 FlashAttention2。</li>
+<li>讲义：增加使用 Nsight Systems 进行性能分析的内容。</li>
+<li>讲义：增加通信成本核算。</li>
+<li>代码：为新增内容添加测试。</li>
+</ul>
+<h3 id="变更">变更</h3>
+<ul>
+<li>讲义：大幅改进 Triton 演示示例。</li>
+<li>讲义：精简通信部分的机械性工作。</li>
+</ul>
+<h3 id="修复-4">修复</h3>
+<ul>
+<li>讲义：澄清 <code>ddp_bucketed_benchmarking</code> 无需运行网格上的全部组合。</li>
+</ul>
+<h2 id="004---2024-04-23">[0.0.4] - 2024-04-23</h2>
+<h3 id="新增-5">新增</h3>
+<h3 id="变更-1">变更</h3>
+<ul>
+<li>代码：移除 DDP 测试中的 <code>try-finally</code> 代码块。</li>
+</ul>
+<h3 id="修复-5">修复</h3>
+<ul>
+<li>讲义：删除对已不存在的作业题目的引用。</li>
+<li>讲义：修正示例中的 Slurm 环境变量。</li>
+<li>讲义：澄清 <code>ddp_bucketed_benchmarking</code> 第 (b) 小问的假设。</li>
+</ul>
+<h2 id="003---2024-04-21">[0.0.3] - 2024-04-21</h2>
+<h3 id="新增-6">新增</h3>
+<h3 id="变更-2">变更</h3>
+<ul>
+<li>代码：从 <code>requirements.txt</code> 中移除 <code>humanfriendly</code>，加入 <code>matplotlib</code>。</li>
+<li>讲义：更新 <code>distributed_communication_multi_node</code>，明确多节点测量应采用 2×1、2×2 和 2×3 的配置。</li>
+<li>讲义：澄清即使以 <code>async_op=False</code> 调用集合通信操作，计时仍然需要 <code>torch.cuda.synchronize()</code>。</li>
+</ul>
+<h3 id="修复-6">修复</h3>
+<ul>
+<li>讲义：补齐 <code>memory_profiling</code> 第 (a) 小问中被截断的文字。</li>
+<li>讲义：修正第 3.2 节中 Slurm 配置与说明文字不一致的问题。</li>
+<li>代码：修正 <code>ToyModelWithTiedWeights</code>，使其真正共享权重。</li>
+<li>讲义：修正分桶 DDP 测试命令中的笔误，正确命令为 <code>pytest tests/test_ddp.py</code>。</li>
+<li>讲义：修正 <code>ddp_overlap_individual_parameters_benchmarking</code> 第 (a) 小问的交付要求，只要求端到端单步用时。</li>
+<li>讲义：澄清 <code>optimizer_state_sharding_accounting</code> 第 (a) 小问的分析要求。</li>
+</ul>
+<h2 id="001---2024-04-17">[0.0.1] - 2024-04-17</h2>
+<h3 id="新增-7">新增</h3>
+<ul>
+<li>讲义：在 <code>benchmarking_script</code> 题中增加一道关于测量波动的小题。</li>
+</ul>
+<h3 id="变更-3">变更</h3>
+<h3 id="修复-7">修复</h3>
+<ul>
+<li>讲义：修正 <code>triton_rmsnorm_forward</code> 中的笔误，适配器应返回类本身。</li>
+<li>代码：在 <code>./cs336-systems/'[test]'</code> 前加上 <code>-e</code> 安装选项。</li>
+<li>讲义：澄清关于 <code>timeit</code> 模块的建议。</li>
+<li>讲义：澄清关于 CUDA 总耗时最高的内核的问题。</li>
+</ul>
+<h2 id="000---2024-04-16">[0.0.0] - 2024-04-16</h2>
+<p>初次发布。</p>
+</div></article>
+  </main>
+</body>
+</html>

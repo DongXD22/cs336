@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CS336 2026 年春季作业 3 · 缩放 | Stanford CS336 中文资料</title>
+  <link rel="stylesheet" href="../../reader.css">
+</head>
+<body>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="../../index.html">Stanford CS336 中文资料</a>
+    <nav aria-label="资料导航"><a href="README.md">Markdown</a><a href="../../../assignments/assignment3-scaling/README.md">英文原文</a></nav>
+  </div></header>
+  <main class="wrap markdown">
+    <header class="document-header"><h1>CS336 2026 年春季作业 3 · 缩放</h1></header>
+    <article class="page"><div class="translation"><p>完整作业要求见<a href="./cs336_assignment3_scaling.html">中文版作业讲义</a>（<a href="./cs336_assignment3_scaling.pdf">英文原版</a>）。</p>
+<p>如发现讲义或代码中的问题，欢迎在 GitHub 提交议题，或发起拉取请求提供修正。以下命令在当前作业目录中运行。</p>
+<h2 id="选课学生">选课学生</h2>
+<p>安装 <code>uv</code> 后同步依赖。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div>
+<p>将 <code>A3_API_KEY</code> 设置为你的 8 位学号。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">A3_API_KEY</span><span class="op">=</span>06123456</span></code></pre></div>
+<p>托管的训练 API 地址如下。</p>
+<pre class="text"><code>http://hyperturing.stanford.edu:8000</code></pre>
+<p>在线服务提供 <a href="http://hyperturing.stanford.edu:8000/docs">API 文档</a>和<a href="http://hyperturing.stanford.edu:8000/dashboard">英文实验仪表板</a>。本地也提供<a href="./examples/dashboard.html">中文版实验仪表板</a>。</p>
+<p>有关如何提交和查看训练任务，请参阅<a href="./examples/client_example.ipynb">示例笔记本</a>。</p>
+<h2 id="非选课读者">非选课读者</h2>
+<p>安装依赖。</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync <span class="at">--extra</span> server</span></code></pre></div>
+<p>下载经过分词的数据。</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run modal run scripts/1_download_tokenized_data.py</span></code></pre></div>
+<p>直接运行训练。</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run cs336_scaling/training/run.py</span></code></pre></div>
+<p>要运行 API 和调度程序，先设置以下变量。</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="va">DATABASE_URL_PROD</span><span class="op">=</span><span class="st">&quot;postgresql://...&quot;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="va">DATABASE_URL_DEV</span><span class="op">=</span><span class="st">&quot;postgresql://...&quot;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="va">INTERNAL_API_KEY</span><span class="op">=</span><span class="st">&quot;SOMEKEY&quot;</span></span></code></pre></div>
+<p>然后运行以下命令。</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="va">DB_ENV</span><span class="op">=</span>prod <span class="ex">uv</span> run fastapi run <span class="kw">&amp;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="va">DB_ENV</span><span class="op">=</span>prod <span class="ex">uv</span> run dispatcher <span class="kw">&amp;</span></span></code></pre></div>
+</div></article>
+  </main>
+</body>
+</html>

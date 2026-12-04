@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>更新日志 | Stanford CS336 中文资料</title>
+  <link rel="stylesheet" href="../../reader.css">
+</head>
+<body>
+  <header class="site-header"><div class="wrap">
+    <a class="brand" href="../../index.html">Stanford CS336 中文资料</a>
+    <nav aria-label="资料导航"><a href="CHANGELOG.md">Markdown</a><a href="../../../assignments/assignment5-alignment/CHANGELOG.md">英文原文</a></nav>
+  </div></header>
+  <main class="wrap markdown">
+    <header class="document-header"><h1>更新日志</h1></header>
+    <article class="page"><div class="translation"><p>作业代码或 PDF 的所有更改都会记录在此。</p>
+<h2 id="unreleased---yyyy-mm-dd">[unreleased] - yyyy-mm-dd</h2>
+<h3 id="新增">新增</h3>
+<h3 id="变更">变更</h3>
+<h3 id="修复">修复</h3>
+<h2 id="201---2026-06-03">[2.0.1] - 2026-06-03</h2>
+<h3 id="新增-1">新增</h3>
+<ul>
+<li>代码和讲义：添加提示词文件，并补充有关如何使用提示词的说明。</li>
+<li>代码和讲义：增加 Modal 工具和包含安全模型及数据集的共享存储卷。</li>
+</ul>
+<h3 id="变更-1">变更</h3>
+<h3 id="修复-1">修复</h3>
+<ul>
+<li>代码和讲义：更新 AlpacaEval 命令，使其兼容新版依赖，并下载了 GPT-4 Turbo 的参考数据。</li>
+</ul>
+<h2 id="200---2026-05-20">[2.0.0] - 2026-05-20</h2>
+<h3 id="新增-2">新增</h3>
+<ul>
+<li>代码和讲义：增加 MaxRL 和 GSPO。</li>
+<li>代码和讲义：增加少样本 <code>r1_zero</code> 提示词。</li>
+<li>代码和讲义：将随机种子数量从 1 个增至 4 个。</li>
+<li>讲义：增加数学题和应用题。</li>
+</ul>
+<h3 id="变更-2">变更</h3>
+<ul>
+<li>讲义：从在 MATH 上使用 Qwen-2.5-Math-1.5B，改为在 GSM8K 上使用 Olmo-2-1B。</li>
+</ul>
+<h3 id="修复-2">修复</h3>
+<ul>
+<li>代码：更新依赖版本及代码，使其兼容 B200（<code>vllm_utils.py</code>）。</li>
+</ul>
+<h2 id="101---2025-05-31">[1.0.1] - 2025-05-31</h2>
+<h3 id="新增-3">新增</h3>
+<ul>
+<li>代码：选做作业的 AlpacaEval 裁判模型更新为 Llama 3.3 70B Instruct。</li>
+<li>讲义：添加关于安全对齐、指令微调和 RLHF 的选做作业。</li>
+</ul>
+<h3 id="变更-3">变更</h3>
+<h3 id="修复-3">修复</h3>
+<ul>
+<li>代码：调整掩码归一化所用的常数，使其与序列长度 <code>seqlen</code> 取不同值，并扩充 SFT 测试覆盖范围。</li>
+</ul>
+<h2 id="100---2025-05-23">[1.0.0] - 2025-05-23</h2>
+<h3 id="新增-4">新增</h3>
+<ul>
+<li>代码：添加 2025 年作业，涵盖 SFT、专家迭代及在 MATH 上使用可验证奖励的 GRPO。</li>
+<li>讲义：添加 2025 年作业，涵盖 SFT、专家迭代及在 MATH 上使用可验证奖励的 GRPO。</li>
+</ul>
+<h3 id="变更-4">变更</h3>
+<ul>
+<li>无。</li>
+</ul>
+<h3 id="修复-4">修复</h3>
+<ul>
+<li>无。</li>
+</ul>
+<h2 id="003---2024-06-05">[0.0.3] - 2024-06-05</h2>
+<h3 id="新增-5">新增</h3>
+<h3 id="变更-5">变更</h3>
+<ul>
+<li>代码：修正 AlpacaEval 自动评估器，使其使用本地 Llama 3 70B Instruct。</li>
+<li>代码：在 <code>scripts</code> 中补齐 <code>evaluate_safety.py</code> 脚本。</li>
+<li>代码：将 Llama 3 分词器作为测试夹具添加。</li>
+<li>代码：修正 DPO 损失测试。</li>
+<li>代码：在 SFT 数据集测试中加入与预期输出的比较，提高测试的严格程度，帮助发现错误。</li>
+<li>代码：在 <code>cs336_alignment/prompts</code> 中以文本文件提供提示词。</li>
+<li>讲义：修正写出 AlpacaEval 结果的示例代码中的一处笔误。</li>
+<li>讲义：补充如何解读 AlpacaEval 标注文件的说明。</li>
+<li>讲义：提供更合适的默认 DPO 超参数。</li>
+<li>讲义：明确 DPO 损失应使用 AlpacaEval 提示词，并提及序列结束词元（EOS）。</li>
+<li>讲义：说明提示词中的箭头表示内容接续到下一行，文本本身连续。</li>
+<li>讲义：说明在 <code>cs336_alignment/prompts</code> 中提供了提示词文本文件。</li>
+</ul>
+<h3 id="修复-5">修复</h3>
+<h2 id="002---2024-05-30">0.0.2 - 2024-05-30</h2>
+<h3 id="新增-6">新增</h3>
+<ul>
+<li>代码：在 <code>./data</code> 中加入 MMLU、GSM8K、AlpacaEval 和 SimpleSafetyTests 数据。</li>
+</ul>
+<h3 id="变更-6">变更</h3>
+<h3 id="修复-6">修复</h3>
+<h2 id="001---2024-05-30">0.0.1 - 2024-05-30</h2>
+<h3 id="新增-7">新增</h3>
+<ul>
+<li>讲义：在 FlashAttention-2 安装说明中显式设置 <code>CUDA_HOME</code>。</li>
+<li>代码：在 FlashAttention-2 安装说明中显式设置 <code>CUDA_HOME</code>。</li>
+</ul>
+<h3 id="变更-7">变更</h3>
+<h3 id="修复-7">修复</h3>
+<h2 id="000---2024-05-30">0.0.0 - 2024-05-30</h2>
+<p>初次发布。</p>
+</div></article>
+  </main>
+</body>
+</html>
