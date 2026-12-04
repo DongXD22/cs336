@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>作业 3 · 缩放定律 | Stanford CS336 中文资料</title>
-  <link rel="stylesheet" href="../../reader.css">
+  <link rel="stylesheet" href="../reader.css">
 </head>
 <body class="assignment">
   <header class="site-header"><div class="wrap">
@@ -23,11 +23,13 @@
 <a href="#page-6" aria-label="第 6 页">6</a>
 <a href="#page-7" aria-label="第 7 页">7</a>
 <a href="#page-8" aria-label="第 8 页">8</a></nav></aside>
-      <article class="pages" aria-label="讲义正文"><section class="page" id="page-1" aria-labelledby="heading-1"><header class="page-heading"><h2 id="heading-1">第 1 页</h2><a href="cs336_assignment3_scaling.pdf#page=1">英文原文</a></header><div class="page-body"><div class="translation"><p>CS336 作业 3（缩放）：缩放定律</p>
+      <article class="pages" aria-label="讲义正文"><section class="page" id="page-1" aria-labelledby="heading-1"><header class="page-heading"><h2 id="heading-1">第 1 页</h2><a href="cs336_assignment3_scaling.pdf#page=1">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><header class="paper-title">
+<p class="paper-title-name">CS336 作业 3（缩放）：缩放定律</p>
 <p>版本 26.0.5</p>
 <p>CS336 课程团队</p>
 <p>2026 年春季</p>
-<h3>1 作业概览</h3>
+</header>
+<h3 data-level="1">1 作业概览</h3>
 <p>本次作业将让你动手研究语言模型的缩放定律。</p>
 <h4>任务背景</h4>
 <p>你负责训练虚构公司 ClosedAI 的下一代语言模型。打个比方，这次训练要花掉一个小国的 GDP，还会融化一块南极冰架，所以最好一次做对。具体而言，你有一笔以实际运行时间计量的固定计算预算。目标是在这笔预算内得到训练损失最低的模型，也就是计算最优模型。为实现这一目标，要在增大模型与增加训练词元之间找到最佳权衡。</p>
@@ -43,20 +45,27 @@
 <li><code>code.zip</code>。包含拟合缩放定律及计算估值所编写的全部代码。</li>
 </ul>
 <p>此外，请通过 API 提交预测的最优超参数和预测的最终验证损失。</p>
-<p>作业的部分得分取决于你预测的最优模型的表现。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment3_scaling.pdf#page=1"><img src="cs336_assignment3_scaling/p01.webp" width="612" height="792" alt="第 1 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-2" aria-labelledby="heading-2"><header class="page-heading"><h2 id="heading-2">第 2 页</h2><a href="cs336_assignment3_scaling.pdf#page=2">英文原文</a></header><div class="page-body"><div class="translation"><h4>关于 AI 工具的规定</h4>
+<p>作业的部分得分取决于你预测的最优模型的表现。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">1</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment3_scaling.pdf#page=1"><img src="cs336_assignment3_scaling/p01.webp" width="612" height="792" alt="第 1 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-2" aria-labelledby="heading-2"><header class="page-heading"><h2 id="heading-2">第 2 页</h2><a href="cs336_assignment3_scaling.pdf#page=2">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><h4>关于 AI 工具的规定</h4>
 <p>AI 可以自行完成作业的许多部分。这会让学生更难深入钻研课程材料并从中学到知识。</p>
 <p>可以使用 AI 工具解答高层概念问题，也可以用它们查询函数签名和库 API 等底层编程文档。任何作业的任何部分均不得使用 AI 工具实现。此项规定涵盖编程代理（如 Cursor Agents、Codex、Claude Code）以及 AI 自动补全工具（如 Cursor Tab、GitHub Copilot）。使用 AI 代理时，请确保它读取随作业提供的 AGENTS.md。使用聊天机器人时，也应在提示中附上该文件的内容。</p>
 <p>我们强烈建议在完成作业时禁用 IDE 中的 AI 自动补全，例如 Cursor Tab 和 GitHub Copilot。常规的非 AI 补全功能，例如补全函数名，可以继续使用。往届学生反馈，关闭 AI 自动补全后，他们更容易深入学习这些材料。</p>
 <p>有关完整规定，请参阅课程的 AI 使用政策。 <a href="../../course/ai-policy.html">查看政策</a></p>
-<h3>2 缩放定律回顾</h3>
+<h3 data-level="1">2 缩放定律回顾</h3>
 <p>我们回顾 Chinchilla 论文 [J. Hoffmann 等，2022] 拟合缩放定律的一种方法。核心问题是，对于用于训练大语言模型的固定计算预算 <code>𝐶</code>，哪组超参数（模型大小、训练词元数等）能获得最低训练损失？主要难点在于如何将较小规模实验的结果外推至更大规模。在作业第二部分，可以参考其他论文，比如 J. Kaplan 等 [1] 和 G. Yang 等 [3]。</p>
-<h3>2.1 基于等 FLOP 曲线的缩放定律</h3>
+<h3 data-level="2">2.1 基于等 FLOP 曲线的缩放定律</h3>
 <p>回顾一下，用 <code>𝐷</code> 个词元训练具有 <code>𝑁</code> 个参数的 Transformer，计算量约为 <code>𝐶= 6𝑁𝐷</code>。J. Hoffmann 等 [2] 的 IsoFLOPs 方法按以下方式拟合缩放定律。取一组计算预算，对于每个预算 <code>𝐶</code>，训练不同规模 <code>𝑁</code> 的语言模型。每个模型都使用相同的预算 <code>𝐶</code>，数据规模为 <code>𝐷=</code> <code>𝐶</code> / <code>6𝑁</code>，最终各得到一个训练损失 <code>𝐿</code>。</p>
 <p>这会产生一组使用相同 FLOP 数 <code>𝐶</code>_<code>𝑖</code> 的实验，但它们的模型大小 <code>𝑁</code>_<code>𝑖𝑗</code> 不同。给定计算预算 <code>𝐶</code>_<code>𝑖</code>，J. Hoffmann 等 [2] 观察到，最终训练损失 <code>𝐿</code>_<code>𝑖𝑗</code> 与模型大小 <code>𝑁</code>_<code>𝑖𝑗</code> 近似呈二次关系。可以这样理解。当 <code>𝑁</code>_<code>𝑖</code> 极小时，不管投入多少算力，模型都难以拟合数据，因此最终训练损失很高。随着模型变大，最终损失平稳下降。再大一些，模型就太大了，<code>𝐶</code> 次浮点运算的预算已不足以高效训练所需的梯度步数。极端情况下，当 <code>𝑁</code>_<code>𝑖</code> <code>→∞</code> 时，做一步梯度更新就会超出预算 <code>𝐶</code>，训练停止时的损失会很高。拟合缩放定律时，先找出每个预算 <code>𝐶</code>_<code>𝑖</code> 对应的最优模型大小和数据量，再拟合幂律，用给定的目标预算 <code>𝐶</code> 预测 <code>𝑁</code> 与 <code>𝐷</code>。目标预算通常高于此前实验的预算。</p>
 <p>要拟合幂律，对每个预算 <code>𝐶</code>_<code>𝑖</code>，从使用这一预算的实验（即等 FLOP 曲线）中找到使训练损失最小的模型大小 <code>𝑁</code>_<code>opt(𝐶</code>_<code>𝑖</code><code>)</code>。这样得到一系列数据点 <code>⟨𝐶</code>_<code>𝑖</code><code>, 𝑁</code>_<code>opt(𝐶</code>_<code>𝑖</code><code>)</code><code>⟩</code>，并对最优数据量 <code>𝐷</code>_<code>opt</code> 得到类似的数据点。用这些点分别拟合幂律 <code>𝑁</code>_<code>opt</code> <code>∝𝐶</code>^<code>𝑎</code> 和 <code>𝐷</code>_<code>opt</code> <code>∝𝐶</code>^<code>𝑏</code>，即可外推目标计算预算下的计算最优模型大小和数据量。</p>
-<h4>题目（<code>chinchilla_isoflops</code>）· IsoFLOPs 缩放定律（5 分）</h4></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment3_scaling.pdf#page=2"><img src="cs336_assignment3_scaling/p02.webp" width="612" height="792" alt="第 2 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-3" aria-labelledby="heading-3"><header class="page-heading"><h2 id="heading-3">第 3 页</h2><a href="cs336_assignment3_scaling.pdf#page=3">英文原文</a></header><div class="page-body"><div class="translation"><p>编写脚本，使用一组训练实验的最终训练损失，复现上文所述的等 FLOP 缩放定律拟合方法。本题使用 <code>data/isoflops_curves.json</code> 中的合成训练数据。该文件包含一个 JSON 数组，每个元素是记录一项训练实验的对象。以下用前两条记录说明格式。</p>
+<div class="paper-callout" data-continues>
+<h4>题目（<code>chinchilla_isoflops</code>）· IsoFLOPs 缩放定律（5 分）</h4></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">2</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment3_scaling.pdf#page=2"><img src="cs336_assignment3_scaling/p02.webp" width="612" height="792" alt="第 2 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-3" aria-labelledby="heading-3"><header class="page-heading"><h2 id="heading-3">第 3 页</h2><a href="cs336_assignment3_scaling.pdf#page=3">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><div class="paper-callout" data-continuation>
+<p>编写脚本，使用一组训练实验的最终训练损失，复现上文所述的等 FLOP 缩放定律拟合方法。本题使用 <code>data/isoflops_curves.json</code> 中的合成训练数据。该文件包含一个 JSON 数组，每个元素是记录一项训练实验的对象。以下用前两条记录说明格式。</p>
 <pre><code>[
     {
         <span class="syntax-symbol">"parameters"</span>: <span class="syntax-number">49999999</span>,
@@ -73,13 +82,16 @@
 <p>拟合缩放定律时，可以使用 <code>scipy</code>，特别是 <code>scipy.optimize.curve_fit</code>，也可以选用其他曲线拟合方法。J. Hoffmann 等 [2] 对每条等 FLOP 曲线拟合二次函数，再求最小值。本题建议直接选取同一预算下训练损失最低的实验作为最小值。</p>
 <p>（a）给出外推得到的计算最优模型大小，以及拟合使用的 <code>⟨𝐶</code>_<code>𝑖</code><code>, 𝑁</code>_<code>opt(𝐶</code>_<code>𝑖</code><code>)</code><code>⟩</code> 数据点。</p>
 <p>预算为 <code>10</code>^<code>23</code> 次浮点运算时，最优模型大小的预测值是多少？预算为 <code>10</code>^<code>24</code> 时又是多少？</p>
-<p>提交要求：绘制模型大小与计算预算之间的缩放曲线。图中标出用于拟合的数据点，并外推至至少 <code>10</code>^<code>24</code> 次浮点运算的预算。用一句话给出预测的最优模型大小。</p>
+<p class="deliverable"><strong>提交要求</strong>：绘制模型大小与计算预算之间的缩放曲线。图中标出用于拟合的数据点，并外推至至少 <code>10</code>^<code>24</code> 次浮点运算的预算。用一句话给出预测的最优模型大小。</p>
 <p>（b）给出外推得到的计算最优数据集大小，以及训练实验中的 <code>⟨𝐶</code>_<code>𝑖</code><code>, 𝐷</code>_<code>opt(𝐶</code>_<code>𝑖</code><code>)</code><code>⟩</code> 数据点。</p>
 <p>预算分别为 <code>10</code>^<code>23</code> 和 <code>10</code>^<code>24</code> 次浮点运算时，预测的最优数据集大小是多少？</p>
-<p>提交要求：绘制数据集大小随计算预算变化的缩放曲线。图中标出用于拟合的数据点，并外推至至少 <code>10</code>^<code>24</code> 次浮点运算的预算。用一句话给出预测的最优数据集大小。</p>
-<h3>3 构建缩放定律</h3>
-<p>本节将在固定预算下通过训练 API（第 3.2 节）运行实验，并拟合缩放定律。主要目标是找出在 48 个 B200 GPU 小时内验证损失最低的模型大小和超参数，同时预测该模型的验证损失。为选取预测最优模型大小对应的超参数，建议先分析较小规模上超参数对验证损失的影响。开始前请仔细规划实验。用完拟合缩放定律所分配的 12 个 B200 GPU 小时后，训练 API 将拒绝后续请求。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment3_scaling.pdf#page=3"><img src="cs336_assignment3_scaling/p03.webp" width="612" height="792" alt="第 3 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-4" aria-labelledby="heading-4"><header class="page-heading"><h2 id="heading-4">第 4 页</h2><a href="cs336_assignment3_scaling.pdf#page=4">英文原文</a></header><div class="page-body"><div class="translation"><h3>3.1 训练实验详情</h3>
+<p class="deliverable"><strong>提交要求</strong>：绘制数据集大小随计算预算变化的缩放曲线。图中标出用于拟合的数据点，并外推至至少 <code>10</code>^<code>24</code> 次浮点运算的预算。用一句话给出预测的最优数据集大小。</p>
+</div>
+<h3 data-level="1">3 构建缩放定律</h3>
+<p>本节将在固定预算下通过训练 API（第 3.2 节）运行实验，并拟合缩放定律。主要目标是找出在 48 个 B200 GPU 小时内验证损失最低的模型大小和超参数，同时预测该模型的验证损失。为选取预测最优模型大小对应的超参数，建议先分析较小规模上超参数对验证损失的影响。开始前请仔细规划实验。用完拟合缩放定律所分配的 12 个 B200 GPU 小时后，训练 API 将拒绝后续请求。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">3</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment3_scaling.pdf#page=3"><img src="cs336_assignment3_scaling/p03.webp" width="612" height="792" alt="第 3 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-4" aria-labelledby="heading-4"><header class="page-heading"><h2 id="heading-4">第 4 页</h2><a href="cs336_assignment3_scaling.pdf#page=4">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><h3 data-level="2">3.1 训练实验详情</h3>
 <p>训练 API 在 B200 GPU 上执行实际训练任务。实验提交后进入共享队列。排队中和运行中的实验按完整的 <code>max_runtime_seconds</code> 从 12 小时拟合预算中预留时间。实验完成或失败后，API 会按该实验报告的实际运行时间重新核算预算，计费时长下限为 1 秒，且不超过</p>
 <p><code>max_runtime_seconds</code>。例如，一项预留 30 分钟的实验在 12 分钟内完成，未使用的 18 分钟会退回剩余预算。若实验超时，扣除的时长为</p>
 <p><code>max_runtime_seconds</code> 。</p>
@@ -89,7 +101,7 @@
 <p>模型架构基本沿用作业 1，只有少量区别。作业仓库提供了本模型的代码供参考。</p>
 <p>仓库为 <a href="https://github.com/stanford-cs336/assignment3-scaling">https://github.com/stanford-cs336/assignment3-scaling</a>。训练代码仅供参考，实验训练应全部通过 API 执行。</p>
 <p>模型在经过分词的 DCLM 数据上训练，词表大小为 32,000，上下文长度为 512。API 支持 AdamW 和 SGD，两者均使用预热加余弦衰减的学习率调度。下例使用 AdamW，权重衰减为 0.01，梯度裁剪阈值为 1.0，预热比例为 0.05，最终学习率比例为 0.1。训练对长度为 512 个词元的序列计算下一个词元的平均交叉熵损失。API 所用模型不使用 dropout。</p>
-<h3>3.2 训练 API</h3>
+<h3 data-level="2">3.2 训练 API</h3>
 <p>用训练 API 获取各项缩放实验的最终验证损失。API 密钥是 8 位斯坦福学号，例如 06123456。查询 API 需要接入斯坦福网络，可能要使用 VPN。可先打开 API 文档 <a href="http://hyperturing.stanford.edu:8000/docs">http://hyperturing.stanford.edu:8000/docs</a>，再验证密钥是否可用于 <code>/budget</code> 端点。下面介绍各个训练 API 端点。</p>
 <p>每个 API 请求都应通过 <code>X-API-Key</code> 请求头携带 API 密钥。</p>
 <pre><code><span class="syntax-keyword">&gt;&gt;&gt; </span>API_BASE_URL = <span class="syntax-string">"http://hyperturing.stanford.edu:8000"</span>
@@ -97,8 +109,10 @@
 <span class="syntax-keyword">&gt;&gt;&gt; </span>headers = {<span class="syntax-string">"X-API-Key"</span>: API_KEY}
 <span class="syntax-keyword">&gt;&gt;&gt; </span>requests.<span class="syntax-symbol">get</span>(<span class="syntax-string">f"{</span>API_BASE_URL<span class="syntax-string">}/budget"</span>, headers=headers).<span class="syntax-symbol">json</span>()
 {'used_seconds': 30.0, 'remaining_seconds': 43170.0, 'total_budget_seconds': 43200.0}</code></pre>
-<p>实验提交到队列后，需轮询其状态，并在实验完成后读取验证损失。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment3_scaling.pdf#page=4"><img src="cs336_assignment3_scaling/p04.webp" width="612" height="792" alt="第 4 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-5" aria-labelledby="heading-5"><header class="page-heading"><h2 id="heading-5">第 5 页</h2><a href="cs336_assignment3_scaling.pdf#page=5">英文原文</a></header><div class="page-body"><div class="translation"><pre><code><span class="syntax-keyword">POST</span> <span class="syntax-string">/submit</span></code></pre>
+<p>实验提交到队列后，需轮询其状态，并在实验完成后读取验证损失。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">4</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment3_scaling.pdf#page=4"><img src="cs336_assignment3_scaling/p04.webp" width="612" height="792" alt="第 4 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-5" aria-labelledby="heading-5"><header class="page-heading"><h2 id="heading-5">第 5 页</h2><a href="cs336_assignment3_scaling.pdf#page=5">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><pre><code><span class="syntax-keyword">POST</span> <span class="syntax-string">/submit</span></code></pre>
 <p>根据指定的训练配置将训练任务放入队列，并返回实验 ID。请求正文是包含下列字段的 JSON 对象。</p>
 <ul>
 <li><code>architecture_config</code> 是描述 Transformer 架构的 JSON 对象。其字段包括</li>
@@ -141,8 +155,10 @@
 <span class="syntax-keyword">... </span>        <span class="syntax-string">"tie_word_embeddings"</span>: <span class="syntax-keyword">False</span>,
 <span class="syntax-keyword">... </span>        <span class="syntax-string">"dtype"</span>: <span class="syntax-string">"bfloat16"</span>,
 <span class="syntax-keyword">... </span>        <span class="syntax-string">"vocab_size"</span>: <span class="syntax-number">32_000</span>,
-<span class="syntax-keyword">... </span>    },</code></pre></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment3_scaling.pdf#page=5"><img src="cs336_assignment3_scaling/p05.webp" width="612" height="792" alt="第 5 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-6" aria-labelledby="heading-6"><header class="page-heading"><h2 id="heading-6">第 6 页</h2><a href="cs336_assignment3_scaling.pdf#page=6">英文原文</a></header><div class="page-body"><div class="translation"><pre><code><span class="syntax-keyword">... </span>    <span class="syntax-string">"optimizer_config"</span>: {
+<span class="syntax-keyword">... </span>    },</code></pre></div></div>
+<footer class="paper-page-number" aria-hidden="true">5</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment3_scaling.pdf#page=5"><img src="cs336_assignment3_scaling/p05.webp" width="612" height="792" alt="第 5 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-6" aria-labelledby="heading-6"><header class="page-heading"><h2 id="heading-6">第 6 页</h2><a href="cs336_assignment3_scaling.pdf#page=6">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><pre><code><span class="syntax-keyword">... </span>    <span class="syntax-string">"optimizer_config"</span>: {
 <span class="syntax-keyword">... </span>        <span class="syntax-string">"lr_scheduler"</span>: {
 <span class="syntax-keyword">... </span>            <span class="syntax-string">"peak_value"</span>: <span class="syntax-number">3e-4</span>,
 <span class="syntax-keyword">... </span>            <span class="syntax-string">"final_lr_frac"</span>: <span class="syntax-number">0.1</span>,
@@ -189,8 +205,10 @@ GET /experiments</code></pre>
 <ul>
 <li><code>&quot;queued&quot;</code> 表示正在排队。</li>
 <li><code>&quot;running&quot;</code> 表示实验正在运行。状态中的 <code>val_losses</code> 是截至目前的验证损失。实验出队后会进入运行状态。启动和被抢占的时间也计入这一状态，因此实验的运行状态持续时间可能超过指定的最长运行时间。</li>
-</ul></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment3_scaling.pdf#page=6"><img src="cs336_assignment3_scaling/p06.webp" width="612" height="792" alt="第 6 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-7" aria-labelledby="heading-7"><header class="page-heading"><h2 id="heading-7">第 7 页</h2><a href="cs336_assignment3_scaling.pdf#page=7">英文原文</a></header><div class="page-body"><div class="translation"><ul>
+</ul></div></div>
+<footer class="paper-page-number" aria-hidden="true">6</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment3_scaling.pdf#page=6"><img src="cs336_assignment3_scaling/p06.webp" width="612" height="792" alt="第 6 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-7" aria-labelledby="heading-7"><header class="page-heading"><h2 id="heading-7">第 7 页</h2><a href="cs336_assignment3_scaling.pdf#page=7">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><ul>
 <li><code>&quot;completed&quot;</code> 表示实验已完成。状态包含 <code>used_runtime_seconds</code>、<code>val_losses</code> 以及完成时间字段。</li>
 </ul>
 <p><code>completed_at</code> 。</p>
@@ -227,11 +245,16 @@ GET /final_submission</code></pre>
 <p>返回当前最终提交。如果尚未提交，则返回 <code>None</code>。</p>
 <pre><code><span class="syntax-keyword">&gt;&gt;&gt; </span>requests.<span class="syntax-symbol">get</span>(<span class="syntax-string">f"{</span>API_BASE_URL<span class="syntax-string">}/final_submission"</span>, headers=headers).<span class="syntax-symbol">json</span>()
 {'training_config': {...}, 'predicted_final_loss': 2.75, 'submitted_at': '...'}</code></pre>
-<h3>3.3 排行榜</h3>
+<h3 data-level="2">3.3 排行榜</h3>
 <p>接下来用训练 API 为 48 个 B200 GPU 小时的训练选出模型配置。目标是尽可能降低最终模型的验证损失。</p>
-<h4>题目（<code>scaling_laws</code>）· 构建缩放定律排行榜（50 分）</h4></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment3_scaling.pdf#page=7"><img src="cs336_assignment3_scaling/p07.webp" width="612" height="792" alt="第 7 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-8" aria-labelledby="heading-8"><header class="page-heading"><h2 id="heading-8">第 8 页</h2><a href="cs336_assignment3_scaling.pdf#page=8">英文原文</a></header><div class="page-body"><div class="translation"><p>构建缩放定律，用它选出预计能在 48 个 B200 GPU 小时内获得最低验证损失的模型大小与超参数，并预测该模型的验证损失。构建缩放定律时，用训练 API（第 3.2 节）查询各配置的最终验证损失。拟合预算为 12 个 B200 GPU 小时，API 会强制执行这一上限。</p>
-<p>提交要求：提交一份排版完整的报告，说明拟合缩放定律的全过程，阐明你如何用它预测给定浮点运算预算下的最优模型大小，并给出预测值。报告应解释关键设计决策的理由，详细程度应足以复现方法和结果。</p>
+<div class="paper-callout" data-continues>
+<h4>题目（<code>scaling_laws</code>）· 构建缩放定律排行榜（50 分）</h4></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">7</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment3_scaling.pdf#page=7"><img src="cs336_assignment3_scaling/p07.webp" width="612" height="792" alt="第 7 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-8" aria-labelledby="heading-8"><header class="page-heading"><h2 id="heading-8">第 8 页</h2><a href="cs336_assignment3_scaling.pdf#page=8">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><div class="paper-callout" data-continuation>
+<p>构建缩放定律，用它选出预计能在 48 个 B200 GPU 小时内获得最低验证损失的模型大小与超参数，并预测该模型的验证损失。构建缩放定律时，用训练 API（第 3.2 节）查询各配置的最终验证损失。拟合预算为 12 个 B200 GPU 小时，API 会强制执行这一上限。</p>
+<p class="deliverable"><strong>提交要求</strong>：提交一份排版完整的报告，说明拟合缩放定律的全过程，阐明你如何用它预测给定浮点运算预算下的最优模型大小，并给出预测值。报告应解释关键设计决策的理由，详细程度应足以复现方法和结果。</p>
 <p>48 个 B200 GPU 小时的最终训练对报告的超参数几乎没有限制。所有实验均在单张 B200 上运行。</p>
 <p>可以先思考下列问题。报告中应补充说明每一项是如何决定的。</p>
 <ul>
@@ -243,11 +266,14 @@ GET /final_submission</code></pre>
 </ul>
 <p><code>model</code> 。</p>
 <p>除报告外，请向 API 提交预测的最优超参数和预测的模型验证损失。作业的部分得分取决于你预测的最优模型的表现。</p>
+</div>
 <h3>参考文献</h3>
 <p>[1] J. Kaplan 等，《Scaling Laws for Neural Language Models》，2020 年。</p>
 <p>[2] J. Hoffmann 等，《Training Compute-Optimal Large Language Models》，2022 年。</p>
 <p>[3] G. Yang 等，《Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer》，2022 年。</p>
-</div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment3_scaling.pdf#page=8"><img src="cs336_assignment3_scaling/p08.webp" width="612" height="792" alt="第 8 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section></article>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">8</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment3_scaling.pdf#page=8"><img src="cs336_assignment3_scaling/p08.webp" width="612" height="792" alt="第 8 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section></article>
     </div>
   </main>
   <script>

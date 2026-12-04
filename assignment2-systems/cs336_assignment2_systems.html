@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>作业 2 · 系统 | Stanford CS336 中文资料</title>
-  <link rel="stylesheet" href="../../reader.css">
+  <link rel="stylesheet" href="../reader.css">
 </head>
 <body class="assignment">
   <header class="site-header"><div class="wrap">
@@ -63,11 +63,13 @@
 <a href="#page-46" aria-label="第 46 页">46</a>
 <a href="#page-47" aria-label="第 47 页">47</a>
 <a href="#page-48" aria-label="第 48 页">48</a></nav></aside>
-      <article class="pages" aria-label="讲义正文"><section class="page" id="page-1" aria-labelledby="heading-1"><header class="page-heading"><h2 id="heading-1">第 1 页</h2><a href="cs336_assignment2_systems.pdf#page=1">英文原文</a></header><div class="page-body"><div class="translation"><p>CS336 作业 2（系统）：系统与并行计算</p>
+      <article class="pages" aria-label="讲义正文"><section class="page" id="page-1" aria-labelledby="heading-1"><header class="page-heading"><h2 id="heading-1">第 1 页</h2><a href="cs336_assignment2_systems.pdf#page=1">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><header class="paper-title">
+<p class="paper-title-name">CS336 作业 2（系统）：系统与并行计算</p>
 <p>版本 26.1.3</p>
 <p>CS336 课程团队</p>
 <p>2026 年春季</p>
-<h3>1 作业概览</h3>
+</header>
+<h3 data-level="1">1 作业概览</h3>
 <p>本次作业将让你动手提高单 GPU 的训练速度，并将训练扩展到多张 GPU。</p>
 <h4>需要实现的内容</h4>
 <ol>
@@ -100,10 +102,12 @@
 <li><code>writeup.pdf</code>。用排版后的文档回答所有书面问题。</li>
 <li><code>code.zip</code>。包含你编写的全部代码。</li>
 </ul>
-<p>运行 <code>test_and_make_submission.sh</code> 生成 <code>code.zip</code> 文件。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=1"><img src="cs336_assignment2_systems/p01.webp" width="612" height="792" alt="第 1 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-2" aria-labelledby="heading-2"><header class="page-heading"><h2 id="heading-2">第 2 页</h2><a href="cs336_assignment2_systems.pdf#page=2">英文原文</a></header><div class="page-body"><div class="translation"><h3>2 性能分析与基准测试</h3>
+<p>运行 <code>test_and_make_submission.sh</code> 生成 <code>code.zip</code> 文件。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">1</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=1"><img src="cs336_assignment2_systems/p01.webp" width="612" height="792" alt="第 1 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-2" aria-labelledby="heading-2"><header class="page-heading"><h2 id="heading-2">第 2 页</h2><a href="cs336_assignment2_systems.pdf#page=2">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><h3 data-level="1">2 性能分析与基准测试</h3>
 <p>在作业的第一部分，我们将优化 Transformer 模型的性能，以充分利用 GPU。我们会分析前向和反向传播中时间和显存的消耗，再用自定义 GPU 内核优化自注意力运算，使其快于常规 PyTorch 实现。后续部分将使用多张 GPU，了解如何跨集群训练模型。</p>
-<h3>2.1 性能分析</h3>
+<h3 data-level="2">2.1 性能分析</h3>
 <p>在动手优化之前，先分析程序，把握时间和显存等资源用在何处。如果耗时较少或显存占用较小的部分先被优化，整体性能可能几乎没有可测的改善。</p>
 <p>我们将实现以下三种性能评估方法。</p>
 <ol>
@@ -111,7 +115,7 @@
 <li>使用 NVIDIA Nsight Systems 分析计算，了解 CPU 和 GPU 上各项运算的时间分布。</li>
 <li>分析显存占用。</li>
 </ol>
-<h3>2.1.1 环境设置 · 导入上次 <code>basics</code> 作业的 Transformer 模型</h3>
+<h3 data-level="3">2.1.1 环境设置 · 导入上次 <code>basics</code> 作业的 Transformer 模型</h3>
 <p>先确认可以载入上次作业的模型。上次我们把模型组织成 Python 包，便于后续导入。我们将参考实现放在 <code>./cs336-basics</code> 目录，并在 <code>pyproject.toml</code> 中引用了它。照常执行 <code>uv run [command]</code>，<code>uv</code> 会自动找到这个本地包。</p>
 <p>软件包名称为 <code>cs336-basics</code>。如要使用自己的模型实现，可修改 <code>pyproject.toml</code>，使其指向自己的包。</p>
 <p>可按以下方式验证模型是否可导入。</p>
@@ -126,22 +130,31 @@ Type "help", "copyright", "credits" or "license" for more information.
 &gt;&gt;&gt; import cs336_basics
 ...</code></pre>
 <p>现在应该可以导入作业 1 的相关模块。例如，使用 <code>import cs336_basics.model</code> 导入 <code>model.py</code> 中的模型。</p>
-<h3>2.1.2 模型规模</h3>
-<p>在整份作业中，我们将用基准测试与性能分析来了解各个模型的性能。为观察规模变化的影响，我们会使用并引用以下模型配置。排行榜任务以外的模型均采用大小为 10,000 的词表和大小为 4 的批次，上下文长度则会变化。本次作业及后续作业需要在表格与图中呈现大量结果，强烈建议将制表过程自动化，</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=2"><img src="cs336_assignment2_systems/p02.webp" width="612" height="792" alt="第 2 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-3" aria-labelledby="heading-3"><header class="page-heading"><h2 id="heading-3">第 3 页</h2><a href="cs336_assignment2_systems.pdf#page=3">英文原文</a></header><div class="page-body"><div class="translation"><p>您在代码中写入，因为格式化的表格在 LaTeX 或 Typst 中可能非常乏味 。 请参看</p>
+<h3 data-level="3">2.1.2 模型规模</h3>
+<p>在整份作业中，我们将用基准测试与性能分析来了解各个模型的性能。为观察规模变化的影响，我们会使用并引用以下模型配置。排行榜任务以外的模型均采用大小为 10,000 的词表和大小为 4 的批次，上下文长度则会变化。本次作业及后续作业需要在表格与图中呈现大量结果，强烈建议将制表过程自动化，</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">2</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=2"><img src="cs336_assignment2_systems/p02.webp" width="612" height="792" alt="第 2 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-3" aria-labelledby="heading-3"><header class="page-heading"><h2 id="heading-3">第 3 页</h2><a href="cs336_assignment2_systems.pdf#page=3">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><p>您在代码中写入，因为格式化的表格在 LaTeX 或 Typst 中可能非常乏味 。 请参看</p>
 <p><code>pandas.DataFrame.to_latex()</code>和<code>pandas.DataFrame.to_typst()</code>或写你自己的功能，从你喜欢的表格中生成它们。</p>
-<p>规模<code>d_model</code><code>d_ff</code><code>num_layers</code><code>num_heads</code></p>
-<p>小型 768 3072 12 12</p>
-<p>中度 1024 4096 24 16</p>
-<p>1280 5120 36 20 导弹</p>
-<p>xl 2560 10240 32 32</p>
-<p>10B 4608 12288 50 36</p>
-<p>表1:不同型号尺寸的规格，这些规格大多基于GPT-2配置。</p>
+<div class="paper-table-wrap">
+  <table class="paper-table">
+    <caption>表 1：不同规模的模型配置，大多基于 GPT-2。</caption>
+    <thead><tr><th scope="col">规模</th><th scope="col"><code>d_model</code></th><th scope="col"><code>d_ff</code></th><th scope="col"><code>num_layers</code></th><th scope="col"><code>num_heads</code></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">小型</th><td>768</td><td>3072</td><td>12</td><td>12</td></tr>
+      <tr><th scope="row">中型</th><td>1024</td><td>4096</td><td>24</td><td>16</td></tr>
+      <tr><th scope="row">大型</th><td>1280</td><td>5120</td><td>36</td><td>20</td></tr>
+      <tr><th scope="row">xl</th><td>2560</td><td>10240</td><td>32</td><td>32</td></tr>
+      <tr><th scope="row">10B</th><td>4608</td><td>12288</td><td>50</td><td>36</td></tr>
+    </tbody>
+  </table>
+</div>
 <p>除非另有说明，否则使用上下文长度512。</p>
-<h3>2.1.3 端到端基准测试</h3>
+<h3 data-level="3">2.1.3 端到端基准测试</h3>
 <p>我们现在将执行一个简单的性能评价脚本。 我们将测试我们模型的许多变体( 改变精度，互换层等) , 这样，您的脚本就可以通过命令行参数使这些变体容易在以后运行，这样就可以有所回报 。</p>
 <p>首先，让我们用最简单的方式来描述我们的模型，为前传、后传和最优化的台阶设定时间。 因为我们只能测量速度和记忆，因此使用随机加权和数据是好的。</p>
 <p>衡量业绩是微妙的——一些常见的陷阱可能使我们无法衡量我们想要的东西。 对于基准GPU代码，一个警告是,CUDA呼叫是同步的。 当您调用 CUDA 内核时，例如您引用<code>torch.matmul</code> 时, PyTorch 函数会调用返回控制到您的代码，而无需等待矩阵乘法完成 。 这样,CPU就可以继续前行，在GPU完成矩阵乘法的同时安排新的操作，这是一次主要的性能胜利。 另一方面，这意味着天真地测量<code>torch.matmul</code>调用回程需要多长时间并不能告诉我们GPU实际运行矩阵乘法需要多长时间。 在PyTorch中，我们可以呼叫<code>torch.cuda.synchronize()</code>等待所有预定的GPU内核完成，从而可以更准确地测量CUDA内核运行时间。 此操作中的同步是指CPU运行时间与GPU运行时间同步。 以此为念，让我们写下我们的基本性能分析框架。</p>
+<div class="paper-callout" data-continues>
 <h4>题目（<code>benchmarking_script</code>）· 基准测试脚本（4 分）</h4>
 <p>(a) 写一个脚本，对前传、后传进行基本的端对端基准,</p>
 <p>并优化您的模型步骤。 具体而言，您的脚本应该支持以下操作 :</p>
@@ -150,18 +163,23 @@ Type "help", "copyright", "credits" or "license" for more information.
 <li>生成随机批次的数据 。</li>
 <li>运行<code>𝑤</code> 温和步骤(在开始测量时间之前),然后是执行<code>𝑛</code>步骤的时间(或者只执行前向、前向和后向，或者根据参数采取更优化的步骤)。对于时间，您可以使用Python<code>timeit</code>模块(例如，使用<code>timeit</code>功能，或者使用<code>timeit.default_timer()</code>),这使您拥有系统最高的分辨率时钟，因此比基准设置更能预设。</li>
 </ul>
-<p><code>time.time()</code>。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=3"><img src="cs336_assignment2_systems/p03.webp" width="612" height="792" alt="第 3 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-4" aria-labelledby="heading-4"><header class="page-heading"><h2 id="heading-4">第 4 页</h2><a href="cs336_assignment2_systems.pdf#page=4">英文原文</a></header><div class="page-body"><div class="translation"><ul>
+<p><code>time.time()</code>。</p></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">3</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=3"><img src="cs336_assignment2_systems/p03.webp" width="612" height="792" alt="第 3 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-4" aria-labelledby="heading-4"><header class="page-heading"><h2 id="heading-4">第 4 页</h2><a href="cs336_assignment2_systems.pdf#page=4">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><div class="paper-callout" data-continuation>
+<ul>
 <li>每一步后拨打<code>torch.cuda.synchronize()</code>.</li>
 </ul>
-<p>提交要求：可交付性:一个将用给定的超参数初始化<code>basics</code>Transformer模型的脚本，创建随机批量的数据，以及时间只向前，前向后向，以及包括优化步骤的完整训练步骤。</p>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:一个将用给定的超参数初始化<code>basics</code>Transformer模型的脚本，创建随机批量的数据，以及时间只向前，前向后向，以及包括优化步骤的完整训练步骤。</p>
 <p>(b) 为上文描述的模型尺寸安排前进、后退和优化步骤的时间。</p>
 <p>第2.1.2节。 使用5个加热步骤并计算10个测量步骤中计时的平均和标准偏差。 前进过关需要多长时间？ 后退过关如何？ 你是否看到各种测量的高度变异性，或者标准偏差小？</p>
-<p>提交要求：用时间给出1-2句回应。</p>
+<p class="deliverable"><strong>提交要求</strong>：用时间给出1-2句回应。</p>
 <p>(c) 衡量基准的一个告诫是，没有采取预热步骤。</p>
 <p>。 您为什么认为会这样？ 尝试用 1 或 2 个预热步骤来运行剧本。 为什么结果仍然不同？</p>
-<p>提交要求：用 2–3 句话作答。</p>
-<h3>2.1.4 Nsight Systems 性能分析工具</h3>
+<p class="deliverable"><strong>提交要求</strong>：用 2–3 句话作答。</p>
+</div>
+<h3 data-level="3">2.1.4 Nsight Systems 性能分析工具</h3>
 <p>端到端的基准并不告诉我们我们的模型在前向和后向传递时会花多少时间和内存，因此不会暴露具体的优化机会。要知道我们的程序在每个组件(如函数)中花费多少时间，我们可以使用一个性能分析工具。一个执行性能分析工具通过在函数开始和完成运行时插入守护符来对代码进行认证，从而可以在函数级别上给出详细的执行统计(如调用次数，平均花费多长时间，累计花费在这个函数上的时间等).</p>
 <p>标准 Python 性能分析工具( 如 <code>CProfile</code> ) 无法剖析 CUDA 内核，因为这些内核在 GPU 上同步执行。 幸运的是, NVIDIA 船用性能分析工具可以通过 CLI 使用 。</p>
 <p><code>nsys</code>. 我们建议您从您的软件包管理器中获取最新版本，或者使用下载页面中的安装器。 在这部分任务中，您将使用<code>nsys</code> 来分析您的Transformer模型的运行时间 。</p>
@@ -172,8 +190,14 @@ Type "help", "copyright", "credits" or "license" for more information.
 <p>更为全面的性能分析可能如下:</p>
 <pre><code><span class="syntax-keyword">$ </span><span class="syntax-symbol">uv</span> run nsys profile <span class="syntax-symbol">--trace</span>=cuda,cudnn,cublas,osrt,nvtx <span class="syntax-symbol">--pytorch</span>=functions-trace,autograd-
 shapes-nvtx --cudabacktrace=all --python-backtrace=cuda --gpu-metrics-devices=0 -- python
-benchmark.py</code></pre></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=4"><img src="cs336_assignment2_systems/p04.webp" width="612" height="792" alt="第 4 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-5" aria-labelledby="heading-5"><header class="page-heading"><h2 id="heading-5">第 5 页</h2><a href="cs336_assignment2_systems.pdf#page=5">英文原文</a></header><div class="page-body"><div class="translation"><p>图1 详细的Nsight系统追踪</p>
+benchmark.py</code></pre></div></div>
+<footer class="paper-page-number" aria-hidden="true">4</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=4"><img src="cs336_assignment2_systems/p04.webp" width="612" height="792" alt="第 4 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-5" aria-labelledby="heading-5"><header class="page-heading"><h2 id="heading-5">第 5 页</h2><a href="cs336_assignment2_systems.pdf#page=5">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation">
+<figure class="paper-figure" style="--crop-x: 119; --crop-y: 72; --crop-width: 374; --crop-height: 228;">
+  <div class="paper-figure-crop"><img src="cs336_assignment2_systems/p05.webp" width="612" height="792" alt="Nsight Systems 中的性能分析时间线，包括 NVTX 区域、CUDA API 调用和内核执行" loading="lazy" decoding="async"></div>
+  <figcaption>图 1：详细的 Nsight Systems 追踪。</figcaption>
+</figure>
 <p>在这个例子中,<code>--trace</code>规定哪些API用于登录,<code>--pytorch</code>在模块调用和自动分级时插入<code>nvtx</code>标签,<code>--cudabacktrace</code>和<code>--python-backtrace</code>提供更好的回溯追踪，以了解在你的代码中从哪里引用了给定的内核,<code>--gpu-metrics-devices</code>指定了GPU的用法。</p>
 <p>在运行中添加性能分析并不是免费的，而且会总体减缓运行。 它往往只值得您在特定运行中寻找的辅助功能。 具体地说，您可能想要删除<code>--cudabacktrace=all</code>和<code>--python-backtrace=cuda</code>在不需要追溯时删除，因为其超额管理。</p>
 <p>我们鼓励您尝试各种命令行选项<code>nsys profile</code> , 以了解它能做什么。 您也可以用 NVTX 区域来注释您的代码，区域将显示为块 。</p>
@@ -193,30 +217,36 @@ benchmark.py</code></pre></div></div><details class="page-original"><summary>查
         ... <span class="syntax-comment"># compute softmax of attention scores</span>
 
     <span class="syntax-keyword">with</span> nvtx.<span class="syntax-symbol">range</span>(<span class="syntax-string">"final matmul"</span>):
-        ... <span class="syntax-comment"># compute output projection</span></code></pre></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=5"><img src="cs336_assignment2_systems/p05.webp" width="612" height="792" alt="第 5 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-6" aria-labelledby="heading-6"><header class="page-heading"><h2 id="heading-6">第 6 页</h2><a href="cs336_assignment2_systems.pdf#page=6">英文原文</a></header><div class="page-body"><div class="translation"><pre><code>    <span class="syntax-keyword">return</span> ...</code></pre>
+        ... <span class="syntax-comment"># compute output projection</span></code></pre></div></div>
+<footer class="paper-page-number" aria-hidden="true">5</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=5"><img src="cs336_assignment2_systems/p05.webp" width="612" height="792" alt="第 5 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-6" aria-labelledby="heading-6"><header class="page-heading"><h2 id="heading-6">第 6 页</h2><a href="cs336_assignment2_systems.pdf#page=6">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><pre><code>    <span class="syntax-keyword">return</span> ...</code></pre>
 <p>您可以通过下列方式将原始执行与基准脚本中附加说明的版本互换:</p>
 <pre><code>cs336_basics.<span class="syntax-symbol">model</span>.<span class="syntax-symbol">scaled_dot_product_attention</span> = annotated_scaled_dot_product_attention</code></pre>
 <p>最后，值得指出的是, <code>torch.compile</code> 无法将时间和资源归属到您的代码的特定部分。您很可能需要将代码的各个部分包起来并剥离到 <code>torch.compile</code> FSDP</p>
 <p><code>nvtx</code>的说明，将时间和资源使用正确归属于您来源的各个部分。</p>
+<div class="paper-callout">
 <h4>题目（<code>nsys_profile</code>）· 使用 Nsight Systems 分析性能（5 分）</h4>
 <p>配置您的前传、 后传和优化步骤，使用<code>nsys</code> , 并使用您选择的表1 的两个模型大小以及比<code>128,</code> 更大的三个两个上下文的功率。 最大的可用大小应该是您可以容纳的内存中最长的上下文长度 。 选择您认为最有趣的组合 。 对于每个上下文，回答以下的问题 :</p>
 <p>(a) 在你的前程通行证上花费的总时间是多少？</p>
 <p>在Python标准库之前？</p>
-<p>提交要求：用 1–2 句话作答。</p>
+<p class="deliverable"><strong>提交要求</strong>：用 1–2 句话作答。</p>
 <p>(b) 在前行过程中，什么CUDA内核需要最累积的GPU时间？</p>
 <p>在您模式的单个前传中，此内核被多次引用？ 是否是同一内核，当您同时进行前传和后传时，需要时间最多？ (提示: 查看“ Stats System View” 下的“ CUDA GPU Kernel 摘要 ” , 并使用 NVTX 范围进行过滤，以确定模式中哪些部分负责内核 。 )</p>
-<p>提交要求：用 1–2 句话作答。</p>
+<p class="deliverable"><strong>提交要求</strong>：用 1–2 句话作答。</p>
 <p>(c) 尽管绝大多数FLOP是用矩阵乘法进行的，但您会注意到:</p>
 <p>其它几个内核仍然占用整个运行时间的非三角数量。除了矩阵外，您还看到哪些内核在前方通道中计算非三角 CUDA 运行时间？</p>
-<p>提交要求：用 1–2 句话作答。</p>
+<p class="deliverable"><strong>提交要求</strong>：用 1–2 句话作答。</p>
 <p>(d) 与实施AdamW(即:</p>
 <p>前传、计算损失和运行一个落后的通道，以及最后的优化步骤，就像您在训练期间所做的那样。 与做推理(仅通过前传)相比，矩阵乘法所花费的时间比例是如何变化的？ 其他内核如何？</p>
-<p>提交要求：用 1–2 句话作答。</p>
+<p class="deliverable"><strong>提交要求</strong>：用 1–2 句话作答。</p>
 <p>(e) 将softmax斯操作的运行时间与矩阵乘法操作时间进行比较</p>
 <p>在前传时您模型的自觉层中。运行时间的差异与 FLOP 的差异如何比较？</p>
-<p>提交要求：用 1–2 句话作答。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=6"><img src="cs336_assignment2_systems/p06.webp" width="612" height="792" alt="第 6 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-7" aria-labelledby="heading-7"><header class="page-heading"><h2 id="heading-7">第 7 页</h2><a href="cs336_assignment2_systems.pdf#page=7">英文原文</a></header><div class="page-body"><div class="translation"><h3>2.1.5 混合精度</h3>
+<p class="deliverable"><strong>提交要求</strong>：用 1–2 句话作答。</p></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">6</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=6"><img src="cs336_assignment2_systems/p06.webp" width="612" height="792" alt="第 6 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-7" aria-labelledby="heading-7"><header class="page-heading"><h2 id="heading-7">第 7 页</h2><a href="cs336_assignment2_systems.pdf#page=7">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><h3 data-level="3">2.1.5 混合精度</h3>
 <p>时至此，我们一直以FP32精度运行，所有模型参数和激活都具有<code>torch.float32</code>数据类型。然而，现代NVIDIA GPU包含在较低精度下加速矩阵倍增的专用GPU核心(Tensor Cores),例如,NVIDIA B200光谱表说，其与FP32的最大吞吐量是80TFLOPS,而其与FP16(半精度浮标)或BF16(bfloat16)的最大吞吐量在WSHETFLOPS中则要显著更高。 因此，使用更精度的数据类型应该帮助我们加快训练和推理。</p>
 <p>然而，将我们的模型巧妙地铸成一个更低精度的格式，可能会降低模型的准确性。例如，许多梯度值在实践中往往太小，无法在FP16中被代表，因此在FP16精度训练时会变成零。 为了对付这种情况，通常在使用FP16的训练时使用损失缩放法 — — 损失只是乘以一个缩放系数，梯度级级的提高，所以不会冲到零。 此外,FP16的动态范围比FP32低，这会导致溢出值表现为NaN损失。 完整的bfloat16训练一般比较稳定(因为BF16的动态范围与FP32相同),但与FP32相比，仍然可以影响最终模型的性能。</p>
 <p>为了利用低精度数据类型的速度，通常使用混合精度训练。在PyTorch中，这与<code>torch.autocast</code>上下文管理器一起执行。在这种情况下，某些操作(例如矩阵乘数)在低精度数据类型中进行，而其他需要全动态范围FP32(例如积累和减少)的操作则保持为正态。例如，以下代码将自动识别在前传时以低精度执行的操作，并将这些操作投放到指定的数据类型中:</p>
@@ -227,6 +257,7 @@ benchmark.py</code></pre></div></div><details class="page-original"><summary>查
     <span class="syntax-keyword">with</span> torch.<span class="syntax-symbol">autocast</span>(device_type=<span class="syntax-string">"cuda"</span>, dtype=dtype):
         y = <span class="syntax-symbol">model</span>(x)</code></pre>
 <p>正如上文所提到，即使积聚的抗震器本身被淡化，还是保持更精确的积累，这通常是一个好主意。 下面的练习将有助于建立你的直觉，说明为什么会出现这种情况。</p>
+<div class="paper-callout" data-continues>
 <h4>题目（<code>mixed_precision_accumulation</code>）· 混合精度累加（1 分）</h4>
 <p>运行以下代码，并评论结果的准确性。</p>
 <pre><code>    s = torch.<span class="syntax-symbol">tensor</span>(<span class="syntax-number">0</span>,dtype=torch.<span class="syntax-symbol">float32</span>)
@@ -240,8 +271,12 @@ benchmark.py</code></pre></div></div><details class="page-original"><summary>查
     <span class="syntax-symbol">print</span>(s)
 
     s = torch.<span class="syntax-symbol">tensor</span>(<span class="syntax-number">0</span>,dtype=torch.<span class="syntax-symbol">float32</span>)
-    <span class="syntax-keyword">for</span> i in <span class="syntax-symbol">range</span>(<span class="syntax-number">1000</span>):</code></pre></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=7"><img src="cs336_assignment2_systems/p07.webp" width="612" height="792" alt="第 7 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-8" aria-labelledby="heading-8"><header class="page-heading"><h2 id="heading-8">第 8 页</h2><a href="cs336_assignment2_systems.pdf#page=8">英文原文</a></header><div class="page-body"><div class="translation"><pre><code>        s += torch.<span class="syntax-symbol">tensor</span>(<span class="syntax-number">0.01</span>,dtype=torch.<span class="syntax-symbol">float16</span>)
+    <span class="syntax-keyword">for</span> i in <span class="syntax-symbol">range</span>(<span class="syntax-number">1000</span>):</code></pre></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">7</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=7"><img src="cs336_assignment2_systems/p07.webp" width="612" height="792" alt="第 7 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-8" aria-labelledby="heading-8"><header class="page-heading"><h2 id="heading-8">第 8 页</h2><a href="cs336_assignment2_systems.pdf#page=8">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><div class="paper-callout" data-continuation>
+<pre><code>        s += torch.<span class="syntax-symbol">tensor</span>(<span class="syntax-number">0.01</span>,dtype=torch.<span class="syntax-symbol">float16</span>)
     <span class="syntax-symbol">print</span>(s)
 
     s = torch.<span class="syntax-symbol">tensor</span>(<span class="syntax-number">0</span>,dtype=torch.<span class="syntax-symbol">float32</span>)
@@ -249,8 +284,10 @@ benchmark.py</code></pre></div></div><details class="page-original"><summary>查
         x = torch.<span class="syntax-symbol">tensor</span>(<span class="syntax-number">0.01</span>,dtype=torch.<span class="syntax-symbol">float16</span>)
         s += x.<span class="syntax-symbol">type</span>(torch.<span class="syntax-symbol">float32</span>)
     <span class="syntax-symbol">print</span>(s)</code></pre>
-<p>提交要求：用 2–3 句话作答。</p>
+<p class="deliverable"><strong>提交要求</strong>：用 2–3 句话作答。</p>
+</div>
 <p>我们现在首先将混合精度用于建立直觉的玩具模型，然后用于我们的基准脚本。</p>
+<div class="paper-callout" data-continues>
 <h4>题目（<code>benchmarking_mixed_precision</code>）· 混合精度基准测试（2 分）</h4>
 <p>(a) 审议下列模式:</p>
 <pre><code><span class="syntax-keyword">class</span> <span class="syntax-symbol">ToyModel</span>(nn.<span class="syntax-symbol">Module</span>):
@@ -275,15 +312,20 @@ benchmark.py</code></pre></div></div><details class="page-original"><summary>查
 <li>损失？</li>
 <li>模型的梯度？</li>
 </ul>
-<p>提交要求：可交付性:上述每个组成部分的数据类型。</p>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:上述每个组成部分的数据类型。</p>
 <p>(b) 你应该看到,FP16混合精密自动播报处理层层归一化</p>
 <p>如果使用 BF16 而不是 FP16 , 我们仍然需要对层态进行不同的处理吗？ 为什么或为什么不？</p>
-<p>提交要求：用 2–3 句话作答。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=8"><img src="cs336_assignment2_systems/p08.webp" width="612" height="792" alt="第 8 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-9" aria-labelledby="heading-9"><header class="page-heading"><h2 id="heading-9">第 9 页</h2><a href="cs336_assignment2_systems.pdf#page=9">英文原文</a></header><div class="page-body"><div class="translation"><p>(c) 修改基准脚本，以便使用混合精度来选择运行模型。</p>
+<p class="deliverable"><strong>提交要求</strong>：用 2–3 句话作答。</p></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">8</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=8"><img src="cs336_assignment2_systems/p08.webp" width="612" height="792" alt="第 8 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-9" aria-labelledby="heading-9"><header class="page-heading"><h2 id="heading-9">第 9 页</h2><a href="cs336_assignment2_systems.pdf#page=9">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><div class="paper-callout" data-continuation>
+<p>(c) 修改基准脚本，以便使用混合精度来选择运行模型。</p>
 <p>BF16. 前向和后向通过的时间与2.1.2节所述每种语言模型大小的混合精度和不混合精度，比较使用完全精度和混合精度的结果，并评论模型大小变化时的任何趋势。</p>
 <p><code>nullcontext</code> 无操作上下文管理器有用。</p>
-<p>提交要求：品:用时间和评论来回答2-3句子。</p>
-<h3>2.1.6 分析显存占用</h3>
+<p class="deliverable"><strong>提交要求</strong>：品:用时间和评论来回答2-3句子。</p>
+</div>
+<h3 data-level="3">2.1.6 分析显存占用</h3>
 <p>目前，我们一直在研究计算性能。 我们现在将把注意力转移到记忆上，记忆是语言模型训练和推理的又一主要资源。 PyTorch 也拥有强大的记忆性能分析工具，可以跟踪时间分配情况。</p>
 <p>要使用内存配置器，您可以修改您的基准脚本如下:</p>
 <pre><code><span class="syntax-keyword">... </span><span class="syntax-comment"># warm-up phase in your benchmarking script</span>
@@ -301,34 +343,42 @@ torch.cuda.memory._record_memory_history(enabled=None)</code></pre>
 <p>这将输出一个文件<code>memory_snapshot.pickle</code>,您可以加载到以下在线工具:</p>
 <p><a href="https://pytorch.org/memory_viz">pytorch.org/memory_viz</a> 。 这个工具将让您看到总体内存使用时间以及每个被分配的单个时间段，其大小和堆栈跟踪可导致其源代码。 要使用这个工具，您应该在网页浏览器中打开上面的链接，然后拖放您的泡菜文件到页面中 。</p>
 <p>您现在将使用 PyTorch 配置器来分析您的模型的内存使用情况 。</p>
+<div class="paper-callout" data-continues>
 <h4>题目（<code>memory_profiling</code>）· 显存分析（4 分）</h4>
 <p>描述您从表1中跳过、后过和优化<code>xl</code>模式的完整训练步骤，其上下文长度为128和2048。</p>
 <p>(a) 在您的剖析脚本中添加一个选项，通过内存性能分析工具运行您的模型。</p>
 <p>重用您以前的一些基础设施( 例如激活混合精度、 装入特定模型大小等) 可能有所帮助。 然后，运行您的脚本以获取一个<code>xl</code> 模型的内存配置，要么只进行推理( 刚刚通过) , 要么进行完整的训练步骤 。 您的内存时间表是什么样子？ 您能否根据所看到的峰值来判断哪个阶段在运行？</p>
-<p>提交要求：可交付:从<code>memory_viz</code>工具中取出一个<code>xl</code>模型的“主动记忆时间表”的两幅图像:一张用于前传，一张用于运行一个完整的训练步骤(前传和后传，然后优化步骤),还有2-3句响应。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=9"><img src="cs336_assignment2_systems/p09.webp" width="612" height="792" alt="第 9 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-10" aria-labelledby="heading-10"><header class="page-heading"><h2 id="heading-10">第 10 页</h2><a href="cs336_assignment2_systems.pdf#page=10">英文原文</a></header><div class="page-body"><div class="translation"><p>(b) 在进行前传时，每个上下文长度的峰值内存使用量是多少？</p>
+<p class="deliverable"><strong>提交要求</strong>：可交付:从<code>memory_viz</code>工具中取出一个<code>xl</code>模型的“主动记忆时间表”的两幅图像:一张用于前传，一张用于运行一个完整的训练步骤(前传和后传，然后优化步骤),还有2-3句响应。</p></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">9</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=9"><img src="cs336_assignment2_systems/p09.webp" width="612" height="792" alt="第 9 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-10" aria-labelledby="heading-10"><header class="page-heading"><h2 id="heading-10">第 10 页</h2><a href="cs336_assignment2_systems.pdf#page=10">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><div class="paper-callout" data-continuation>
+<p>(b) 在进行前传时，每个上下文长度的峰值内存使用量是多少？</p>
 <p>关于什么时候做一个完整的训练步骤？</p>
-<p>提交要求：可交付性:一个每个上下文长度有两个数字的表格。</p>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:一个每个上下文长度有两个数字的表格。</p>
 <p>(c) 在使用混合精度时，为两个前方找到<code>xl</code>模型的峰值内存使用率</p>
 <p>通过和完整的训练步骤。混合精度是否对内存使用有重大影响？</p>
-<p>提交要求：用 2–3 句话作答。</p>
+<p class="deliverable"><strong>提交要求</strong>：用 2–3 句话作答。</p>
 <p>(d) 考虑采用<code>xl</code>模式。</p>
 <p>在Transformer残余流中激活，单精度？ 在 MiB 中给出这个大小( 即将字节数除以 <code>1024</code> <code>2</code>) ) 。</p>
-<p>提交要求：用你衍生的1至2句回答。</p>
+<p class="deliverable"><strong>提交要求</strong>：用你衍生的1至2句回答。</p>
 <p>(e) 现在仔细研究A组<a href="https://pytorch.org/memory_viz">pytorch.org/memory_viz</a>的“积极记忆时间线”。</p>
 <p>内存快照<code>xl</code> 模式进行前传。 当您将“ 详细” 级别降低到相应的级别时，工具会隐藏最小的分配值( 例如, “ 详细” 设定为 10% , 仅显示最大分配值的 10% ) 。 显示的最大分配值大小是多少？ 通过堆栈跟踪，您能分辨这些分配值的来源吗？</p>
-<p>提交要求：用 1–2 句话作答。</p>
+<p class="deliverable"><strong>提交要求</strong>：用 1–2 句话作答。</p>
 <p>(f) Nsight Systems也有用于内存剖面的旗子。您可以将这些旗子与Nsight合并使用。</p>
 <p>从前面的标记来了解您模型使用寿命的不同步骤中正在发生的分配。使用 PyTorch 提供的 NVTX 标签来确定您模型中单个<code>TransformerBlock</code>为后方保存了多少内存(通常称为剩余) 。请注意5个最大贡献操作，以及它们贡献的总内存的百分比 。</p>
 <p>在后传时，所有这些变位器都会被解开，但同时释放新的梯度变位器。根据您在前传时分配了多少内存的配置图，以及后传中每个变位器<code>TransformerBlock</code>的内存用法变化多少，计算一个变位器产生的梯度变位器的内存值。</p>
 <p><code>TransformerBlock</code>拿，结果符合你期望的吗？</p>
-<p>提交要求：可交付性:来自Nsight系统的截图和1至2段的答复。</p>
-<h3>3 单 GPU 显存</h3>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:来自Nsight系统的截图和1至2段的答复。</p>
+</div>
+<h3 data-level="1">3 单 GPU 显存</h3>
 <p>此任务的后期部分将探索各种技巧，将您的百分位数压缩到多个GPU之间，但也有一些技巧甚至可以应用到单GPU训练中。 其中最常见的是梯度检查(也称为激活检查).</p>
-<h3>3.1 自动求导保留的中间值</h3>
+<h3 data-level="2">3.1 自动求导保留的中间值</h3>
 <p>记得为了通过你的模型来完成一个落后的路由，我们需要保存前方路由中产生的激活。 虽然某些操作显然如此，但默认它会发生比预期的多得多。 为落后路由而保存的升降机被称为“剩余”或仅仅是“保存的升降机 ” 。</p>
-<p>让我们来了解一下我们网络中保存了什么。 从我们不假定的RMSNorm函数(简单的FP32)开始，让我们加入一些当使用自动分级程序保存或检索时的钩子。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=10"><img src="cs336_assignment2_systems/p10.webp" width="612" height="792" alt="第 10 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-11" aria-labelledby="heading-11"><header class="page-heading"><h2 id="heading-11">第 11 页</h2><a href="cs336_assignment2_systems.pdf#page=11">英文原文</a></header><div class="page-body"><div class="translation"><pre><code><span class="syntax-keyword">import</span> torch
+<p>让我们来了解一下我们网络中保存了什么。 从我们不假定的RMSNorm函数(简单的FP32)开始，让我们加入一些当使用自动分级程序保存或检索时的钩子。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">10</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=10"><img src="cs336_assignment2_systems/p10.webp" width="612" height="792" alt="第 10 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-11" aria-labelledby="heading-11"><header class="page-heading"><h2 id="heading-11">第 11 页</h2><a href="cs336_assignment2_systems.pdf#page=11">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><pre><code><span class="syntax-keyword">import</span> torch
 <span class="syntax-keyword">from</span> torch <span class="syntax-keyword">import</span> nn
 
 x = torch.<span class="syntax-symbol">randn</span>((<span class="syntax-number">4</span>, <span class="syntax-number">512</span>, <span class="syntax-number">2560</span>), requires_grad=<span class="syntax-keyword">True</span>)
@@ -380,15 +430,17 @@ object at 0x7f7dd319b5e0&gt;
 Saving residual: shape=torch.Size([2560]), dtype=torch.float32, grad_fn=None
 
 Loading residual: shape=torch.Size([4, 512, 2560]), dtype=torch.float32,
-grad_fn=&lt;MulBackward0 object at 0x7f7cf14e6740&gt;</code></pre></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=11"><img src="cs336_assignment2_systems/p11.webp" width="612" height="792" alt="第 11 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-12" aria-labelledby="heading-12"><header class="page-heading"><h2 id="heading-12">第 12 页</h2><a href="cs336_assignment2_systems.pdf#page=12">英文原文</a></header><div class="page-body"><div class="translation"><pre><code>Loading residual: shape=torch.Size([2560]), dtype=torch.float32, grad_fn=None
+grad_fn=&lt;MulBackward0 object at 0x7f7cf14e6740&gt;</code></pre></div></div>
+<footer class="paper-page-number" aria-hidden="true">11</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=11"><img src="cs336_assignment2_systems/p11.webp" width="612" height="792" alt="第 11 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-12" aria-labelledby="heading-12"><header class="page-heading"><h2 id="heading-12">第 12 页</h2><a href="cs336_assignment2_systems.pdf#page=12">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><pre><code>Loading residual: shape=torch.Size([2560]), dtype=torch.float32, grad_fn=None
 Loading residual: shape=torch.Size([4, 512, 1]), dtype=torch.float32, grad_fn=&lt;RsqrtBackward0
 object at 0x7f7cf14e6740&gt;
 Loading residual: shape=torch.Size([4, 512, 2560]), dtype=torch.float32, grad_fn=None
 Loading residual: shape=torch.Size([4, 512, 1]), dtype=torch.float32, grad_fn=&lt;RsqrtBackward0
 object at 0x7f7cf14e6740&gt;
 Loading residual: shape=torch.Size([4, 512, 2560]), dtype=torch.float32, grad_fn=None</code></pre>
-<h3>3.1.1 算子融合</h3>
+<h3 data-level="3">3.1.1 算子融合</h3>
 <p>在这种情况下，使用的操作的颗粒性显然太高了。 我们希望一个单一的操作能够吸收RMSNorm的重量和激活量，并吐出输出，以及使该操作在后方通道成为单一的。 这是内核核聚变的一个动机。 由于RMSNorm的表现相当良好，我们甚至可以使用<code>torch.compile</code>自动将其引信。</p>
 <pre><code>...
 ln = torch.<span class="syntax-symbol">compile</span>(<span class="syntax-symbol">RMSNorm</span>(x.<span class="syntax-symbol">shape</span>[-<span class="syntax-number">1</span>]))
@@ -404,7 +456,7 @@ Loading residual: shape=torch.Size([4, 512, 2560]), dtype=torch.float32, grad_fn
 Loading residual: shape=torch.Size([2560]), dtype=torch.float32, grad_fn=None
 Loading residual: shape=torch.Size([4, 512, 1]), dtype=torch.float32, grad_fn=None</code></pre>
 <p>我们只需要为落后的传球保存一个单一的全尺寸激活的变速器——即输入RMSNorm函数。 也注意加载顺序如何不再反向保存，每个剩余部分不再有<code>grad_fn</code>依赖性——PyTorch正在将我们的RMSNorm的全部作为单一函数处理。</p>
-<h3>3.2 激活检查点</h3>
+<h3 data-level="2">3.2 激活检查点</h3>
 <p>尽管核聚变无疑是有用的，但它只能让我们迄今为止保存记忆。 比如，让我们用一个大小的TransformerBlock<code>xl</code>来熔化。</p>
 <pre><code><span class="syntax-keyword">import</span> torch
 <span class="syntax-keyword">from</span> cs336_basics.model <span class="syntax-keyword">import</span> RotaryEmbedding, TransformerBlock
@@ -416,8 +468,10 @@ positional_encoder=<span class="syntax-symbol">RotaryEmbedding</span>(dim=d_mode
 
 <span class="syntax-comment"># Fuse as much torch.compile will allow</span>
 block = torch.<span class="syntax-symbol">compile</span>(block, fullgraph=<span class="syntax-keyword">True</span>)
-x = torch.<span class="syntax-symbol">randn</span>((<span class="syntax-number">4</span>, context_length, d_model), requires_grad=<span class="syntax-keyword">True</span>)</code></pre></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=12"><img src="cs336_assignment2_systems/p12.webp" width="612" height="792" alt="第 12 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-13" aria-labelledby="heading-13"><header class="page-heading"><h2 id="heading-13">第 13 页</h2><a href="cs336_assignment2_systems.pdf#page=13">英文原文</a></header><div class="page-body"><div class="translation"><pre><code>...
+x = torch.<span class="syntax-symbol">randn</span>((<span class="syntax-number">4</span>, context_length, d_model), requires_grad=<span class="syntax-keyword">True</span>)</code></pre></div></div>
+<footer class="paper-page-number" aria-hidden="true">12</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=12"><img src="cs336_assignment2_systems/p12.webp" width="612" height="792" alt="第 12 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-13" aria-labelledby="heading-13"><header class="page-heading"><h2 id="heading-13">第 13 页</h2><a href="cs336_assignment2_systems.pdf#page=13">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><pre><code>...
 <span class="syntax-comment"># Now logs the number of bytes saved</span>
 total_size_bytes = <span class="syntax-number">0</span>
 <span class="syntax-keyword">def</span> <span class="syntax-symbol">pack_hook</span>(t):
@@ -441,7 +495,7 @@ total_size_bytes = <span class="syntax-number">0</span>
 <pre><code>...
 Total size of saved tensors in single TransformerBlock: 3651.31 MiB</code></pre>
 <p>每层的 GiB 。 如果我们这样做，就会得到114 GiB 的激活，仅仅保存在后方 ! 注意力操作的剩余部分中存在非三角的废物量，我们会在第四节中修复，但是即使有了这个固定，内存的使用也会随着批量大小，序列长度和嵌入大小而呈线性增长 。</p>
-<h3>3.2.1 重计算</h3>
+<h3 data-level="3">3.2.1 重计算</h3>
 <p>PyTorch有一个接口，我们可以简单的处理这个问题。 <code>torch.utils.checkpoint.checkpoint</code> 将一个函数和这个函数的参数合并起来。它会修改函数通过:</p>
 <ol>
 <li>在前传中:</li>
@@ -460,8 +514,10 @@ Total size of saved tensors in single TransformerBlock: 3651.31 MiB</code></pre>
 <p>简单来说，在4个Transformer块中，我们看到我们的记忆会像我们所期望的那样增加。</p>
 <pre><code>...
 <span class="syntax-keyword">def</span> <span class="syntax-symbol">four_blocks</span>(x):
-    x = <span class="syntax-symbol">block</span>(x)</code></pre></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=13"><img src="cs336_assignment2_systems/p13.webp" width="612" height="792" alt="第 13 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-14" aria-labelledby="heading-14"><header class="page-heading"><h2 id="heading-14">第 14 页</h2><a href="cs336_assignment2_systems.pdf#page=14">英文原文</a></header><div class="page-body"><div class="translation"><pre><code>    x = <span class="syntax-symbol">block</span>(x)
+    x = <span class="syntax-symbol">block</span>(x)</code></pre></div></div>
+<footer class="paper-page-number" aria-hidden="true">13</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=13"><img src="cs336_assignment2_systems/p13.webp" width="612" height="792" alt="第 13 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-14" aria-labelledby="heading-14"><header class="page-heading"><h2 id="heading-14">第 14 页</h2><a href="cs336_assignment2_systems.pdf#page=14">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><pre><code>    x = <span class="syntax-symbol">block</span>(x)
     x = <span class="syntax-symbol">block</span>(x)
     x = <span class="syntax-symbol">block</span>(x)
     <span class="syntax-keyword">return</span> x
@@ -506,27 +562,34 @@ Saving residual: shape=torch.<span class="syntax-symbol">Size</span>([<span clas
 grad_fn=&lt;torch.<span class="syntax-symbol">autograd</span>.<span class="syntax-symbol">function</span>.<span class="syntax-symbol">CompiledFunctionBackward</span> <span class="syntax-symbol">object</span> at <span class="syntax-number">0x7aa0657a19d0</span>&gt;
 Total size of saved tensors in four TransformerBlocks <span class="syntax-keyword">with</span> checkpointing: <span class="syntax-number">160.00</span> MiB</code></pre>
 <p>记住这一点并没有消除内存的使用。 相反，它将我们的内存使用分为两类: 我们为了准备在每一个输入点重算而节省的较长期存储</p>
-<p><code>checkpoint</code>呼叫(检查点本身),以及检查点内重新计算通道产生的短期内存，以便于后行通过。 由于我们的主要考虑是记忆的峰值使用，我们希望平衡保存的检查点的内存成本与实现全部剩余值的内存成本。 我们使用的检查点越多，一个检查点内实际内存的数量就越少，但检查点本身需要的内存量也就越多。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=14"><img src="cs336_assignment2_systems/p14.webp" width="612" height="792" alt="第 14 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-15" aria-labelledby="heading-15"><header class="page-heading"><h2 id="heading-15">第 15 页</h2><a href="cs336_assignment2_systems.pdf#page=15">英文原文</a></header><div class="page-body"><div class="translation"><p>从我们上面的例子来看，可以清楚地看出，重算的剩余部分的记忆占据了主导地位(部分是因为我们的检查站很小),因此，把平衡转向检查站的记忆将是有益的。 因此，我们想缩小检查站的区块范围。</p>
+<p><code>checkpoint</code>呼叫(检查点本身),以及检查点内重新计算通道产生的短期内存，以便于后行通过。 由于我们的主要考虑是记忆的峰值使用，我们希望平衡保存的检查点的内存成本与实现全部剩余值的内存成本。 我们使用的检查点越多，一个检查点内实际内存的数量就越少，但检查点本身需要的内存量也就越多。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">14</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=14"><img src="cs336_assignment2_systems/p14.webp" width="612" height="792" alt="第 14 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-15" aria-labelledby="heading-15"><header class="page-heading"><h2 id="heading-15">第 15 页</h2><a href="cs336_assignment2_systems.pdf#page=15">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><p>从我们上面的例子来看，可以清楚地看出，重算的剩余部分的记忆占据了主导地位(部分是因为我们的检查站很小),因此，把平衡转向检查站的记忆将是有益的。 因此，我们想缩小检查站的区块范围。</p>
 <p>如果检查区块大小较大或较小，并不影响重算的计算成本，但我们可以继续减少所需的内存，以计算成本为代价, <code>checkpoint</code> 其它电话 <code>checkpoint</code> 电话</p>
+<div class="paper-callout">
 <h4>题目（<code>gradient_checkpointing</code>）· 显存开销最小的梯度检查点方案（4 分）</h4>
 <p>将一个带有<code>𝑁</code>相同块的Transformer依次堆叠起来。在没有任何检查的情况下，所有<code>𝑁</code>块的残骸都同时存在，并赋予<code>𝑂(𝑁)</code>峰值激活值内存。我们有一个自由的手可以将前方通道的任何子集<code>checkpoint</code>包裹起来，包括巢<code>checkpoint</code>相互呼唤。</p>
 <p>(a) 什么样的检查策略将峰值激活内存降到最低，而忽略了计算成本？</p>
 <p>描述您将如何安排<code>checkpoint</code>的呼叫(代码草图是好的),并给与不对称峰值激活值内存和计算策略作为<code>𝑁</code>的一个功能。假设单个区块保存的剩余部分支配着每个检查点的记账。</p>
-<p>提交要求：3-5句描述策略及其不对称峰值记忆，外加短码草图。</p>
+<p class="deliverable"><strong>提交要求</strong>：3-5句描述策略及其不对称峰值记忆，外加短码草图。</p>
 <p>(b) 考虑上面的<code>xl</code>型号配置，其批号为4,序列长度为2048。</p>
 <p>有时间/计算预算来运行一个重算步骤(意味着你可能不筑巢)</p>
 <p><code>checkpoint</code> 呼叫，减少峰值内存的最佳检查策略是什么？ 描述您运行的峰值内存以验证您的假设 。 比较下一个较小和更大的检查块大小的峰值内存可以确定 。</p>
-<p>提交要求：用 3 到 5 句话说明你的思路，并给出该方案测得的峰值内存。</p>
-<h3>4 GPU 内核</h3>
-<h3>4.1 用 FlashAttention-2 优化注意力</h3>
-<h3>4.1.1 PyTorch 注意力基准测试</h3>
+<p class="deliverable"><strong>提交要求</strong>：用 3 到 5 句话说明你的思路，并给出该方案测得的峰值内存。</p>
+</div>
+<h3 data-level="1">4 GPU 内核</h3>
+<h3 data-level="2">4.1 用 FlashAttention-2 优化注意力</h3>
+<h3 data-level="3">4.1.1 PyTorch 注意力基准测试</h3>
 <p>性能分析可能显示，注意力层在内存和计算两方面都有可优化的空间。注意力计算主要包含一次矩阵乘法、一次 softmax，以及另一次矩阵乘法。</p>
 <img class="formula" src="cs336_assignment2_systems/p15-15-full.webp" alt="公式：Attention(𝑄, 𝐾, 𝑉) = softmax(mask(𝑄𝐾𝑇 ))𝑉
 (1) √𝑑𝑘" width="395" height="38" loading="lazy" decoding="async">
 <p>朴素实现对每个批次和注意力头都需要保存一个形状为 <code>seq_len</code><code>×</code><code>seq_len</code> 的注意力分数矩阵。序列越长，矩阵越大，处理长输入或长输出时可能出现显存不足。我们会按照 FlashAttention-2 论文实现分块计算，避免显式生成</p>
-<p><code>seq_len</code><code>×</code><code>seq_len</code> 大小的注意力分数矩阵，以支持更长的序列。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=15"><img src="cs336_assignment2_systems/p15.webp" width="612" height="792" alt="第 15 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-16" aria-labelledby="heading-16"><header class="page-heading"><h2 id="heading-16">第 16 页</h2><a href="cs336_assignment2_systems.pdf#page=16">英文原文</a></header><div class="page-body"><div class="translation"><h4>题目（<code>pytorch_attention</code>）· PyTorch 注意力基准测试（2 分）</h4>
+<p><code>seq_len</code><code>×</code><code>seq_len</code> 大小的注意力分数矩阵，以支持更长的序列。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">15</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=15"><img src="cs336_assignment2_systems/p15.webp" width="612" height="792" alt="第 15 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-16" aria-labelledby="heading-16"><header class="page-heading"><h2 id="heading-16">第 16 页</h2><a href="cs336_assignment2_systems.pdf#page=16">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><div class="paper-callout" data-continuation>
+<h4>题目（<code>pytorch_attention</code>）· PyTorch 注意力基准测试（2 分）</h4>
 <p>（a）在不同规模下对注意力实现进行基准测试。编写一个脚本，按以下步骤执行。</p>
 <p>（i）将批大小固定为 8，并省去多头注意力，</p>
 <p>即移除注意力头这一维。</p>
@@ -539,22 +602,29 @@ Total size of saved tensors in four TransformerBlocks <span class="syntax-keywor
 <p>（vi）确保先预热，并在每次前向或反向传播后调用 <code>torch.cuda.synchronize()</code>。</p>
 
 <p>取决于所用 GPU，部分配置可能耗尽显存。报告各配置的运行时间或显存不足错误。从哪个规模开始出现错误？选一个出现显存不足的最小配置之一，计算其注意力内存用量，可参考作业 1 关于 Transformer 内存用量的公式。为反向传播保留的数据，其内存需求如何随序列长度变化？有什么办法消除这项开销？</p>
-<p>提交要求：一张计时结果表、内存用量计算过程，以及一到两段回答。</p>
-<h3>4.2 对即时编译的注意力做基准测试</h3>
+<p class="deliverable"><strong>提交要求</strong>：一张计时结果表、内存用量计算过程，以及一到两段回答。</p>
+</div>
+<h3 data-level="2">4.2 对即时编译的注意力做基准测试</h3>
 <p>从 2.0 版开始，PyTorch 提供即时编译器，可尝试自动优化 PyTorch 函数。有关入门资料，参见</p>
 <p><a href="https://pytorch.org/tutorials/intermediate/torch_compile_tutorial.html">https://pytorch.org/tutorials/intermediate/torch_compile_tutorial.html</a>。编译器会动态分析计算图，尝试自动生成融合后的 Triton 内核。编译接口很简单。例如，要编译模型中的一层，可以使用下方代码。</p>
 <pre><code>layer = <span class="syntax-symbol">SomePyTorchModule</span>(...)
 compiled_layer = torch.<span class="syntax-symbol">compile</span>(layer)</code></pre>
 <p><code>compiled_layer</code> 的功能与 <code>layer</code> 相同，包括前向和反向传播。也可以用 <code>torch.compile(model)</code> 编译整个 PyTorch 模型，甚至编译调用 PyTorch 操作的 Python 函数。</p>
+<div class="paper-callout" data-continues>
 <h4>题目（<code>torch_compile</code>）· 使用 Torch Compile（2 分）</h4>
 <p>（a）扩展注意力基准测试脚本，加入编译后的 PyTorch</p>
-<p>注意力实现，使用题目 <code>pytorch_attention</code> 中的相同配置，对比编译前后的性能。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=16"><img src="cs336_assignment2_systems/p16.webp" width="612" height="792" alt="第 16 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-17" aria-labelledby="heading-17"><header class="page-heading"><h2 id="heading-17">第 17 页</h2><a href="cs336_assignment2_systems.pdf#page=17">英文原文</a></header><div class="page-body"><div class="translation"><p>提交要求：用一张表对比编译后注意力模块的前向和反向耗时与题目 <code>pytorch_attention</code> 中未经编译的结果。</p>
+<p>注意力实现，使用题目 <code>pytorch_attention</code> 中的相同配置，对比编译前后的性能。</p></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">16</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=16"><img src="cs336_assignment2_systems/p16.webp" width="612" height="792" alt="第 16 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-17" aria-labelledby="heading-17"><header class="page-heading"><h2 id="heading-17">第 17 页</h2><a href="cs336_assignment2_systems.pdf#page=17">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><div class="paper-callout" data-continuation>
+<p class="deliverable"><strong>提交要求</strong>：用一张表对比编译后注意力模块的前向和反向耗时与题目 <code>pytorch_attention</code> 中未经编译的结果。</p>
 <p>（b）在端到端基准测试脚本中编译整个 Transformer 模型。</p>
 <p>前向传播的性能有何变化？合并计算前向、反向和优化器步骤时，耗时有何变化？</p>
-<p>提交要求：用一张表对照未经编译和编译后的 Transformer 模型。</p>
+<p class="deliverable"><strong>提交要求</strong>：用一张表对照未经编译和编译后的 Transformer 模型。</p>
+</div>
 <p>由前面的缩放结果可见，要处理长序列还需显著改进。即使调用 <code>torch.compile</code>，现有实现在长序列上的访存模式依然低效。接下来用 Triton 实现 FlashAttention-2，以更精细地控制内存访问方式与计算时机。</p>
-<h3>4.2.1 示例 · 加权和</h3>
+<h3 data-level="3">4.2.1 示例 · 加权和</h3>
 <p>下面通过一个加权和内核示例，介绍需要掌握的 Triton 知识以及与 PyTorch 的互操作方式。更多资料可参考 Triton 教程。教程尚未使用下面要介绍的块指针抽象，后者简化了实现。</p>
 <p>对输入矩阵 <code>𝑋</code> 的每一列施加权重向量 <code>𝑤</code> 中相应的权重，再对各行求和，即得到 <code>𝑋</code> 与 <code>𝑤</code> 的矩阵向量乘积。先看前向传播，再讨论反向传播的 Triton 内核。</p>
 <h4>前向传播</h4>
@@ -564,12 +634,14 @@ compiled_layer = torch.<span class="syntax-symbol">compile</span>(layer)</code><
     <span class="syntax-keyword">return</span> (weight * x).<span class="syntax-symbol">sum</span>(axis=-<span class="syntax-number">1</span>)</code></pre>
 <p>编写 Triton 内核时，让每个程序实例计算 <code>𝑥</code> 中一个行块的加权和，将得到的标量写到输出张量。程序实例可并行运行，每个实例是由执行同一程序的线程组成的块。同一 GPU 上可以并行运行多个线程块。传入的是张量首元素的指针以及每个张量的步幅。步幅指定沿各维度移动时跨过的元素数。</p>
 <p>可以使用步幅加载当前实例负责求和的 <code>𝑥</code> 行块，并用程序 ID 分配工作。也就是让实例 <code>𝑖</code> 处理 <code>𝑥</code> 的第 <code>𝑖</code> 个行块。这个例子中，Triton 和 PyTorch 前向传播的主要区别是前者需要处理指针算术，并显式加载和存储数据。我们会用块指针抽象。</p>
-<p><code>tl.make_block_ptr</code> 大幅简化了指针算术，但需先配置好块指针。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=17"><img src="cs336_assignment2_systems/p17.webp" width="612" height="792" alt="第 17 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-18" aria-labelledby="heading-18"><header class="page-heading"><h2 id="heading-18">第 18 页</h2><a href="cs336_assignment2_systems.pdf#page=18">英文原文</a></header><div class="page-body"><div class="translation"><p>D</p>
-<p>D_TILE</p>
-<p>ROWS_TILE</p>
-<p>ROWS</p>
-<p>图 2：加权和内核示例中的分块和块指针移动（第 4.2.1 节）。</p>
+<p><code>tl.make_block_ptr</code> 大幅简化了指针算术，但需先配置好块指针。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">17</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=17"><img src="cs336_assignment2_systems/p17.webp" width="612" height="792" alt="第 17 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-18" aria-labelledby="heading-18"><header class="page-heading"><h2 id="heading-18">第 18 页</h2><a href="cs336_assignment2_systems.pdf#page=18">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation">
+<figure class="paper-figure" style="--crop-x: 159; --crop-y: 94; --crop-width: 288; --crop-height: 272;">
+  <div class="paper-figure-crop"><img src="cs336_assignment2_systems/p18.webp" width="612" height="792" alt="矩阵分块，以及沿行和列移动块指针的位置" loading="lazy" decoding="async"></div>
+  <figcaption>图 2：加权和内核示例中的分块和块指针移动（第 4.2.1 节）。</figcaption>
+</figure>
 <p>图 2 示意了分块方式以及如何移动块指针。上文加权和函数的实现如下。</p>
 <pre><code><span class="syntax-keyword">import</span> triton
 <span class="syntax-keyword">import</span> triton.language <span class="syntax-keyword">as</span> tl
@@ -598,8 +670,10 @@ compiled_layer = torch.<span class="syntax-symbol">compile</span>(layer)</code><
     <span class="syntax-comment"># - The block shape to load/store at a time</span>
     <span class="syntax-comment"># - The order of the dimensions in memory from major to minor</span>
     <span class="syntax-comment">#    axes (= np.argsort(strides)) for optimizations, needed for</span>
-    <span class="syntax-comment">#    TMA support on &gt;=Hopper</span></code></pre></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=18"><img src="cs336_assignment2_systems/p18.webp" width="612" height="792" alt="第 18 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-19" aria-labelledby="heading-19"><header class="page-heading"><h2 id="heading-19">第 19 页</h2><a href="cs336_assignment2_systems.pdf#page=19">英文原文</a></header><div class="page-body"><div class="translation"><pre><code>    x_block_ptr = tl.<span class="syntax-symbol">make_block_ptr</span>(
+    <span class="syntax-comment">#    TMA support on &gt;=Hopper</span></code></pre></div></div>
+<footer class="paper-page-number" aria-hidden="true">18</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=18"><img src="cs336_assignment2_systems/p18.webp" width="612" height="792" alt="第 18 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-19" aria-labelledby="heading-19"><header class="page-heading"><h2 id="heading-19">第 19 页</h2><a href="cs336_assignment2_systems.pdf#page=19">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><pre><code>    x_block_ptr = tl.<span class="syntax-symbol">make_block_ptr</span>(
         x_ptr,
         shape=(NUM_ROWS, D,),
         strides=(x_stride_row, x_stride_dim),
@@ -661,8 +735,10 @@ compiled_layer = torch.<span class="syntax-symbol">compile</span>(layer)</code><
         input_shape = x.<span class="syntax-symbol">shape</span>
         x = <span class="syntax-symbol">rearrange</span>(x, <span class="syntax-string">"... d -&gt; (...) d"</span>)
 
-        ctx.<span class="syntax-symbol">save_for_backward</span>(x, weight)</code></pre></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=19"><img src="cs336_assignment2_systems/p19.webp" width="612" height="792" alt="第 19 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-20" aria-labelledby="heading-20"><header class="page-heading"><h2 id="heading-20">第 20 页</h2><a href="cs336_assignment2_systems.pdf#page=20">英文原文</a></header><div class="page-body"><div class="translation"><pre><code>        <span class="syntax-keyword">assert</span> <span class="syntax-symbol">len</span>(weight.<span class="syntax-symbol">shape</span>) == <span class="syntax-number">1</span> and weight.<span class="syntax-symbol">shape</span>[<span class="syntax-number">0</span>] == D, <span class="syntax-string">"Dimension mismatch"</span>
+        ctx.<span class="syntax-symbol">save_for_backward</span>(x, weight)</code></pre></div></div>
+<footer class="paper-page-number" aria-hidden="true">19</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=19"><img src="cs336_assignment2_systems/p19.webp" width="612" height="792" alt="第 19 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-20" aria-labelledby="heading-20"><header class="page-heading"><h2 id="heading-20">第 20 页</h2><a href="cs336_assignment2_systems.pdf#page=20">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><pre><code>        <span class="syntax-keyword">assert</span> <span class="syntax-symbol">len</span>(weight.<span class="syntax-symbol">shape</span>) == <span class="syntax-number">1</span> and weight.<span class="syntax-symbol">shape</span>[<span class="syntax-number">0</span>] == D, <span class="syntax-string">"Dimension mismatch"</span>
         <span class="syntax-keyword">assert</span> x.<span class="syntax-symbol">is_cuda</span> and weight.<span class="syntax-symbol">is_cuda</span>, <span class="syntax-string">"Expected CUDA tensors"</span>
         <span class="syntax-keyword">assert</span> x.<span class="syntax-symbol">is_contiguous</span>(), <span class="syntax-string">"Our pointer arithmetic will assume contiguous x"</span>
 
@@ -704,8 +780,10 @@ compiled_layer = torch.<span class="syntax-symbol">compile</span>(layer)</code><
     x_ptr, weight_ptr,  <span class="syntax-comment"># Input</span>
     grad_output_ptr,  <span class="syntax-comment"># Grad input</span>
     grad_x_ptr, partial_grad_weight_ptr,  <span class="syntax-comment"># Grad outputs</span>
-    stride_xr, stride_xd,</code></pre></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=20"><img src="cs336_assignment2_systems/p20.webp" width="612" height="792" alt="第 20 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-21" aria-labelledby="heading-21"><header class="page-heading"><h2 id="heading-21">第 21 页</h2><a href="cs336_assignment2_systems.pdf#page=21">英文原文</a></header><div class="page-body"><div class="translation"><pre><code>    stride_wd,
+    stride_xr, stride_xd,</code></pre></div></div>
+<footer class="paper-page-number" aria-hidden="true">20</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=20"><img src="cs336_assignment2_systems/p20.webp" width="612" height="792" alt="第 20 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-21" aria-labelledby="heading-21"><header class="page-heading"><h2 id="heading-21">第 21 页</h2><a href="cs336_assignment2_systems.pdf#page=21">英文原文</a></header><div class="paper" data-print-compact="code"><div class="page-body"><div class="translation"><pre><code>    stride_wd,
     stride_gr,
     stride_gxr, stride_gxd,
     stride_gwb, stride_gwd,
@@ -774,8 +852,10 @@ compiled_layer = torch.<span class="syntax-symbol">compile</span>(layer)</code><
         x_block_ptr = x_block_ptr.<span class="syntax-symbol">advance</span>((<span class="syntax-number">0</span>, D_TILE_SIZE))
         weight_block_ptr = weight_block_ptr.<span class="syntax-symbol">advance</span>((D_TILE_SIZE,))
         partial_grad_weight_block_ptr = partial_grad_weight_block_ptr.<span class="syntax-symbol">advance</span>((<span class="syntax-number">0</span>, D_TILE_SIZE))
-        grad_x_block_ptr = grad_x_block_ptr.<span class="syntax-symbol">advance</span>((<span class="syntax-number">0</span>, D_TILE_SIZE))</code></pre></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=21"><img src="cs336_assignment2_systems/p21.webp" width="612" height="792" alt="第 21 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-22" aria-labelledby="heading-22"><header class="page-heading"><h2 id="heading-22">第 22 页</h2><a href="cs336_assignment2_systems.pdf#page=22">英文原文</a></header><div class="page-body"><div class="translation"><p>计算梯度 <code>∇</code> <code>𝑥</code> 简单，我们会将结果写到输出亮度的适当瓦片上。然而，计算 <code>∇</code> <code>𝑤</code> 每个内核实例对一行的瓦片负责 。 <code>𝑥</code> 但是我们现在需要 跨行汇总 <code>𝑥</code> 与其直接在落后的关卡中计算这笔金额，不如假设 <code>partial_grad_weight_ptr</code> 包含一个 <code>n_row_tiles × 𝐻</code> 矩阵，其中第一个维度仅在一行牌内从 <code>𝑥</code> 。我们先在目前的行牌内减少，然后写到这个缩放器。除了内核外，我们会减少。 <code>∇</code> <code>𝑤</code> 使用 <code>torch.sum</code> 以总结每行瓷砖的结果。 1 <code>autograd.Function</code> 比较简单:</p>
+        grad_x_block_ptr = grad_x_block_ptr.<span class="syntax-symbol">advance</span>((<span class="syntax-number">0</span>, D_TILE_SIZE))</code></pre></div></div>
+<footer class="paper-page-number" aria-hidden="true">21</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=21"><img src="cs336_assignment2_systems/p21.webp" width="612" height="792" alt="第 21 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-22" aria-labelledby="heading-22"><header class="page-heading"><h2 id="heading-22">第 22 页</h2><a href="cs336_assignment2_systems.pdf#page=22">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><p>计算梯度 <code>∇</code> <code>𝑥</code> 简单，我们会将结果写到输出亮度的适当瓦片上。然而，计算 <code>∇</code> <code>𝑤</code> 每个内核实例对一行的瓦片负责 。 <code>𝑥</code> 但是我们现在需要 跨行汇总 <code>𝑥</code> 与其直接在落后的关卡中计算这笔金额，不如假设 <code>partial_grad_weight_ptr</code> 包含一个 <code>n_row_tiles × 𝐻</code> 矩阵，其中第一个维度仅在一行牌内从 <code>𝑥</code> 。我们先在目前的行牌内减少，然后写到这个缩放器。除了内核外，我们会减少。 <code>∇</code> <code>𝑤</code> 使用 <code>torch.sum</code> 以总结每行瓷砖的结果。 1 <code>autograd.Function</code> 比较简单:</p>
 <pre><code><span class="syntax-keyword">class</span> <span class="syntax-symbol">WeightedSumFunc</span>(torch.<span class="syntax-symbol">autograd</span>.<span class="syntax-symbol">Function</span>):
     <span class="syntax-symbol">@staticmethod</span>
     <span class="syntax-keyword">def</span> <span class="syntax-symbol">forward</span>(ctx, x, weight):
@@ -812,10 +892,12 @@ compiled_layer = torch.<span class="syntax-symbol">compile</span>(layer)</code><
 <pre><code>tensor([ 90.8563, -93.6815, -80.8884,  ..., 103.4840, -21.4634, -24.0192],
        device='cuda:0', grad_fn=&lt;WeightedSumFuncBackward&gt;)</code></pre>
 <p>注意加载数的<code>grad_fn</code> —— 这表明，当计算图中出现这种加载数时, PyTorch 知道后方的调用。 这可以完成我们三通的加权和数操作 。</p>
-<h3>4.2.2 FlashAttention-2 前向传播</h3>
+<h3 data-level="3">4.2.2 FlashAttention-2 前向传播</h3>
 <p>您将会在 FlashAttention-2 [T. Dao, 2023] 之后，以显著改进的 Triton 执行取代您的 PyTorch 注意执行 。 FlashAttententy-2 使用一些技巧来计算在牌盘中的前向传播，这样可以实现内存的有效访问模式，并避免实现全全球内存上的注意矩阵 。</p>
-<p>当然，我们也可以为此写自己的内核。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=22"><img src="cs336_assignment2_systems/p22.webp" width="612" height="792" alt="第 22 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-23" aria-labelledby="heading-23"><header class="page-heading"><h2 id="heading-23">第 23 页</h2><a href="cs336_assignment2_systems.pdf#page=23">英文原文</a></header><div class="page-body"><div class="translation"><p>在跳入本节之前，我们强烈建议至少读一下原始的FlashAttention纸[T. Dao等人,2022年],这将为您提供核心技术的直觉，从而能够与FlashAttenty一起有效关注:通过在线方式跨瓷砖计算softmax斯(一种在[M. Milakov等人,2018年]中提出的技术 ) 。 我们还建议检查H. He [4] , 以了解GPUs如何实际执行PyTorch代码的更直觉。</p>
+<p>当然，我们也可以为此写自己的内核。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">22</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=22"><img src="cs336_assignment2_systems/p22.webp" width="612" height="792" alt="第 22 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-23" aria-labelledby="heading-23"><header class="page-heading"><h2 id="heading-23">第 23 页</h2><a href="cs336_assignment2_systems.pdf#page=23">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><p>在跳入本节之前，我们强烈建议至少读一下原始的FlashAttention纸[T. Dao等人,2022年],这将为您提供核心技术的直觉，从而能够与FlashAttenty一起有效关注:通过在线方式跨瓷砖计算softmax斯(一种在[M. Milakov等人,2018年]中提出的技术 ) 。 我们还建议检查H. He [4] , 以了解GPUs如何实际执行PyTorch代码的更直觉。</p>
 <h4>理解普通注意力的效率瓶颈</h4>
 <p>回顾请大家注意的前向传播(目前是蒙面)可以写成:</p>
 <img class="formula" src="cs336_assignment2_systems/p23-03-full.webp" alt="公式：√ 𝑺= 𝑸𝑲⊤/ 𝑑
@@ -839,8 +921,10 @@ compiled_layer = torch.<span class="syntax-symbol">compile</span>(layer)</code><
 <p>我们避免储存形状的大型中间注意矩阵<code>(batch_size, n_heads, seq_len,</code></p>
 <p><code>seq_len)</code> 相反，我们将在 HBM 中保存某些“激活检查站”,然后在后传时重算前传部分，以获得计算梯度所需的其他激活。FlashAtenty-2 还将存储注意力分数的对数。 <code>𝐿</code> ,用于简化向后传的计算。 <code>𝐿</code> 是指:</p>
 <img class="formula" src="cs336_assignment2_systems/p23-26-full.webp" alt="公式：𝐿𝑖= log(∑ exp(𝑺𝑖𝑗))
-(12) 𝑗" width="331" height="29" loading="lazy" decoding="async"></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=23"><img src="cs336_assignment2_systems/p23.webp" width="612" height="792" alt="第 23 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-24" aria-labelledby="heading-24"><header class="page-heading"><h2 id="heading-24">第 24 页</h2><a href="cs336_assignment2_systems.pdf#page=24">英文原文</a></header><div class="page-body"><div class="translation"><p>在最后的内核中，我们将在线计算，但最终结果应该是一样的。 通过拼接和重算，我们的内存IO和峰值使用不再依赖于<code>sequence_length</code><code>2</code>,因此我们可能使用更大的序列长度。</p>
+(12) 𝑗" width="331" height="29" loading="lazy" decoding="async"></div></div>
+<footer class="paper-page-number" aria-hidden="true">23</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=23"><img src="cs336_assignment2_systems/p23.webp" width="612" height="792" alt="第 23 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-24" aria-labelledby="heading-24"><header class="page-heading"><h2 id="heading-24">第 24 页</h2><a href="cs336_assignment2_systems.pdf#page=24">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><p>在最后的内核中，我们将在线计算，但最终结果应该是一样的。 通过拼接和重算，我们的内存IO和峰值使用不再依赖于<code>sequence_length</code><code>2</code>,因此我们可能使用更大的序列长度。</p>
 <h4>算子融合</h4>
 <p>最后，我们通过在一个内核中执行我们的所有操作来避免注意力矩阵和其他中间激活的重复内存IO——这被称为操作员或内核核核聚变。我们将为前方通道写出一个Triton 内核，以在HBM和SRAM之间有限的数据传输来完成所有注意力中涉及的操作。操作员聚变部分通过重算来实现，因为我们可以避免通常的内存IO,我们将支付将每一个中间激活存储HBM的内存。</p>
 <p>关于这些技术的更多直觉，请查看FlashAttention论文[T. Dao等人,2022年;T. Dao,2023年].</p>
@@ -865,8 +949,10 @@ compiled_layer = torch.<span class="syntax-symbol">compile</span>(layer)</code><
 <p><code>𝑖</code><code>∈ℝ</code><code>𝐵</code><code>𝑞</code>和<code>𝑙</code><code>(𝑗)</code></p>
 <p><code>𝑖</code> <code>∈ℝ</code> <code>𝐵</code> <code>𝑞</code>. 逐行<code>𝑚</code> <code>(𝑗)</code> (英语).</p>
 <p><code>𝑖</code>值是一个运行中的最大值，它被跟踪，这样我们可以以数字稳定的方式计算softmax(回顾我们在&quot;任务1&quot;中softmax执行中的这个把戏),我们将更新<code>𝑚</code><code>(𝑗)</code>.</p>
-<p><code>𝑖</code> 与每条新行 -</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=24"><img src="cs336_assignment2_systems/p24.webp" width="612" height="792" alt="第 24 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-25" aria-labelledby="heading-25"><header class="page-heading"><h2 id="heading-25">第 25 页</h2><a href="cs336_assignment2_systems.pdf#page=25">英文原文</a></header><div class="page-body"><div class="translation"><p>明智的 <code>𝑆</code> (当<code>𝑗</code> 增加时) 。 使用运行的最大值，我们可以计算非常态softmax值( 数字) 为 <code>̃𝑷</code> <code>(𝑗)</code></p>
+<p><code>𝑖</code> 与每条新行 -</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">24</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=24"><img src="cs336_assignment2_systems/p24.webp" width="612" height="792" alt="第 24 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-25" aria-labelledby="heading-25"><header class="page-heading"><h2 id="heading-25">第 25 页</h2><a href="cs336_assignment2_systems.pdf#page=25">英文原文</a></header><div class="paper" data-print-compact="equations"><div class="page-body"><div class="translation"><p>明智的 <code>𝑆</code> (当<code>𝑗</code> 增加时) 。 使用运行的最大值，我们可以计算非常态softmax值( 数字) 为 <code>̃𝑷</code> <code>(𝑗)</code></p>
 <img class="formula" src="cs336_assignment2_systems/p25-01.webp" alt="公式：𝑖
 = exp(𝑺𝑖𝑗−𝑚(𝑗)" width="108" height="23" loading="lazy" decoding="async">
 <p><code>𝑖</code> <code>)</code> . <code>𝑙</code> <code>(𝑗)</code></p>
@@ -880,59 +966,52 @@ compiled_layer = torch.<span class="syntax-symbol">compile</span>(layer)</code><
 <p><code>𝑖</code> ,</p>
 <p>,是<code>𝑙</code><code>(𝑗)</code>的最终值。</p>
 <p><code>𝑖</code>在处理所有关键牌之后。 算法 1 显示 GPU 的前进传。</p>
+<div class="paper-algorithm">
 <h4>算法 1 · FlashAttention-2 前向传播</h4>
 <p>1 要求: <code>𝑸∈ℝ</code> <code>𝑁</code> <code>𝑞</code> <code>×𝑑</code> <code>𝑲, 𝑽∈ℝ</code> <code>𝑁</code> <code>𝑘</code> <code>×𝑑</code>, 瓦片尺寸 <code>𝐵</code> <code>𝑞</code> <code>𝐵</code> <code>𝑘</code></p>
 <p>2 将<code>𝑸</code>分为<code>𝑇</code> <code>𝑞</code> <code>= ⌈</code> <code>𝑁</code> <code>𝑞</code> <code>𝐵</code> <code>𝑞</code> <code>⌉</code> 瓦片<code>𝑸</code> <code>1</code> <code>, …, 𝑸</code> <code>𝑇</code> <code>𝑞</code> 大小<code>𝐵</code> <code>𝑞</code> <code>× 𝑑</code></p>
 <p>3 拆分 <code>𝑲, 𝑽</code> 输入 <code>𝑇</code> <code>𝑘</code> <code>= ⌈</code> <code>𝑁</code> <code>𝑘</code> <code>𝐵</code> <code>𝑘</code> <code>⌉</code> 瓷砖 <code>𝑲</code> <code>(1)</code> <code>, …, 𝑲</code> <code>(𝑇</code> <code>𝑘</code> <code>)</code> FSDP <code>𝑽</code> <code>(1)</code> <code>, …, 𝑽</code> <code>(𝑇</code> <code>𝑘</code> <code>)</code> 大小变化 <code>𝐵</code> <code>𝑘</code> <code>× 𝑑</code></p>
 <p><code>𝑖= 1, …, 𝑇</code><code>𝑞</code>4个</p>
 <p>5 从全球内存装入<code>𝑸</code><code>𝑖</code></p>
-<p>6 初始化<code>𝑶</code><code>(0)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p25-21-full.webp" alt="公式：𝑖
+<p>6 初始化<code>𝑶</code><code>(0)</code> <img class="formula" src="cs336_assignment2_systems/p25-21-full.webp" alt="公式：𝑖
 = 𝟎∈ℝ𝐵𝑞×𝑑, 𝑙(0) 𝑖
 = 0 ∈ℝ𝐵𝑞, 𝑚(0) 𝑖
-= −∞∈ℝ𝐵𝑞" width="251" height="23" loading="lazy" decoding="async">
+= −∞∈ℝ𝐵𝑞" width="251" height="23" loading="lazy" decoding="async"></p>
 <p><code>𝑗= 1, …, 𝑇</code> <code>𝑘</code>的7个</p>
 <p>8 从全球内存装入<code>𝑲</code><code>(𝑗)</code><code>, 𝑽</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p25-26-full.webp" alt="公式：𝑸𝑖(𝑲(𝑗)) ⊤
-√" width="48" height="23" loading="lazy" decoding="async">
-<p>9 计算软体前注意力分数的瓦片<code>𝑺</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p25-29-full.webp" alt="公式：𝑖
+<p>9 计算软体前注意力分数的瓦片<code>𝑺</code><code>(𝑗)</code> <img class="formula" src="cs336_assignment2_systems/p25-26-full.webp" alt="公式：𝑸𝑖(𝑲(𝑗)) ⊤
+√" width="48" height="23" loading="lazy" decoding="async"> <img class="formula" src="cs336_assignment2_systems/p25-29-full.webp" alt="公式：𝑖
 = 𝑑
-∈ℝ𝐵𝑞×𝐵𝑘" width="126" height="24" loading="lazy" decoding="async">
-<p>10 计算<code>𝑚</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p25-32-full.webp" alt="公式：𝑖
+∈ℝ𝐵𝑞×𝐵𝑘" width="126" height="24" loading="lazy" decoding="async"></p>
+<p>10 计算<code>𝑚</code><code>(𝑗)</code> <img class="formula" src="cs336_assignment2_systems/p25-32-full.webp" alt="公式：𝑖
 = max(𝑚(𝑗−1) 𝑖
-, rowmax(𝑺(𝑗) 𝑖)) ∈ℝ𝐵𝑞" width="207" height="23" loading="lazy" decoding="async">
-<p>11 计算<code>̃𝑷</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p25-36-full.webp" alt="公式：𝑖
+, rowmax(𝑺(𝑗) 𝑖)) ∈ℝ𝐵𝑞" width="207" height="23" loading="lazy" decoding="async"></p>
+<p>11 计算<code>̃𝑷</code><code>(𝑗)</code> <img class="formula" src="cs336_assignment2_systems/p25-36-full.webp" alt="公式：𝑖
 = exp(𝑺(𝑗) 𝑖
-−𝑚(𝑗) 𝑖) ∈ℝ𝐵𝑞×𝐵𝑘" width="168" height="23" loading="lazy" decoding="async">
-<p>12 计算<code>𝑙</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p25-40-full.webp" alt="公式：𝑖
+−𝑚(𝑗) 𝑖) ∈ℝ𝐵𝑞×𝐵𝑘" width="168" height="23" loading="lazy" decoding="async"></p>
+<p>12 计算<code>𝑙</code><code>(𝑗)</code> <img class="formula" src="cs336_assignment2_systems/p25-40-full.webp" alt="公式：𝑖
 = exp(𝑚(𝑗−1) 𝑖
 −𝑚(𝑗) 𝑖)𝑙(𝑗−1) 𝑖
 + rowsum(̃𝑷(𝑗) 𝑖
-) ∈ℝ𝐵𝑞" width="271" height="23" loading="lazy" decoding="async">
-<p>13 计算<code>𝑶</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p25-46-full.webp" alt="公式：𝑖
+) ∈ℝ𝐵𝑞" width="271" height="23" loading="lazy" decoding="async"></p>
+<p>13 计算<code>𝑶</code><code>(𝑗)</code> <img class="formula" src="cs336_assignment2_systems/p25-46-full.webp" alt="公式：𝑖
 = diag(exp(𝑚(𝑗−1) 𝑖
 −𝑚(𝑗) 𝑖))𝑶(𝑗−1) 𝑖
 +̃ 𝑷(𝑗) 𝑖
-𝑽(𝑗)" width="248" height="23" loading="lazy" decoding="async">
+𝑽(𝑗)" width="248" height="23" loading="lazy" decoding="async"></p>
 <p>14 端为</p>
-<img class="formula" src="cs336_assignment2_systems/p25-52-full.webp" alt="公式：−1 𝑶(𝑇𝑘)" width="45" height="25" loading="lazy" decoding="async">
-<p>15 计算<code>𝑶</code><code>𝑖</code><code>= diag (𝑙</code><code>(𝑇</code><code>𝑘</code><code>)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p25-55-full.webp" alt="公式：𝑖
-) 𝑖" width="55" height="20" loading="lazy" decoding="async">
-<p>16 计算<code>𝐿</code><code>𝑖</code><code>= 𝑚</code><code>(𝑇</code><code>𝑘</code><code>)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p25-58-full.webp" alt="公式：𝑖
+<p>15 计算<code>𝑶</code><code>𝑖</code><code>= diag (𝑙</code><code>(𝑇</code><code>𝑘</code><code>)</code> <img class="formula" src="cs336_assignment2_systems/p25-52-full.webp" alt="公式：−1 𝑶(𝑇𝑘)" width="45" height="25" loading="lazy" decoding="async"> <img class="formula" src="cs336_assignment2_systems/p25-55-full.webp" alt="公式：𝑖
+) 𝑖" width="55" height="20" loading="lazy" decoding="async"></p>
+<p>16 计算<code>𝐿</code><code>𝑖</code><code>= 𝑚</code><code>(𝑇</code><code>𝑘</code><code>)</code> <img class="formula" src="cs336_assignment2_systems/p25-58-full.webp" alt="公式：𝑖
 + log(𝑙(𝑇𝑘) 𝑖
-)" width="87" height="24" loading="lazy" decoding="async">
+)" width="87" height="24" loading="lazy" decoding="async"></p>
 <p>17 Write<code>𝑶</code><code>𝑖</code>作为<code>𝑖</code>-th瓦<code>𝑶</code>的全局记忆。</p>
 <p>18 Write<code>𝐿</code><code>𝑖</code>作为<code>𝑖</code>-th瓦<code>𝐿</code>的全局记忆。</p>
 <p>19 端为</p>
 <p>20 返回输出<code>𝑶</code>和对数<code>𝐿</code>.</p>
+</div>
 <p>在Triton执行前传之前 我们在这里收集了一些 写Triton内核的一般技巧和技巧</p>
+<div class="paper-callout tip" data-continues>
 <h4>Triton 使用技巧</h4>
 <ul>
 <li>您可以使用 Triton 中的打印语句<code>tl.device_print</code> 调试 :</li>
@@ -941,19 +1020,25 @@ compiled_layer = torch.<span class="syntax-symbol">compile</span>(layer)</code><
 <ul>
 <li>在定义块指针时，要确保它们有正确的偏移，并且块的偏移被适当的瓦片大小乘以。</li>
 <li>线条块的发射网格设定为</li>
-</ul></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=25"><img src="cs336_assignment2_systems/p25.webp" width="612" height="792" alt="第 25 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-26" aria-labelledby="heading-26"><header class="page-heading"><h2 id="heading-26">第 26 页</h2><a href="cs336_assignment2_systems.pdf#page=26">英文原文</a></header><div class="page-body"><div class="translation"><pre><code>kernel_fn[(launch_grid_d1, launch_grid_d2, ...)](...<span class="syntax-symbol">arguments</span>...)</code></pre>
+</ul></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">25</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=25"><img src="cs336_assignment2_systems/p25.webp" width="612" height="792" alt="第 25 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-26" aria-labelledby="heading-26"><header class="page-heading"><h2 id="heading-26">第 26 页</h2><a href="cs336_assignment2_systems.pdf#page=26">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><div class="paper-callout tip" data-continuation>
+<pre><code>kernel_fn[(launch_grid_d1, launch_grid_d2, ...)](...<span class="syntax-symbol">arguments</span>...)</code></pre>
 <p>如我们从加权总和的例子中所见，在<code>torch.autograd.Function</code>子类方法中。</p>
 <ul>
 <li>用<code>tl.dot</code>进行矩阵乘法。</li>
 <li>推进块指针，使用<code>*_block_ptr = *_block_ptr.advance(...)</code></li>
 </ul>
+</div>
+<div class="paper-callout" data-continues>
 <h4>题目（<code>flash_forward</code>）· FlashAttention-2 前向传播（15 分）</h4>
 <p>(a) 编写一个纯PyTorch(无Triton)<code>autograd.Function</code>,用于执行FlashAttention-2</p>
 <p>这比常规的 PyTorch 执行慢得多，但会帮助您调试您的 Triton 内核 。</p>
 <p>您的实现应该使用输入<code>𝑸</code>,<code>𝑲</code>,<code>𝑽</code>以及旗帜<code>is_causal</code>,并产生输出<code>𝑶</code>和对数的值<code>𝐿</code>. 您可以忽略此任务的<code>is_causal</code>旗帜。 <code>autograd.Function</code> 向前应当保存<code>𝐿, 𝑄, 𝐾, 𝑉, 𝑂</code> 用于后传和返回<code>𝑂</code>. 请记住，执行<code>forward</code>方法<code>autograd.Function</code>总是将上下文作为它的第一参数。 任何<code>autograd.Function</code> 类都需要执行一个<code>backward</code> 方法，但现在你可以让它只是提高<code>NotImplementedError</code>. 如果您需要比较一些东西，您可以在 PyTorch 中执行方程式4至方程式6和方程式12,并比较您的输出。</p>
 <p>界面是<code>def forward(ctx, Q, K, V, is_causal=False)</code>. 确定自己的瓦片大小，但要确保它们至少是大小<code>16 × 16</code> 。 我们将永远用2和至少16个维度的维度测试您的代码，这样您就不必担心出界访问。</p>
-<p>提交要求：可交付性: A<code>torch.autograd.Function</code> 子类，用于在前向传播中执行FlashAttention-2。要测试您的代码，请执行 [<code>adapters.get_flashattention_autograd_function_pytorch</code>]。然后用<code>uv run</code> 运行测试。</p>
+<p class="deliverable"><strong>提交要求</strong>：可交付性: A<code>torch.autograd.Function</code> 子类，用于在前向传播中执行FlashAttention-2。要测试您的代码，请执行 [<code>adapters.get_flashattention_autograd_function_pytorch</code>]。然后用<code>uv run</code> 运行测试。</p>
 <p><code>pytest -k test_flash_forward_pass_pytorch</code>,并确保您的执行通过它。</p>
 <p>(b) 为FlashAttententy-2在算法1之后的前传写一个Triton 内核，然后,</p>
 <p>写另一个子类<code>torch.autograd.Function</code>,在前传中称这个(fuled)内核，而不是在 PyTorch 中计算结果。一些特定问题的提示 :</p>
@@ -965,8 +1050,12 @@ compiled_layer = torch.<span class="syntax-symbol">compile</span>(layer)</code><
 <li>使用下面的函数声明(使用我们给你的块指针，您应该能够推断其余指针的设置):</li>
 </ul>
 <pre><code><span class="syntax-symbol">@triton</span>.<span class="syntax-symbol">jit</span>
-<span class="syntax-keyword">def</span> <span class="syntax-symbol">flash_fwd_kernel</span>(</code></pre></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=26"><img src="cs336_assignment2_systems/p26.webp" width="612" height="792" alt="第 26 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-27" aria-labelledby="heading-27"><header class="page-heading"><h2 id="heading-27">第 27 页</h2><a href="cs336_assignment2_systems.pdf#page=27">英文原文</a></header><div class="page-body"><div class="translation"><pre><code>    Q_ptr, K_ptr, V_ptr,
+<span class="syntax-keyword">def</span> <span class="syntax-symbol">flash_fwd_kernel</span>(</code></pre></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">26</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=26"><img src="cs336_assignment2_systems/p26.webp" width="612" height="792" alt="第 26 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-27" aria-labelledby="heading-27"><header class="page-heading"><h2 id="heading-27">第 27 页</h2><a href="cs336_assignment2_systems.pdf#page=27">英文原文</a></header><div class="paper" data-print-compact="text"><div class="page-body"><div class="translation"><div class="paper-callout" data-continuation>
+<pre><code>    Q_ptr, K_ptr, V_ptr,
     O_ptr, L_ptr,
     stride_qb, stride_qq, stride_qd,
     stride_kb, stride_kk, stride_kd,
@@ -1005,66 +1094,68 @@ compiled_layer = torch.<span class="syntax-symbol">compile</span>(layer)</code><
 <p><code>dtype</code> 在将其写入全球记忆之前。 <code>tensor.to</code> 。你可以得到</p>
 <p><code>dtype</code> 以有声者为单位, <code>tensor.dtype</code> ,并使用</p>
 <p><code>*_block_ptr.type.element_ty</code> 。</p>
-<p>提交要求：可交付性: A<code>torch.autograd.Function</code> 子类，在前方通道中使用你的Triton内核执行FlashAttention-2. 执行 [<code>adapters.get_flash_autograd_function_triton</code>]。然后用<code>uv run pytest -k</code>进行测试。</p>
+<p class="deliverable"><strong>提交要求</strong>：可交付性: A<code>torch.autograd.Function</code> 子类，在前方通道中使用你的Triton内核执行FlashAttention-2. 执行 [<code>adapters.get_flash_autograd_function_triton</code>]。然后用<code>uv run pytest -k</code>进行测试。</p>
 <p><code>test_flash_forward_pass_triton</code>,并确保您的执行通过它。</p>
 <p>(c) 在你<code>autograd.Function</code>因果执行中添加一个标记作为最后的论据</p>
 <p>遮盖。 这可能是一个布尔旗，当设置为<code>True</code> 时，可以对因果遮盖进行索引比较 。 您的 Triton 内核应该有相应的附加参数 。</p>
 <p><code>is_causal: tl.constexpr</code> (这是必需的型号注释). 在Triton中，为查询和密钥构建适当的索引向量，并将其比较成大小的平方掩码<code>𝐵</code><code>𝑞</code><code>× 𝐵</code><code>𝑘</code>. 对于被遮蔽的元素，在注意分数矩阵<code>𝑺</code><code>(𝑗)</code>的相应元素中加入<code>-1e6</code>的恒值。</p>
 <p><code>𝑖</code>. 确保将面具旗保存在后方使用<code>ctx.is_causal = is_causal</code>.</p>
-<p>提交要求：可交付: 您的<code>torch.autograd.Function</code> 子类的附加旗，使用您的 Triton 内核执行 FlashAttention-2 前传，并带有因果遮盖。 请确保该旗是可选的，默认为<code>False</code> , 因此之前的测试仍然通过 。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=27"><img src="cs336_assignment2_systems/p27.webp" width="612" height="792" alt="第 27 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-28" aria-labelledby="heading-28"><header class="page-heading"><h2 id="heading-28">第 28 页</h2><a href="cs336_assignment2_systems.pdf#page=28">英文原文</a></header><div class="page-body"><div class="translation"><h4>用重计算实现反向传播</h4>
+<p class="deliverable"><strong>提交要求</strong>：可交付: 您的<code>torch.autograd.Function</code> 子类的附加旗，使用您的 Triton 内核执行 FlashAttention-2 前传，并带有因果遮盖。 请确保该旗是可选的，默认为<code>False</code> , 因此之前的测试仍然通过 。</p></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">27</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=27"><img src="cs336_assignment2_systems/p27.webp" width="612" height="792" alt="第 27 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-28" aria-labelledby="heading-28"><header class="page-heading"><h2 id="heading-28">第 28 页</h2><a href="cs336_assignment2_systems.pdf#page=28">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><h4>用重计算实现反向传播</h4>
 <p>注意与方程式7到方程式11中的标准后传不同，我们可以使用重算来避免方程式13到方程式19中显示的后传中softmax斯操作，这意味着我们可以使用微小的内核计算后传，不需要在线技巧，因此，这部分可以通过调用<code>torch.compile</code>一个普通的PyTorch函数(而不是Triton)来进行后传。</p>
+<div class="paper-callout">
 <h4>题目（<code>flash_backward</code>）· FlashAttention-2 反向传播（5 分）</h4>
 <p>执行您的 FlashAttention-2 的后传 <code>autograd.Function</code> 使用 PyTorch( 不是 Triton) 和 <code>torch.compile</code> 。您的执行应当包括: <code>𝑸</code> , <code>𝑲</code> , <code>𝑽</code> , <code>𝑶</code> , <code>𝒅𝑶</code> ,以及 <code>𝐿</code> 作为输入的抗声器，并返回 <code>𝒅𝑸</code> , <code>𝒅𝑲</code> FSDP <code>𝒅𝑽</code> 。记住计算和使用 <code>𝐷</code> 矢量。您可遵循方程式13到方程式19的计算。</p>
-<p>提交要求：可交付性:为测试您的执行，运行<code>uv run pytest -k test_flash_backward</code>.</p>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:为测试您的执行，运行<code>uv run pytest -k test_flash_backward</code>.</p>
+</div>
 <p>让我们现在比较一下你(部分)执行FlashAttention-2的Triton业绩,</p>
+<div class="paper-callout">
 <h4>题目（<code>flash_benchmarking</code>）· FlashAttention-2 基准测试（5 分）</h4>
 <p>(a) 使用<code>triton.testing.do_bench</code>基准脚本，对业绩进行比较</p>
 <p>(部分)执行FlashAttention-2的Triton前向和后向通过，并定期执行PyTorch(即不使用FlashAttenty)。</p>
 <p>具体地说，您将报告一个表格，包括前向、 后向和后向后向的路径，用于您的 Triton 和 PyTorch 执行。 在您启动基准设定前随机生成任何必要的输入，并在单个 B200 上运行基准 。 始终使用批号 1 和因果掩码 。 浏览 128 至 65536 各种功率序列长度的笛卡尔产品，将 2 个功率的大小从 16 至 128 以及精度<code>torch.bfloat16</code> 嵌入到 128 。</p>
 <p><code>torch.float32</code>. 您可能需要根据输入大小调整瓦片大小 。</p>
-<p>提交要求：可交付性:将您执行FlashAttention-2与PyTorch执行相比较的结果表，使用上述设置并报告前向，后向，端到端的延迟。</p>
-<h3>4.2.3 选做 · Triton 反向传播</h3>
-<p>如果您有兴趣获得更多与Triton和/或快速提交排行榜的练习，我们提供在Triton可以执行的平板FlashAttention-2后传。 算法2显示了在Triton应该执行的FlashAthent-2后传。 这里的一个关键技巧是两次计算<code>𝑷</code>,一次计算<code>𝒅𝑸</code>,另一次计算<code>𝒅𝑲</code>和<code>𝒅𝑽</code>,让我们跳过线条块的同步，这意味着我们可以避免在逻辑学上慢步。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=28"><img src="cs336_assignment2_systems/p28.webp" width="612" height="792" alt="第 28 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-29" aria-labelledby="heading-29"><header class="page-heading"><h2 id="heading-29">第 29 页</h2><a href="cs336_assignment2_systems.pdf#page=29">英文原文</a></header><div class="page-body"><div class="translation"><h4>算法 2 · FlashAttention-2 分块反向传播</h4>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:将您执行FlashAttention-2与PyTorch执行相比较的结果表，使用上述设置并报告前向，后向，端到端的延迟。</p>
+</div>
+<h3 data-level="3">4.2.3 选做 · Triton 反向传播</h3>
+<p>如果您有兴趣获得更多与Triton和/或快速提交排行榜的练习，我们提供在Triton可以执行的平板FlashAttention-2后传。 算法2显示了在Triton应该执行的FlashAthent-2后传。 这里的一个关键技巧是两次计算<code>𝑷</code>,一次计算<code>𝒅𝑸</code>,另一次计算<code>𝒅𝑲</code>和<code>𝒅𝑽</code>,让我们跳过线条块的同步，这意味着我们可以避免在逻辑学上慢步。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">28</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=28"><img src="cs336_assignment2_systems/p28.webp" width="612" height="792" alt="第 28 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-29" aria-labelledby="heading-29"><header class="page-heading"><h2 id="heading-29">第 29 页</h2><a href="cs336_assignment2_systems.pdf#page=29">英文原文</a></header><div class="paper" data-print-compact="equations"><div class="page-body"><div class="translation"><div class="paper-algorithm">
+<h4>算法 2 · FlashAttention-2 分块反向传播</h4>
 <p>1 要求: <code>𝑸, 𝑶, 𝒅𝑶∈ℝ</code> <code>𝑁</code> <code>𝑞</code> <code>×𝑑</code> , <code>𝑲, 𝑽∈ℝ</code> <code>𝑁</code> <code>𝑘</code> <code>×𝑑</code> <code>, 𝐿∈ℝ</code> <code>𝑁</code> <code>𝑞</code> ,瓦片大小 <code>𝐵</code> <code>𝑞</code> , <code>𝐵</code> <code>𝑘</code> 2 计算 <code>𝐷= rowsum(𝑶∘𝒅𝑶) ∈ℝ</code> <code>𝑁</code> <code>𝑞</code></p>
 <p>3 拆分 <code>𝑸, 𝑶, 𝒅𝑶</code> 输入 <code>𝑇</code> <code>𝑞</code> <code>= ⌈</code> <code>𝑁</code> <code>𝑞</code> <code>𝐵</code> <code>𝑞</code> <code>⌉</code> 瓷砖 <code>𝑸</code> <code>1</code> <code>, …, 𝑸</code> <code>𝑇</code> <code>𝑞</code> , <code>𝑶</code> <code>1</code> <code>, …, 𝑶</code> <code>𝑇</code> <code>𝑞</code> , <code>𝒅𝑶</code> <code>1</code> <code>, …, 𝒅𝑶</code> <code>𝑇</code> <code>𝑞</code> ,每个大小 <code>𝐵</code> <code>𝑞</code> <code>× 𝑑</code></p>
 <p>4 拆分 <code>𝑲, 𝑽</code> 输入 <code>𝑇</code> <code>𝑘</code> <code>= ⌈</code> <code>𝑁</code> <code>𝑘</code> <code>𝐵</code> <code>𝑘</code> <code>⌉</code> 瓷砖 <code>𝑲</code> <code>(1)</code> <code>, …, 𝑲</code> <code>(𝑇</code> <code>𝑘</code> <code>)</code> FSDP <code>𝑽</code> <code>(1)</code> <code>, …, 𝑽</code> <code>(𝑇</code> <code>𝑘</code> <code>)</code> ,每个大小 <code>𝐵</code> <code>𝑘</code> <code>× 𝑑</code></p>
 <p>5 拆分 <code>𝐿, 𝐷</code> 输入 <code>𝑇</code> <code>𝑞</code> 瓷砖 <code>𝐿</code> <code>1</code> <code>, …, 𝐿</code> <code>𝑇</code> <code>𝑞</code> FSDP <code>𝐷</code> <code>1</code> <code>, …, 𝐷</code> <code>𝑇</code> <code>𝑞</code> ,每个大小 <code>𝐵</code> <code>𝑞</code></p>
 <p><code>𝑗= 1, …, 𝑇</code><code>𝑘</code>6个</p>
 <p>7 载重<code>𝑲</code> <code>(𝑗)</code> <code>, 𝑽</code> <code>(𝑗)</code> 从全球内存中传来。</p>
-<p>8 初始化<code>𝒅𝑲</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p29-08-full.webp" alt="公式：0
+<p>8 初始化<code>𝒅𝑲</code><code>(𝑗)</code> <img class="formula" src="cs336_assignment2_systems/p29-08-full.webp" alt="公式：0
 = 𝒅𝑽(𝑗) 0
-= 𝟎∈ℝ𝐵𝑘×𝑑" width="127" height="24" loading="lazy" decoding="async">
+= 𝟎∈ℝ𝐵𝑘×𝑑" width="127" height="24" loading="lazy" decoding="async"></p>
 <p>9个<code>𝑖= 1, …, 𝑇</code><code>𝑞</code></p>
 <p>10 从全球内存装入<code>𝑸</code><code>𝑖</code><code>, 𝒅𝑶</code><code>𝑖</code></p>
-<img class="formula" src="cs336_assignment2_systems/p29-12-full.webp" alt="公式：𝑸𝑖(𝑲(𝑗)) ⊤
-√" width="48" height="23" loading="lazy" decoding="async">
-<p>11 计算注意力分数<code>𝑺</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p29-15-full.webp" alt="公式：𝑖
+<p>11 计算注意力分数<code>𝑺</code><code>(𝑗)</code> <img class="formula" src="cs336_assignment2_systems/p29-12-full.webp" alt="公式：𝑸𝑖(𝑲(𝑗)) ⊤
+√" width="48" height="23" loading="lazy" decoding="async"> <img class="formula" src="cs336_assignment2_systems/p29-15-full.webp" alt="公式：𝑖
 = 𝑑
-∈ℝ𝐵𝑞×𝐵𝑘" width="126" height="24" loading="lazy" decoding="async">
-<p>12 计算注意力概率<code>𝑷</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p29-18-full.webp" alt="公式：𝑖
+∈ℝ𝐵𝑞×𝐵𝑘" width="126" height="24" loading="lazy" decoding="async"></p>
+<p>12 计算注意力概率<code>𝑷</code><code>(𝑗)</code> <img class="formula" src="cs336_assignment2_systems/p29-18-full.webp" alt="公式：𝑖
 = exp(𝑺(𝑗) 𝑖
-−𝐿𝑖) ∈ℝ𝐵𝑞×𝐵𝑘 ⊤" width="160" height="32" loading="lazy" decoding="async">
-<p>13 计算<code>𝒅𝑽</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p29-22-full.webp" alt="公式：𝒅𝑶𝑖∈ℝ𝐵𝑘×𝑑 𝑖
+−𝐿𝑖) ∈ℝ𝐵𝑞×𝐵𝑘 ⊤" width="160" height="32" loading="lazy" decoding="async"></p>
+<p>13 计算<code>𝒅𝑽</code><code>(𝑗)</code> <img class="formula" src="cs336_assignment2_systems/p29-22-full.webp" alt="公式：𝒅𝑶𝑖∈ℝ𝐵𝑘×𝑑 𝑖
 = 𝒅𝑽(𝑗) 𝑖
-) 𝑖−1 + (𝑷(𝑗)" width="184" height="24" loading="lazy" decoding="async">
-<p>14 计算<code>𝒅𝑷</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p29-27-full.webp" alt="公式：⊤∈ℝ𝐵𝑞×𝐵𝑘 𝑖
-= 𝒅𝑶𝑖(𝑽(𝑗))" width="141" height="25" loading="lazy" decoding="async">
-<p>15 计算<code>𝒅𝑺</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p29-30-full.webp" alt="公式：𝑖
+) 𝑖−1 + (𝑷(𝑗)" width="184" height="24" loading="lazy" decoding="async"></p>
+<p>14 计算<code>𝒅𝑷</code><code>(𝑗)</code> <img class="formula" src="cs336_assignment2_systems/p29-27-full.webp" alt="公式：⊤∈ℝ𝐵𝑞×𝐵𝑘 𝑖
+= 𝒅𝑶𝑖(𝑽(𝑗))" width="141" height="25" loading="lazy" decoding="async"></p>
+<p>15 计算<code>𝒅𝑺</code><code>(𝑗)</code> <img class="formula" src="cs336_assignment2_systems/p29-30-full.webp" alt="公式：𝑖
 = 𝑷(𝑗) 𝑖
 ∘(𝒅𝑷(𝑗) 𝑖
-−𝐷𝑖) ∈ℝ𝐵𝑞×𝐵𝑘 ⊤ √" width="180" height="33" loading="lazy" decoding="async">
-<p>16 计算<code>𝒅𝑲</code><code>(𝑗)</code></p>
+−𝐷𝑖) ∈ℝ𝐵𝑞×𝐵𝑘 ⊤ √" width="180" height="33" loading="lazy" decoding="async"></p>
+<p>16 计算<code>𝒅𝑲</code><code>(𝑗)</code> <img class="formula" src="cs336_assignment2_systems/p29-37-full.webp" alt="公式：𝑸𝑖/ 𝑖
+= 𝒅𝑲(𝑗) 𝑖) 𝑖−1 + (𝒅𝑺(𝑗)" width="146" height="24" loading="lazy" decoding="async"></p>
 <p><code>𝑑∈ℝ</code> <code>𝐵</code> <code>𝑘</code> <code>×𝑑</code> .</p>
-<img class="formula" src="cs336_assignment2_systems/p29-37-full.webp" alt="公式：𝑸𝑖/ 𝑖
-= 𝒅𝑲(𝑗) 𝑖) 𝑖−1 + (𝒅𝑺(𝑗)" width="146" height="24" loading="lazy" decoding="async">
 <p>17 端为</p>
 <p>18 写作<code>𝒅𝑲</code><code>(𝑗)</code></p>
 <p><code>𝑇</code><code>𝑞</code>和<code>𝒅𝑽</code><code>(𝑗)</code></p>
@@ -1072,41 +1163,37 @@ compiled_layer = torch.<span class="syntax-symbol">compile</span>(layer)</code><
 <p>19 端为</p>
 <p><code>𝑖= 1, …, 𝑇</code><code>𝑞</code>的20个</p>
 <p>21 载重<code>𝑸</code><code>𝑖</code><code>, 𝒅𝑶</code><code>𝑖</code> 从全球内存中传出。</p>
-<p>22 初始化<code>𝒅𝑸</code><code>(0)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p29-49.webp" alt="公式：𝑖
-= 𝟎∈ℝ𝐵𝑞×𝑑" width="85" height="22" loading="lazy" decoding="async">
+<p>22 初始化<code>𝒅𝑸</code><code>(0)</code> <img class="formula" src="cs336_assignment2_systems/p29-49.webp" alt="公式：𝑖
+= 𝟎∈ℝ𝐵𝑞×𝑑" width="85" height="22" loading="lazy" decoding="async"></p>
 <p><code>𝑗= 1, …, 𝑇</code> <code>𝑘</code>的23个</p>
 <p>24 从全球内存装入<code>𝑲</code><code>(𝑗)</code><code>, 𝑽</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p29-52-full.webp" alt="公式：𝑸𝑖(𝑲(𝑗)) ⊤
-√" width="48" height="23" loading="lazy" decoding="async">
-<p>25 计算注意力分数<code>𝑺</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p29-55-full.webp" alt="公式：𝑖
+<p>25 计算注意力分数<code>𝑺</code><code>(𝑗)</code> <img class="formula" src="cs336_assignment2_systems/p29-52-full.webp" alt="公式：𝑸𝑖(𝑲(𝑗)) ⊤
+√" width="48" height="23" loading="lazy" decoding="async"> <img class="formula" src="cs336_assignment2_systems/p29-55-full.webp" alt="公式：𝑖
 = 𝑑
-∈ℝ𝐵𝑞×𝐵𝑘" width="126" height="24" loading="lazy" decoding="async">
-<p>26 计算注意力概率<code>𝑷</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p29-58-full.webp" alt="公式：𝑖
+∈ℝ𝐵𝑞×𝐵𝑘" width="126" height="24" loading="lazy" decoding="async"></p>
+<p>26 计算注意力概率<code>𝑷</code><code>(𝑗)</code> <img class="formula" src="cs336_assignment2_systems/p29-58-full.webp" alt="公式：𝑖
 = exp(𝑺(𝑗) 𝑖
-−𝐿𝑖) ∈ℝ𝐵𝑞×𝐵𝑘" width="160" height="23" loading="lazy" decoding="async">
-<p>27 计算<code>𝒅𝑷</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p29-61-full.webp" alt="公式：⊤∈ℝ𝐵𝑞×𝐵𝑘 𝑖
-= 𝒅𝑶𝑖(𝑽(𝑗))" width="141" height="25" loading="lazy" decoding="async">
-<p>28 计算<code>𝒅𝑺</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p29-64-full.webp" alt="公式：𝑖
+−𝐿𝑖) ∈ℝ𝐵𝑞×𝐵𝑘" width="160" height="23" loading="lazy" decoding="async"></p>
+<p>27 计算<code>𝒅𝑷</code><code>(𝑗)</code> <img class="formula" src="cs336_assignment2_systems/p29-61-full.webp" alt="公式：⊤∈ℝ𝐵𝑞×𝐵𝑘 𝑖
+= 𝒅𝑶𝑖(𝑽(𝑗))" width="141" height="25" loading="lazy" decoding="async"></p>
+<p>28 计算<code>𝒅𝑺</code><code>(𝑗)</code> <img class="formula" src="cs336_assignment2_systems/p29-64-full.webp" alt="公式：𝑖
 = 𝑷(𝑗) 𝑖
 ∘(𝒅𝑷(𝑗) 𝑖
-−𝐷𝑖) ∈ℝ𝐵𝑞×𝐵𝑘 √" width="180" height="30" loading="lazy" decoding="async">
-<p>29 计算<code>𝒅𝑸</code><code>(𝑗)</code></p>
-<img class="formula" src="cs336_assignment2_systems/p29-69-full.webp" alt="公式：𝑑∈ℝ𝐵𝑞×𝑑 𝑖
+−𝐷𝑖) ∈ℝ𝐵𝑞×𝐵𝑘 √" width="180" height="30" loading="lazy" decoding="async"></p>
+<p>29 计算<code>𝒅𝑸</code><code>(𝑗)</code> <img class="formula" src="cs336_assignment2_systems/p29-69-full.webp" alt="公式：𝑑∈ℝ𝐵𝑞×𝑑 𝑖
 = 𝒅𝑸(𝑗−1) 𝑖
-+ 𝒅𝑺(𝑗) 𝑖𝑲(𝑗)/" width="198" height="23" loading="lazy" decoding="async">
++ 𝒅𝑺(𝑗) 𝑖𝑲(𝑗)/" width="198" height="23" loading="lazy" decoding="async"></p>
 <p>30 端为</p>
 <p>31 写作<code>𝒅𝑸</code><code>(𝑇</code><code>𝑘</code><code>)</code></p>
 <p><code>𝑖</code>作为<code>𝑖</code>-<code>𝒅𝑸</code>的第1个瓦片作为全球记忆。</p>
 <p>32 端为</p>
 <p>33 回归<code>𝒅𝑸, 𝒅𝑲, 𝒅𝑽</code>.</p>
-<h3>5 分布式数据并行训练</h3>
-<p>接下来，我们将探索使用多个GPU来训练我们的语言模型的方法，重点是数据并行性。 我们首先从PyTorch的分布式通信入门开始。 然后，我们将研究分布式数据并行训练的天真实施，然后实施并衡量通信效率的各种改进。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=29"><img src="cs336_assignment2_systems/p29.webp" width="612" height="792" alt="第 29 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-30" aria-labelledby="heading-30"><header class="page-heading"><h2 id="heading-30">第 30 页</h2><a href="cs336_assignment2_systems.pdf#page=30">英文原文</a></header><div class="page-body"><div class="translation"><h3>5.1 在 PyTorch 中进行单节点分布式通信</h3>
+</div>
+<h3 data-level="1">5 分布式数据并行训练</h3>
+<p>接下来，我们将探索使用多个GPU来训练我们的语言模型的方法，重点是数据并行性。 我们首先从PyTorch的分布式通信入门开始。 然后，我们将研究分布式数据并行训练的天真实施，然后实施并衡量通信效率的各种改进。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">29</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=29"><img src="cs336_assignment2_systems/p29.webp" width="612" height="792" alt="第 29 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-30" aria-labelledby="heading-30"><header class="page-heading"><h2 id="heading-30">第 30 页</h2><a href="cs336_assignment2_systems.pdf#page=30">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><h3 data-level="2">5.1 在 PyTorch 中进行单节点分布式通信</h3>
 <p>让我们从PyTorch的简单分布式应用程序开始,</p>
 <p>在下面分布的案例中，我们将产生四个工人过程，每个过程都产生随机整数的拉伸。 为了将这些拉伸率在工人过程之间相加，我们将称为全减集体通信操作，用全减结果(即总和)取代每个过程的原始数据拉伸。</p>
 <p>让我们看看一些代码。</p>
@@ -1141,8 +1228,10 @@ rank 0 data (after all-reduce): tensor([22, 16, 25])
 rank 3 data (after all-reduce): tensor([22, 16, 25])
 rank 2 data (after all-reduce): tensor([22, 16, 25])</code></pre>
 <p>让我们更仔细地回顾一下上面的脚本。 命令<code>mp.spawn</code> 产物<code>nprocs</code> 与提供的<code>args</code>一起运行的过程<code>fn</code> 。 此外，函数<code>fn</code>被称为<code>fn(rank, *args)</code> , 排名是工人过程的索引(值介于0到<code>nprocs-1</code>之间 )。 因此，我们的<code>distributed_demo</code> 函数就是这个函数。</p>
-<p>2 如果您多次运行此脚本，您会注意到打印输出的顺序不是决定性的 。 由于此应用程序是在分布式环境中运行的，我们无法控制运行命令的确切顺序 。 我们唯一的保证是，在全部裁员操作完成后，单独的进程会按位码设置相同的结果计数器 。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=30"><img src="cs336_assignment2_systems/p30.webp" width="612" height="792" alt="第 30 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-31" aria-labelledby="heading-31"><header class="page-heading"><h2 id="heading-31">第 31 页</h2><a href="cs336_assignment2_systems.pdf#page=31">英文原文</a></header><div class="page-body"><div class="translation"><p>此外，我们通过<code>world_size</code>,它指的是工人流程的总数。</p>
+<p>2 如果您多次运行此脚本，您会注意到打印输出的顺序不是决定性的 。 由于此应用程序是在分布式环境中运行的，我们无法控制运行命令的确切顺序 。 我们唯一的保证是，在全部裁员操作完成后，单独的进程会按位码设置相同的结果计数器 。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">30</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=30"><img src="cs336_assignment2_systems/p30.webp" width="612" height="792" alt="第 30 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-31" aria-labelledby="heading-31"><header class="page-heading"><h2 id="heading-31">第 31 页</h2><a href="cs336_assignment2_systems.pdf#page=31">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><p>此外，我们通过<code>world_size</code>,它指的是工人流程的总数。</p>
 <p>每个工人流程属于一个流程组，该流程组通过<code>dist.init_process_group</code>初始化。 流程组代表多个工人流程，这些流程将通过共享主机进行协调和沟通。 流程组中，该主机由它的IP地址和端口定义，主机运行流程等级为0级。 集体通信业务如全减运行在流程组中每个流程上。</p>
 <p>在这种情况下，我们用<code>&quot;gloo&quot;</code>后端初始化了我们的流程组，但也有其他后端。 特别是, <code>&quot;nccl&quot;</code> 后端将使用 NVIDIA NCCL 集体通信库，这个库一般会更能用于 CUDA 的用户。 然而, NCCL 只能用于带有 GPU 的机器上，而 Gloo 只能运行在 CPU 的机器上。 您应该总是使用 NCCL 来进行分布式 GPU 训练，并且只有在您没有 GPU 可用的情况下使用 Gloo 进行本地开发。 我们在此使用 Gloo 的例子，因为它允许 CPU 本地执行和开发 。</p>
 <p>当运行多 GPU 任务时，确保不同级别使用不同的 GPU 。 这样做的方法之一是在设置函数中调用<code>torch.cuda.set_device(rank)</code> , 这样<code>tensor.to(&quot;cuda&quot;)</code> 就可以自动将其移动到指定的设备中。 或者，您可以明确创建每级设备字符串( 如 <code>device = f&quot;cuda:{rank}&quot;</code> ) , 然后使用此设备字符串作为任何数据移动的目标设备( 如 <code>tensor.to(f&quot;cuda:{rank}&quot;)</code> ) 。</p>
@@ -1157,12 +1246,15 @@ rank 2 data (after all-reduce): tensor([22, 16, 25])</code></pre>
 <p><code>local world size</code> 运行不同节点的应用程序时，本地世界大小是:</p>
 <p>举例来说，如果我们有一个应用程序，在2个节点上产生4名工人，那么世界规模将是8个，而当地世界规模是4个。 请注意，在单一节点上运行时，当地世界的工人规模相当于(全球)世界规模。</p>
 <p><code>local rank</code>一个整数ID(介于0到<code>local_world_size-1</code>之间),它能独家识别 a 的索引。</p>
-<p>例如，如果我们有一个应用程序，在两个节点上产生4个进程，那么每个节点就会有0、1、2和3个地方级的工人，请注意，在运行一个单一节点的多进程分布应用程序时，一个进程的当地级别相当于其全球级别。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=31"><img src="cs336_assignment2_systems/p31.webp" width="612" height="792" alt="第 31 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-32" aria-labelledby="heading-32"><header class="page-heading"><h2 id="heading-32">第 32 页</h2><a href="cs336_assignment2_systems.pdf#page=32">英文原文</a></header><div class="page-body"><div class="translation"><p>图3:分布在两个节点上、世界规模达到</p>
-<ol start="8">
-<li>每个工人工序都由全球等级(0至7级)和地方等级(0至3级)确定，数字取自<a href="https://lightning.ai/docs/fabric/stable/advanced/distributed_communication.html">https://lightning.ai/docs/fabric/stable/advanced/distributed_communication.html</a></li>
-</ol>
-<h3>5.1.1 分布式应用基准测试的最佳实践</h3>
+<p>例如，如果我们有一个应用程序，在两个节点上产生4个进程，那么每个节点就会有0、1、2和3个地方级的工人，请注意，在运行一个单一节点的多进程分布应用程序时，一个进程的当地级别相当于其全球级别。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">31</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=31"><img src="cs336_assignment2_systems/p31.webp" width="612" height="792" alt="第 31 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-32" aria-labelledby="heading-32"><header class="page-heading"><h2 id="heading-32">第 32 页</h2><a href="cs336_assignment2_systems.pdf#page=32">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation">
+<figure class="paper-figure" style="--crop-x: 142; --crop-y: 72; --crop-width: 328; --crop-height: 111;">
+  <div class="paper-figure-crop"><img src="cs336_assignment2_systems/p32.webp" width="612" height="792" alt="两个节点上的进程，各节点内的局部 rank 为 0–3，全局 rank 为 0–7" loading="lazy" decoding="async"></div>
+  <figcaption>图 3：运行在两个节点上、世界大小为 8 的分布式应用。每个工作进程都有全局 rank（0–7）和局部 rank（0–3）。图源：<a href="https://lightning.ai/docs/fabric/stable/advanced/distributed_communication.html">Lightning Fabric 文档</a>。</figcaption>
+</figure>
+<h3 data-level="3">5.1.1 分布式应用基准测试的最佳实践</h3>
 <p>在这部分任务中，你们将制定分布式应用程序的基准，以更好地了解通信的间接费用。</p>
 <ul>
 <li>只要有可能，就在同一台机器上运行基准，以便于进行有控制的比较。</li>
@@ -1175,14 +1267,18 @@ rank 2 data (after all-reduce): tensor([22, 16, 25])</code></pre>
 <li>一般情况下，在CPU上与Gloo本地调试，然后在特定问题中根据需要，在GPU上与NCCL基准调试。</li>
 </ul>
 <p>在后端之间切换，应该与修改你的<code>init_process_group</code>呼叫和拉伸器件投影一样简单。</p>
+<div class="paper-callout" data-continues>
 <h4>题目（<code>distributed_communication_single_node</code>）· 分布式通信（单节点，5 分）</h4>
 <p>写入一个脚本，用于基准单节点多进程设置中全减操作的运行时间。 上面的示例代码可能提供一个合理的起点。 实验有以下不同的设置 :</p>
 <p><code>all</code> <code>-</code> <code>reduce</code> <code>data size</code> 浮点32数据百分数范围为1MB,10MB,100MB,1GB.</p>
 <p><code>Number of GPUs</code> <code>/</code> <code>processes</code> 2, 4, 或 6.</p>
 <p>资源要求:最多6个GPU,每个基准运行时间应少于5分钟。</p>
-<p>提交要求：可交付性:比较各种设置的绘图和/或表格，用2-3句评论你的成果和对各种因素如何相互作用的想法。</p>
-<p>3 详情见<a href="https://github.com/pytorch/pytorch/issues/68112\#issuecomment-965932386">https://github.com/pytorch/pytorch/issues/68112\#issuecomment-965932386</a>。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=32"><img src="cs336_assignment2_systems/p32.webp" width="612" height="792" alt="第 32 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-33" aria-labelledby="heading-33"><header class="page-heading"><h2 id="heading-33">第 33 页</h2><a href="cs336_assignment2_systems.pdf#page=33">英文原文</a></header><div class="page-body"><div class="translation"><h3>5.2 分布式数据并行训练的朴素实现</h3>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:比较各种设置的绘图和/或表格，用2-3句评论你的成果和对各种因素如何相互作用的想法。</p>
+<p>3 详情见<a href="https://github.com/pytorch/pytorch/issues/68112\#issuecomment-965932386">https://github.com/pytorch/pytorch/issues/68112\#issuecomment-965932386</a>。</p></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">32</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=32"><img src="cs336_assignment2_systems/p32.webp" width="612" height="792" alt="第 32 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-33" aria-labelledby="heading-33"><header class="page-heading"><h2 id="heading-33">第 33 页</h2><a href="cs336_assignment2_systems.pdf#page=33">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><h3 data-level="2">5.2 分布式数据并行训练的朴素实现</h3>
 <p>使用PyTorch来撰写分布式应用软件的基本要素,</p>
 <p>数据平行主义将批次分解为多个设备(如GPU),允许对不符合单一设备的大批次大小进行训练，例如，给四个设备，每个设备最多可处理32个批次大小，数据平行训练将有效批次大小为128个。</p>
 <p>下面是天真地进行分布式数据并行训练的步骤。 最初，每个设备都会构建一个( 随机初始化的) 模型。 我们使用广播集体通信操作将模型参数从 0 级发送到所有其他级别。 在训练开始时，每个设备都持有一个相同的模型参数和优化状态的复制件( 如亚当的累积梯度统计 ) 。</p>
@@ -1192,31 +1288,41 @@ rank 2 data (after all-reduce): tensor([22, 16, 25])</code></pre>
 <li>然后，我们使用全减集体通信操作来平均不同设备之间的梯度，因此每个设备都持有所有<code>𝑛</code>实例的平均梯度。</li>
 <li>其次，每个设备都运行一个优化步骤来更新其参数副本——从优化者的角度来说，它只是优化一个本地模型。 参数和优化状态会在所有不同的设备上保持同步，因为它们都从相同的初始模型开始，并优化状态，并且每个迭代都使用相同的平均梯度。 此时，我们完成了一个单一的训练迭代，可以重复这一过程。</li>
 </ol>
+<div class="paper-callout">
 <h4>题目（<code>naive_ddp</code>）· 朴素 DDP（5 分）</h4>
-<p>提交要求：可交付性:实施一种天真形式的分布式数据平行训练，在落后通过后，所有参数梯度都降低。为了测试您的实施，实施[<code>adapters.get_ddp</code>]和(可选)[<code>adapters.ddp_on_after_backward</code>],然后运行<code>uv run pytest</code></p>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:实施一种天真形式的分布式数据平行训练，在落后通过后，所有参数梯度都降低。为了测试您的实施，实施[<code>adapters.get_ddp</code>]和(可选)[<code>adapters.ddp_on_after_backward</code>],然后运行<code>uv run pytest</code></p>
 <p><code>tests/test_ddp.py</code> 。</p>
+</div>
+<div class="paper-callout">
 <h4>题目（<code>naive_ddp_benchmarking</code>）· 朴素 DDP 的基准测试（3 分）</h4>
 <p>在这种天真 DDP 执行中，参数梯度在每次落后的通过后都会逐个降低。 为了更好地了解数据并行训练的间接费用，创建一个脚本，用于在接受这种天真执行 DDP 训练时，以基准衡量您以前执行的语言模型。 测量每个训练步骤的总时间和用于交流梯度的时间比例。 收集第2.1.2 节描述的xl 模型大小的单节点设置(1 节点 x 2 GPU) 中的测量数据。</p>
-<p>提交要求：可交付性:描述您设定的基准，同时说明每个训练迭代的测量时间以及每个设置的通信梯度。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=33"><img src="cs336_assignment2_systems/p33.webp" width="612" height="792" alt="第 33 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-34" aria-labelledby="heading-34"><header class="page-heading"><h2 id="heading-34">第 34 页</h2><a href="cs336_assignment2_systems.pdf#page=34">英文原文</a></header><div class="page-body"><div class="translation"><h3>5.3 改进最简 DDP 实现</h3>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:描述您设定的基准，同时说明每个训练迭代的测量时间以及每个设置的通信梯度。</p></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">33</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=33"><img src="cs336_assignment2_systems/p33.webp" width="612" height="792" alt="第 33 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-34" aria-labelledby="heading-34"><header class="page-heading"><h2 id="heading-34">第 34 页</h2><a href="cs336_assignment2_systems.pdf#page=34">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><h3 data-level="2">5.3 改进最简 DDP 实现</h3>
 <p>我们在第5.2节中看到的最低限度的《发展政策》执行有以下几个主要限制:</p>
 <ol>
 <li>它为每个参数的开关进行单独的全减速操作，每次通信呼叫都会发生超额，因此分批通信呼叫对尽量减少这一超额可能有利。</li>
 <li>它等待后传完成后再通信梯度。 然而，后传是递增计算出来的。 因此，当参数梯度准备好后，它可以立即被传递，而无需等待其他参数的梯度。 这样我们就可以将梯度的通信与后传的计算相重叠，从而减少分布式数据并行训练的间接费用 。</li>
 </ol>
 <p>在这部分任务中，我们将逐一解决这些限制，并衡量对训练速度的影响。</p>
-<h3>5.3.1 减少通信调用次数</h3>
+<h3 data-level="3">5.3.1 减少通信调用次数</h3>
 <p>与其发出每个参数的Transformer的通信呼吁，不如看看我们是否能够通过批量减少所有减值来提高性能。 具体来说，我们将采取我们希望减少的梯度，把它们压缩成一个单一的Transformer,然后减少所有等级的综合梯度。 使用<code>torch._utils._flatten_dense_tensors</code>和</p>
 <p><code>torch._utils._unflatten_dense_tensors</code> 。</p>
+<div class="paper-callout">
 <h4>题目（<code>minimal_ddp_flat_benchmarking</code>）· 使用展平梯度的最简 DDP 基准测试（2 分）</h4>
 <p>修改您最小的 DDP 执行，以从所有参数中通信一个具有平调梯度的Transformer。 将其性能与最小的 DDP 执行相比较，该Transformer在先前使用的条件下为每个参数的Transformer发布全减(1 节点x 2 GPU, xl 模型大小，如第2.1.2 节所述)。</p>
-<p>提交要求：可交付性:每次训练的测量时间和在分布式数据并行训练下用一次性批量全减调法进行梯度交流的时间。</p>
-<h3>5.3.2 让各个参数梯度的通信与计算重叠</h3>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:每次训练的测量时间和在分布式数据并行训练下用一次性批量全减调法进行梯度交流的时间。</p>
+</div>
+<h3 data-level="3">5.3.2 让各个参数梯度的通信与计算重叠</h3>
 <p>虽然分批通信呼叫可能有助于降低与发布大量小型全减操作相关的间接费用，但所有通信时间仍然直接有助于间接费用。 为了解决这个问题，我们可以利用以下观点:落后的通过逐渐计算出每一层的梯度(从损失开始，向输入方向移动),因此，一旦完成参数梯度，我们就可以降低所有参数梯度，通过重复计算落后的通过和梯度的通信来减少数据平行训练的间接费用。</p>
 <p>首先，我们将实施并设定一个分布式数据平行包，在单个参数的变速器在后行时同步减少。 以下指针可能是有用的:</p>
 <p>向后钩子 在一个参数上自动调用一个函数，在它的梯度在向后行积聚后，可以使用<code>register_post_accumulate_grad_hook</code>函数。</p>
-<p>4 更多信息和使用实例见<a href="https://pytorch.org/docs/stable/generated/torch.Tensor.register_post_accumulate_grad_hook.html">https://pytorch.org/docs/stable/generated/torch.Tensor.register_post_accumulate_grad_hook.html</a>。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=34"><img src="cs336_assignment2_systems/p34.webp" width="612" height="792" alt="第 34 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-35" aria-labelledby="heading-35"><header class="page-heading"><h2 id="heading-35">第 35 页</h2><a href="cs336_assignment2_systems.pdf#page=35">英文原文</a></header><div class="page-body"><div class="translation"><p>同步通信 All PyTorch 集体通信操作支持同步<code>async_op=False</code> 和同步执行<code>async_op=True</code> 。 同步调用会阻断，直到在 GPU 上排队。 这并不意味着 CUDA 操作完成，因为 CUDA 操作是同步的。 也就是说，使用输出的后期函数调用会像预期的那样运行 。 5 相反，同步调用会返回分布式请求手柄—— 因此，当函数返回时，无法保证在 GPU 上排队，更不要说完成了 。 要等待操作排队到 GPU 上( 因此输出在以后的操作中可用) , 您可以在返回的通信手柄上拨用<code>handle.wait()</code> 。</p>
+<p>4 更多信息和使用实例见<a href="https://pytorch.org/docs/stable/generated/torch.Tensor.register_post_accumulate_grad_hook.html">https://pytorch.org/docs/stable/generated/torch.Tensor.register_post_accumulate_grad_hook.html</a>。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">34</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=34"><img src="cs336_assignment2_systems/p34.webp" width="612" height="792" alt="第 34 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-35" aria-labelledby="heading-35"><header class="page-heading"><h2 id="heading-35">第 35 页</h2><a href="cs336_assignment2_systems.pdf#page=35">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><p>同步通信 All PyTorch 集体通信操作支持同步<code>async_op=False</code> 和同步执行<code>async_op=True</code> 。 同步调用会阻断，直到在 GPU 上排队。 这并不意味着 CUDA 操作完成，因为 CUDA 操作是同步的。 也就是说，使用输出的后期函数调用会像预期的那样运行 。 5 相反，同步调用会返回分布式请求手柄—— 因此，当函数返回时，无法保证在 GPU 上排队，更不要说完成了 。 要等待操作排队到 GPU 上( 因此输出在以后的操作中可用) , 您可以在返回的通信手柄上拨用<code>handle.wait()</code> 。</p>
 <p>例如，以下两个例子在一个同步或同步调用的百分位数列表中将每个百分位数全部减小:</p>
 <pre><code>tensors = [torch.<span class="syntax-symbol">rand</span>(<span class="syntax-number">5</span>) <span class="syntax-keyword">for</span> _ in <span class="syntax-symbol">range</span>(<span class="syntax-number">10</span>)]
 
@@ -1241,14 +1347,19 @@ handles = []
 <span class="syntax-keyword">for</span> handle in handles:
     handle.<span class="syntax-symbol">wait</span>()
 handles.<span class="syntax-symbol">clear</span>()</code></pre>
+<div class="paper-callout" data-continues>
 <h4>题目（<code>ddp_overlap_individual_parameters</code>）· 对各个参数做通信与计算重叠的 DDP（5 分）</h4>
 <p>执行一个 Python 课程来处理分布式数据并行训练。 该课程应该包装任意的 PyTorch <code>nn.Module</code> , 在训练前注意播报权重(所以所有军衔都有相同的初始参数), 并发出平均梯度的通信呼吁。 我们建议以下的公共界面 :</p>
 <p><code>def</code> <code>__init__</code> <code>(self, module: torch.nn.Module):</code> 由于一个即时PyTorch <code>nn.Module</code> 将会是</p>
 <p>平行地建造一个DDP容器，处理跨等级梯度同步。</p>
 <p><code>def</code> <code>forward</code> <code>(self,</code> <code>*</code> <code>inputs,</code> <code>**</code> <code>kwargs):</code> 调用包好的模块 <code>forward()</code> 方法与该方法</p>
 <p>提供了位置参数和关键词参数。</p>
-<p>5 在高级情况下，如果您正在使用多个 CUDA 流，您可能需要在流中明确同步，以确保输出为以后的操作做好准备。见<a href="https://pytorch.org/docs/stable/notes/cuda.html\#cuda-streams">https://pytorch.org/docs/stable/notes/cuda.html\#cuda-streams</a> 。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=35"><img src="cs336_assignment2_systems/p35.webp" width="612" height="792" alt="第 35 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-36" aria-labelledby="heading-36"><header class="page-heading"><h2 id="heading-36">第 36 页</h2><a href="cs336_assignment2_systems.pdf#page=36">英文原文</a></header><div class="page-body"><div class="translation"><p><code>def</code> <code>finish_gradient_synchronization</code> <code>(self):</code> 当呼叫时，等待同步通信</p>
+<p>5 在高级情况下，如果您正在使用多个 CUDA 流，您可能需要在流中明确同步，以确保输出为以后的操作做好准备。见<a href="https://pytorch.org/docs/stable/notes/cuda.html\#cuda-streams">https://pytorch.org/docs/stable/notes/cuda.html\#cuda-streams</a> 。</p></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">35</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=35"><img src="cs336_assignment2_systems/p35.webp" width="612" height="792" alt="第 35 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-36" aria-labelledby="heading-36"><header class="page-heading"><h2 id="heading-36">第 36 页</h2><a href="cs336_assignment2_systems.pdf#page=36">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><div class="paper-callout" data-continuation>
+<p><code>def</code> <code>finish_gradient_synchronization</code> <code>(self):</code> 当呼叫时，等待同步通信</p>
 <p>呼叫结束 GPU。</p>
 <p>为了使用这个课程来进行分布式训练，我们将通过一个模块来包装，然后在运行<code>optimizer.step()</code>前给<code>finish_gradient_synchronization()</code>添加一个呼叫，以确保最优化的步，一个取决于梯度的操作，能够安全地排队:</p>
 <pre><code>model = <span class="syntax-symbol">ToyModel</span>().<span class="syntax-symbol">to</span>(device)
@@ -1261,18 +1372,24 @@ ddp_model = <span class="syntax-symbol">DDP</span>(model)
     loss.<span class="syntax-symbol">backward</span>()
     ddp_model.<span class="syntax-symbol">finish_gradient_synchronization</span>()
     optimizer.<span class="syntax-symbol">step</span>()</code></pre>
-<p>提交要求：可交付性: 执行一个容器课，处理分布式数据并行训练。 该课应重叠梯度通讯和后传通行证的计算。 要测试您的 DDP 课，首先执行适配器 [<code>adapters.get_ddp</code>] 和 [<code>adapters.ddp_on_after_backward</code>] (后者是可选的，取决于您的执行，您可能不需要它 )。</p>
+<p class="deliverable"><strong>提交要求</strong>：可交付性: 执行一个容器课，处理分布式数据并行训练。 该课应重叠梯度通讯和后传通行证的计算。 要测试您的 DDP 课，首先执行适配器 [<code>adapters.get_ddp</code>] 和 [<code>adapters.ddp_on_after_backward</code>] (后者是可选的，取决于您的执行，您可能不需要它 )。</p>
 <p>然后，为了执行测试，运行<code>uv run pytest tests/test_ddp.py</code> 。我们建议多次运行测试(例如5),以确保测试能够可靠地通过。</p>
+</div>
+<div class="paper-callout">
 <h4>题目（<code>ddp_overlap_individual_parameters_benchmarking</code>）· 对各个参数做通信与计算重叠的 DDP 基准测试（1 分）</h4>
 <p>(a) 在重叠的后向通过时，设定执行《德班宣言和行动纲领》的绩效基准</p>
 <p>使用单个参数梯度的通信计算。将其性能与我们先前研究的设置(每个参数的变位器发出一个全减，或者在所有参数变位器的切换上发出一个单一的全减)进行对比，设置相同:1节点,2个GPU,以及第2.1.2节描述的xl模型大小。</p>
-<p>提交要求：可交付性:每次训练迭代的测量时间，当后传与单个参数梯度的通信相重叠时，有1-2句比较结果。</p>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:每次训练迭代的测量时间，当后传与单个参数梯度的通信相重叠时，有1-2句比较结果。</p>
 <p>(b) 将基准代码(使用1个节点、2个GPU、xl模型大小设置)与</p>
 <p>Night 剖面描述器，将初始 DDP 执行与这个重叠的执行进行比较。 视觉上比较两个痕迹，并提供剖面描述器截图，显示一个执行与通信重叠计算，而另一个则不计算。</p>
-<p>提交要求：可执行文件:2个截图(一个来自最初的DDP执行，另一个来自这个DDP执行，与通讯重叠计算),可视地显示通讯是否与反向传播重叠。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=36"><img src="cs336_assignment2_systems/p36.webp" width="612" height="792" alt="第 36 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-37" aria-labelledby="heading-37"><header class="page-heading"><h2 id="heading-37">第 37 页</h2><a href="cs336_assignment2_systems.pdf#page=37">英文原文</a></header><div class="page-body"><div class="translation"><h3>6 优化器状态分片</h3>
+<p class="deliverable"><strong>提交要求</strong>：可执行文件:2个截图(一个来自最初的DDP执行，另一个来自这个DDP执行，与通讯重叠计算),可视地显示通讯是否与反向传播重叠。</p></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">36</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=36"><img src="cs336_assignment2_systems/p36.webp" width="612" height="792" alt="第 36 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-37" aria-labelledby="heading-37"><header class="page-heading"><h2 id="heading-37">第 37 页</h2><a href="cs336_assignment2_systems.pdf#page=37">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><h3 data-level="1">6 优化器状态分片</h3>
 <p>分布式数据并行训练在概念上简单，往往非常有效，但要求每个军阶都持有一个不同的模型参数和优化状态的复制品，这种冗余可以带来巨大的内存成本。 例如，亚当W优化器每个参数维持两个浮点，这意味着它消耗的内存是模型加权数的两倍。 S. Rajbhandari等人 [5] 描述了通过分割(1) 优化状态,(2) 梯度,(3) 参数跨等级，在工人之间进行必要交流，减少数据平行训练中的冗余的几种方法。</p>
 <p>在这部分任务中，我们将通过实施一个简化的优化状态变硬化版本来降低每个等级的内存消耗。 各个等级的优化实例不会对所有参数保持优化状态，而只会处理一个参数的子集(约1 / <code>world_size</code> ) 。 当每个等级的优化人员采取优化步骤时，它只会更新其硬度中的模型参数子集。 然后，每个等级会向其他等级广播其更新参数，以确保模型参数在每一个优化步骤后保持同步。</p>
+<div class="paper-callout">
 <h4>题目（<code>optimizer_state_sharding</code>）· 优化器状态分片（15 分）</h4>
 <p>执行 Python 类来处理优化器状态的硬化。 类应该包装任意的输入 PyTorch <code>optim.Optimizer</code> , 并在每个优化器步骤后注意同步更新参数。 我们建议使用下列公共界面 :</p>
 <p><code>def</code><code>__init__</code><code>(self, params, optimizer_cls: Type[Optimizer],</code><code>**</code><code>kwargs: Any):</code> 初始化</p>
@@ -1283,26 +1400,36 @@ ddp_model = <span class="syntax-symbol">DDP</span>(model)
 <p>提供了结束语和关键词参数。更新参数后，与其它顺序同步。</p>
 <p><code>def</code> <code>add_param_group</code> <code>(self, param_group:</code> <code>dict</code> <code>[</code> <code>str</code> <code>, Any]):</code> 本方法应增加一个参数。</p>
 <p>超级建筑师在构建加固的优化器时使用这种方法，在训练时也可以使用这种方法(例如，在模型中逐步解冻层 ) 。 因此，这种方法应当处理在排位中分配模型参数的问题。</p>
-<p>提交要求：可交付性: 执行一个容器类来处理优化器状态的硬化。 为了测试您的软化优化器，首先执行适配器 [<code>adapters.get_sharded_optimizer</code>] 。 然后，执行测试，运行<code>uv run pytest tests/test_sharded_optimizer.py</code> 。 我们建议进行多次测试( 如 5) , 以确保测试能可靠通过 。</p>
-<p>现在，我们实施了最优化状态的硬化，让我们分析一下它对训练期间的顶峰内存使用和运行时间管理的影响。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=37"><img src="cs336_assignment2_systems/p37.webp" width="612" height="792" alt="第 37 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-38" aria-labelledby="heading-38"><header class="page-heading"><h2 id="heading-38">第 38 页</h2><a href="cs336_assignment2_systems.pdf#page=38">英文原文</a></header><div class="page-body"><div class="translation"><h4>题目（<code>optimizer_state_sharding_accounting</code>）· 优化器状态分片的资源核算（5 分）</h4>
+<p class="deliverable"><strong>提交要求</strong>：可交付性: 执行一个容器类来处理优化器状态的硬化。 为了测试您的软化优化器，首先执行适配器 [<code>adapters.get_sharded_optimizer</code>] 。 然后，执行测试，运行<code>uv run pytest tests/test_sharded_optimizer.py</code> 。 我们建议进行多次测试( 如 5) , 以确保测试能可靠通过 。</p>
+</div>
+<p>现在，我们实施了最优化状态的硬化，让我们分析一下它对训练期间的顶峰内存使用和运行时间管理的影响。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">37</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=37"><img src="cs336_assignment2_systems/p37.webp" width="612" height="792" alt="第 37 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-38" aria-labelledby="heading-38"><header class="page-heading"><h2 id="heading-38">第 38 页</h2><a href="cs336_assignment2_systems.pdf#page=38">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><div class="paper-callout" data-continuation>
+<h4>题目（<code>optimizer_state_sharding_accounting</code>）· 优化器状态分片的资源核算（5 分）</h4>
 <p>(a) 创建一个脚本，用于在训练语言模型时描述峰值内存使用情况。</p>
 <p>。使用标准配置(1个节点,2个GPU,xl模型大小),在模型初始化后，直接在优化器步骤前，直接在优化器步骤后，报告顶峰内存使用情况。结果是否与您的预期一致？ 将每个设置中的内存使用情况(例如参数内存多少，优化器状态等)分解开来。</p>
-<p>提交要求：可交付:2-3句响应，并获得顶峰内存使用结果，分解内存如何分拆不同的模型和优化器组件。</p>
+<p class="deliverable"><strong>提交要求</strong>：可交付:2-3句响应，并获得顶峰内存使用结果，分解内存如何分拆不同的模型和优化器组件。</p>
 <p>(b) 我们实施最佳状态强化措施如何影响训练速度？</p>
 <p>用于标准配置(1个节点,2个GPU,xl模型大小)的每次迭代所花费的时间与和不优化状态的加固时间。</p>
-<p>提交要求：2-3句回应与你的时间。</p>
+<p class="deliverable"><strong>提交要求</strong>：2-3句回应与你的时间。</p>
 <p>(c) 我们优化状态强化的方法与ZeRO第1阶段(描述为:</p>
 <p>泽罗-DP<code>𝑃</code><code>𝑜𝑠</code>,载于S. Rajbhandari、J. Rasley、O. Ruwase和Y. He[5])?</p>
-<p>提交要求：可交付性:任何差异的2-3句子摘要，特别是与内存和通信量有关的差异。</p>
-<h3>7 全分片数据并行</h3>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:任何差异的2-3句子摘要，特别是与内存和通信量有关的差异。</p>
+</div>
+<h3 data-level="1">7 全分片数据并行</h3>
 <p>有了更优化的状态硬化和并行的数据，我们就可以将优化的状态和激活分解到我们的数据平行轴上。 然而，我们的模型权重仍然是重复的 — — 我们把全部的复制都存储在每个GPU上。</p>
 <p>我们可以将我们的数据平行(DP)轴转换成一个完全硬化的数据平行轴(FSDP)来解决这个问题。 有了FSDP,每个GPU只存储自己每个重量计时器的切片，但必须从其他GPU中拉出切片来形成全重计时器，使用全重计时器来准备向前或后向的通过。</p>
 <p>为了避免GPU在等待通信完成的情况下进行计算，大多数FSDP执行都会在操作前安排层层的全加法，这意味着相关的权重在需要之前就已经准备好了，防止通信阻断计算。 这使得重量压抑通信脱离了关键路径，这意味着只要通信能够跟上计算并排好时间，它就没有任何成本。</p>
 <p>有些层在内存中足够小，并且计算出传输时的延迟性水平并不值得。 您应该标记这些层，以免被 FSDP 所磨损。 在我们的架构中，规范大多是这样的。 这让我们有嵌入层和每个线性层。</p>
 <p>虽然在FP32中需要存储主重(任何反复累积到的值对精度敏感),但重量不需要在FP32中使用。 混合精度中，在使用前我们总是会转换到低精度计算数据类型，因此甚至在传递重量以节省带宽之前，我们也可以进行转换。</p>
-<h4>题目（<code>fsdp</code>）· 全分片数据并行（15 分）</h4></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=38"><img src="cs336_assignment2_systems/p38.webp" width="612" height="792" alt="第 38 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-39" aria-labelledby="heading-39"><header class="page-heading"><h2 id="heading-39">第 39 页</h2><a href="cs336_assignment2_systems.pdf#page=39">英文原文</a></header><div class="page-body"><div class="translation"><p>执行一个 Python 课程，用于全硬化的数据并行训练。该课程应当将任意的 PyTorch <code>nn.Module</code> (你的完整模型) 包起来，并钩入或包入其中的任何<code>Linear</code> 或<code>Embedding</code> 层。 我们建议使用以下的公共界面 :</p>
+<div class="paper-callout" data-continues>
+<h4>题目（<code>fsdp</code>）· 全分片数据并行（15 分）</h4></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">38</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=38"><img src="cs336_assignment2_systems/p38.webp" width="612" height="792" alt="第 38 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-39" aria-labelledby="heading-39"><header class="page-heading"><h2 id="heading-39">第 39 页</h2><a href="cs336_assignment2_systems.pdf#page=39">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><div class="paper-callout" data-continuation>
+<p>执行一个 Python 课程，用于全硬化的数据并行训练。该课程应当将任意的 PyTorch <code>nn.Module</code> (你的完整模型) 包起来，并钩入或包入其中的任何<code>Linear</code> 或<code>Embedding</code> 层。 我们建议使用以下的公共界面 :</p>
 <p><code>def</code> <code>__init__</code> <code>(self, module: torch.nn.Module, compute_dtype: torch.dtype</code> <code>|</code> <code>None</code> <code>=</code> <code>None</code> <code>):</code></p>
 <p>鉴于要并行的瞬间PyTorch<code>nn.Module</code>, 构造一个处理重负和梯度减小散射的FSDP模块。 请确保您的钩子或模块在前方通过时将重负包住。 要限制内存使用，只有在第2层完成前才能开始集合。 在后方通过时，您的钩子或模块包装器应该全加，才能有计算可用的重负。 当梯度可用时，它们应该减少散射到相应的级别。 当使用后，请确保释放所收集的重负 。</p>
 <p>提供<code>compute_dtype</code>,在通信或计算前将权重投放在该dtype上，同时在FP32中保持主权重和优化器更新。</p>
@@ -1310,28 +1437,33 @@ ddp_model = <span class="syntax-symbol">DDP</span>(model)
 <p>提供了位置参数和关键词参数。</p>
 <p><code>def</code> <code>finish_gradient_synchronization</code> <code>(self):</code> 当呼叫时，等待同步通信</p>
 <p>呼叫结束 GPU。</p>
-<p>提交要求：可交付性: 执行一个容器类，处理完全被压缩的数据并行训练。 这个容器的每一块分片都应该与 AdamW 执行标准兼容，从任务 1 。 要测试您的 FSDP 执行，请执行适配器 [<code>adapters.get_fsdp</code>] 。 用 <code>uv run pytest tests/test_fsdp.py</code> 运行测试。 我们建议进行多次测试( 例如 5 ) , 以抓住任何比赛条件 。</p>
+<p class="deliverable"><strong>提交要求</strong>：可交付性: 执行一个容器类，处理完全被压缩的数据并行训练。 这个容器的每一块分片都应该与 AdamW 执行标准兼容，从任务 1 。 要测试您的 FSDP 执行，请执行适配器 [<code>adapters.get_fsdp</code>] 。 用 <code>uv run pytest tests/test_fsdp.py</code> 运行测试。 我们建议进行多次测试( 例如 5 ) , 以抓住任何比赛条件 。</p>
+</div>
+<div class="paper-callout">
 <h4>题目（<code>fsdp_accounting</code>）· FSDP 资源核算（5 分）</h4>
 <p>(a) 鉴于你在第6节中的分析，预计从高峰期中节省多少记忆,</p>
 <p>执行 FSDP 吗？ 您可以忽略在计算中每个 GPU 的全加重所需的预分配缓冲器的大小 。</p>
-<p>提交要求：2-3句回应与你的调查结果。</p>
+<p class="deliverable"><strong>提交要求</strong>：2-3句回应与你的调查结果。</p>
 <p>(b) 在两个GPU上描述xl模型，并注意所有重量。</p>
 <p>通信及时完成，直到前行结束？</p>
-<p>提交要求：2 - 3 句回应您的计时。 包含 Nsight 的截图来支持您的诉求 。</p>
-<h3>8 分析并行策略</h3>
+<p class="deliverable"><strong>提交要求</strong>：2 - 3 句回应您的计时。 包含 Nsight 的截图来支持您的诉求 。</p>
+</div>
+<h3 data-level="1">8 分析并行策略</h3>
 <p>我们可以在训练进程上形成更多的轴心，一些共同战略包括:</p>
 <ul>
 <li>数据并行主义(DP)——将数据批次分成多个设备，每个设备会计算自身批次的梯度，梯度再平均划分为设备。</li>
 <li>Fully-Sharded Data Avilism(FSDP) — — 在数据并行性之上，我们还将优化状态、梯度和权重划分到设备之间，以减少内存使用。设备在前向和后向通过期间需要从其他设备中收集权重分片。</li>
-</ul></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=39"><img src="cs336_assignment2_systems/p39.webp" width="612" height="792" alt="第 39 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-40" aria-labelledby="heading-40"><header class="page-heading"><h2 id="heading-40">第 40 页</h2><a href="cs336_assignment2_systems.pdf#page=40">英文原文</a></header><div class="page-body"><div class="translation"><ul>
+</ul></div></div>
+<footer class="paper-page-number" aria-hidden="true">39</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=39"><img src="cs336_assignment2_systems/p39.webp" width="612" height="792" alt="第 39 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-40" aria-labelledby="heading-40"><header class="page-heading"><h2 id="heading-40">第 40 页</h2><a href="cs336_assignment2_systems.pdf#page=40">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><ul>
 <li>tensor 并行论(TP)——重量矩阵在输入或输出维度之间被硬化。 设备计算出与其硬化相对应的激活，然后激活被降低或收集到设备之间。</li>
 <li>管道平行主义(PP)——该模型依层分解为多个阶段，其中每个阶段运行在不同的设备上。</li>
 <li>专家平行主义(EP)——混合专家模型中的专家被分成不同的设备，每个设备为自己的专家计算输出。</li>
 </ul>
 <p>在这一节中，我们将在简化的环境下进行一些基本的数学，在平行战略之间做出选择，并决定如何将它们结合起来。 首先，我们将专注于DP、FSDP、TP及其组合。 我们的方法是计算每个战略的通信成本，并将其与计算成本进行比较，这告诉我们在通信成本成为瓶颈之前，我们可以放大多少设备。</p>
 <p>关于TPU/GPU地形学和平行主义策略的更详细处理,TPU缩放书(J. Austin et al. [6])是一个极好的资源。 关于更详细的管道平行讨论，参见&quot;超规模游戏本附录&quot;(H. Z. P. N. M. L. W. T. Nuamane Tazi Ferdinand Mom [7]),这些书的其余部分还有许多你可能认为有用的其他信息。</p>
-<h3>8.1 通信原语</h3>
+<h3 data-level="2">8.1 通信原语</h3>
 <p>我们的第一步是了解通讯原始。 在我们的简化设置中，假设我们有<code>𝑁</code> 设备编号<code>0, …, 𝑁−1</code>, 而每对设备通过链接连接。 我们还假设每个设备有<code>𝑊</code> 外向带宽(即外向) ; 换句话说，每个设备可以以每秒<code>𝑊</code> 字节的速度向另一个设备发送数据。 我们如何执行收集和减少？</p>
 <p>执行全加太操作的一个常见方法是环全加太。 回顾在全加太中，每个设备<code>𝑖</code>以大小<code>𝑥</code><code>𝑖</code>的块<code>𝑆</code>开始。</p>
 <p><code>𝑁</code> ,最后以整个 <code>𝑥= [𝑥</code> <code>0</code> <code>, …, 𝑥</code> <code>𝑁−1</code> <code>]</code> 大小变化 <code>𝑆</code> (以字节表示)在一个环中，我们按圆排列设备。在每个步骤中，每个设备将其当前块发送到下一个设备的右侧，并将其从设备收到的块存储到它的左侧。这个过程重复，每个设备将刚收到的块传递到右侧，并从左侧接收一个新的块。 <code>𝑁−1</code> 步数，每个设备都有整声道。</p>
@@ -1354,11 +1486,14 @@ ddp_model = <span class="syntax-symbol">DDP</span>(model)
 </ul>
 <p>在<code>𝑁−1</code>步骤之后，设备<code>𝑖</code>则有整块<code>𝑦</code><code>𝑖</code>的总和，所以环减少散<code>𝑁−1</code></p>
 <img class="formula" src="cs336_assignment2_systems/p40-25.webp" alt="公式：𝑁" width="16" height="15" loading="lazy" decoding="async">
-<p><code>𝑆</code> <code>𝑊</code>秒，就像环全加瑟。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=40"><img src="cs336_assignment2_systems/p40.webp" width="612" height="792" alt="第 40 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-41" aria-labelledby="heading-41"><header class="page-heading"><h2 id="heading-41">第 41 页</h2><a href="cs336_assignment2_systems.pdf#page=41">英文原文</a></header><div class="page-body"><div class="translation"><p>最后，让我们实施全减环。在全减环中，每个设备 <code>𝑖</code> 以全音量开始 <code>𝑥</code> <code>(𝑖)</code> 大小变化 <code>𝑆</code> ,并最后减少 <code>𝑦= ∑</code> <code>𝑁−1</code></p>
+<p><code>𝑆</code> <code>𝑊</code>秒，就像环全加瑟。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">40</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=40"><img src="cs336_assignment2_systems/p40.webp" width="612" height="792" alt="第 40 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-41" aria-labelledby="heading-41"><header class="page-heading"><h2 id="heading-41">第 41 页</h2><a href="cs336_assignment2_systems.pdf#page=41">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><p>最后，让我们实施全减环。在全减环中，每个设备 <code>𝑖</code> 以全音量开始 <code>𝑥</code> <code>(𝑖)</code> 大小变化 <code>𝑆</code> ,并最后减少 <code>𝑦= ∑</code> <code>𝑁−1</code></p>
 <p><code>𝑖=0</code> <code>𝑥</code> <code>(𝑖)</code>. 我们将实施所有减速，作为环的减速散射，然后是环的减速散射，所以环的减速<code>2</code> <code>𝑁−1</code>.</p>
 <img class="formula" src="cs336_assignment2_systems/p41-02.webp" alt="公式：𝑁" width="16" height="15" loading="lazy" decoding="async">
 <p><code>𝑆</code> <code>𝑊</code> 秒数。</p>
+<div class="paper-callout">
 <h4>题目（<code>alternate_ring_all_reduce</code>）· 环形 all-reduce 的另一种实现（1 分）</h4>
 <p>而不是将所有减量作为环减少散数，然后是环减少散数，让我们使用以下算法:</p>
 <p>对于步骤<code>𝑡= 1, …, 𝑁−1</code>,装置<code>𝑖</code>具有下列特性:</p>
@@ -1369,8 +1504,9 @@ ddp_model = <span class="syntax-symbol">DDP</span>(model)
 <li>更新部分金额:<code>𝑦←𝑦+ 𝑥</code> <code>((𝑖−𝑡) mod 𝑁)</code></li>
 </ul>
 <p>在与上述<code>𝑊</code>相同的设置中，每个设备<code>𝑥</code><code>(𝑖)</code>都是大小<code>𝑆</code>,这个算法需要多长时间？</p>
-<p>提交要求：可交付性:以<code>𝑆</code>,<code>𝑁</code>和<code>𝑊</code>为单位的答案，以及一个判决理由。</p>
-<h3>8.2 分析数据并行</h3>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:以<code>𝑆</code>,<code>𝑁</code>和<code>𝑊</code>为单位的答案，以及一个判决理由。</p>
+</div>
+<h3 data-level="2">8.2 分析数据并行</h3>
 <p>鉴于我们的交流原始，我们准备分析平行主义战略。 我们将分析一个单一FFN层的平行化。 回顾给定的输入<code>𝒙</code>,我们前进的路由如下:</p>
 <img class="formula" src="cs336_assignment2_systems/p41-15-full.webp" alt="公式：𝒙𝟏= 𝒙𝑾𝟏
 (20) 𝒙𝟐= 𝒙𝑾𝟐
@@ -1390,8 +1526,10 @@ ddp_model = <span class="syntax-symbol">DDP</span>(model)
 <p>其中<code>∗</code>表示元素乘法。</p>
 <p>回顾在数据与<code>𝑁</code><code>DP</code>设备的并行性中，我们把输入<code>𝒙</code>硬化为大小<code>𝒙</code><code>(𝒊)</code><code>(</code><code>𝐵</code></p>
 <p><code>𝑁</code> <code>DP</code> <code>, 𝐷)</code>. 前向传播照常进行，无需集合通信，得到激活值<code>𝒚</code> <code>(𝒊)</code> 大小<code>(</code> <code>𝐵</code> .</p>
-<p><code>𝑁</code> <code>DP</code> <code>, 𝐷)</code> (英语).</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=41"><img src="cs336_assignment2_systems/p41.webp" width="612" height="792" alt="第 41 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-42" aria-labelledby="heading-42"><header class="page-heading"><h2 id="heading-42">第 42 页</h2><a href="cs336_assignment2_systems.pdf#page=42">英文原文</a></header><div class="page-body"><div class="translation"><p>后传，按常规进行批量硬化激活，设备<code>𝑖</code>最后是梯度</p>
+<p><code>𝑁</code> <code>DP</code> <code>, 𝐷)</code> (英语).</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">41</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=41"><img src="cs336_assignment2_systems/p41.webp" width="612" height="792" alt="第 41 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-42" aria-labelledby="heading-42"><header class="page-heading"><h2 id="heading-42">第 42 页</h2><a href="cs336_assignment2_systems.pdf#page=42">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><p>后传，按常规进行批量硬化激活，设备<code>𝑖</code>最后是梯度</p>
 <img class="formula" src="cs336_assignment2_systems/p42-01-full.webp" alt="公式：𝒅𝑾(𝒊) 𝟑
 = 𝒛(𝒊)⊤𝒅𝒚(𝒊)
 (31) 𝒅𝑾(𝒊) 𝟐
@@ -1401,17 +1539,19 @@ ddp_model = <span class="syntax-symbol">DDP</span>(model)
 (33)" width="319" height="70" loading="lazy" decoding="async">
 <p>我们只得到部分总和，而不是所有<code>𝐵</code>外产物的<code>𝐵</code></p>
 <p><code>𝑁</code> <code>DP</code> 外部产品用于我们输入的硬体。然后，我们需要在设备之间做一个全减法，以获得全梯度<code>𝒅𝑾</code> <code>𝟑</code>, <code>𝒅𝑾</code> <code>𝟐</code>和 <code>𝒅𝑾</code> <code>𝟏</code> 。</p>
+<div class="paper-callout">
 <h4>题目（<code>data_parallel_calcs</code>）· 数据并行计算（3 分）</h4>
 <p>当数据平行化成为通讯瓶颈时，我们现在有我们需要计算的一切。 让我们<code>𝐶</code> (在FLOP/s中) 表示设备加速速度，以及<code>𝑊</code> (每秒字节) 表示每个设备的脉冲带宽。 然后，我们可以计算计算时间和通讯时间。 因为计算和通讯可以重叠，当通讯时间比计算时间大时，我们就会陷入瓶颈。我们会假设所有重量和激活都在FP16(即两个字节)中。</p>
 <p>(a) 需要多少FLOP来计算反向传播，与<code>𝑁</code><code>DP</code>数据平行？</p>
 <p>您可以忽略所有非 Matmul 操作 。 记得 matmul<code>(𝐴, 𝐵)(𝐵, 𝐶) →(𝐴, 𝐶)</code> 需要 flops<code>2𝐴𝐵𝐶</code> 。</p>
-<p>提交要求：可交付性:回答<code>𝐵</code>,<code>𝐷</code>,<code>𝐷</code>,<code>FF</code>,<code>𝑁</code>,<code>DP</code>,以及一个判决理由。</p>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:回答<code>𝐵</code>,<code>𝐷</code>,<code>𝐷</code>,<code>FF</code>,<code>𝑁</code>,<code>DP</code>,以及一个判决理由。</p>
 <p>(b) 后行需要多少通信时间，与<code>𝑁</code>数据并行性<code>DP</code>通信时间？</p>
-<p>提交要求：可交付性:以<code>𝐵</code>,<code>𝐷</code>,<code>𝐷</code>,<code>FF</code>,<code>𝑁</code>,<code>DP</code>和<code>𝑊</code>的子集表示的答案，并附有一个判决理由。</p>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:以<code>𝐵</code>,<code>𝐷</code>,<code>𝐷</code>,<code>FF</code>,<code>𝑁</code>,<code>DP</code>和<code>𝑊</code>的子集表示的答案，并附有一个判决理由。</p>
 <p>(c) 确定其他参数，在我们通信之前，可以有多大<code>𝑁</code><code>DP</code>?</p>
 <p>瓶颈？</p>
-<p>提交要求：可实现性:与 <code>𝑁</code> <code>DP</code> 并用一个子集表示 <code>𝐵</code> , <code>𝐷</code> , <code>𝐷</code> <code>FF</code> , <code>𝐶</code> ,以及 <code>𝑊</code> 另一方面，还有一个判决的理由。</p>
-<h3>8.3 分析全分片数据并行</h3>
+<p class="deliverable"><strong>提交要求</strong>：可实现性:与 <code>𝑁</code> <code>DP</code> 并用一个子集表示 <code>𝐵</code> , <code>𝐷</code> , <code>𝐷</code> <code>FF</code> , <code>𝐶</code> ,以及 <code>𝑊</code> 另一方面，还有一个判决的理由。</p>
+</div>
+<h3 data-level="2">8.3 分析全分片数据并行</h3>
 <p>接下来，让我们来分析FSDP。 与DP一样,FSDP也使输入和激活的批量维度变得坚硬。 此外，为了节省记忆，我们还使优化态、梯度和重量变得坚硬。 我们可以沿任意维度来压重，产生硬体<code>𝑾</code><code>(𝒊)</code></p>
 <p><code>𝟏</code> , <code>𝑾</code> <code>(𝒊)</code></p>
 <p><code>𝟐</code>和<code>𝑾</code> <code>(𝒊)</code></p>
@@ -1420,8 +1560,10 @@ ddp_model = <span class="syntax-symbol">DDP</span>(model)
 <p>在前传中，我们只需将数据平行的前向传播到批量硬化的输入上。但是，要做到这一点，我们要记住，我们需要首先在设备上方全部分量:</p>
 <img class="formula" src="cs336_assignment2_systems/p42-28-full.webp" alt="公式：𝑁FSDP−1 )
 (34) 𝑾𝟏= all-gather ({𝑾(𝒊) 𝟏} 𝑖=0 𝑁FSDP−1 )
-(35) 𝑾𝟐= all-gather ({𝑾(𝒊) 𝟐} 𝑖=0" width="356" height="68" loading="lazy" decoding="async"></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=42"><img src="cs336_assignment2_systems/p42.webp" width="612" height="792" alt="第 42 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-43" aria-labelledby="heading-43"><header class="page-heading"><h2 id="heading-43">第 43 页</h2><a href="cs336_assignment2_systems.pdf#page=43">英文原文</a></header><div class="page-body"><div class="translation"><img class="formula" src="cs336_assignment2_systems/p43-00-full.webp" alt="公式：𝑁FSDP−1 )
+(35) 𝑾𝟐= all-gather ({𝑾(𝒊) 𝟐} 𝑖=0" width="356" height="68" loading="lazy" decoding="async"></div></div>
+<footer class="paper-page-number" aria-hidden="true">42</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=42"><img src="cs336_assignment2_systems/p42.webp" width="612" height="792" alt="第 42 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-43" aria-labelledby="heading-43"><header class="page-heading"><h2 id="heading-43">第 43 页</h2><a href="cs336_assignment2_systems.pdf#page=43">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><img class="formula" src="cs336_assignment2_systems/p43-00-full.webp" alt="公式：𝑁FSDP−1 )
 (36) 𝑾𝟑= all-gather ({𝑾(𝒊) 𝟑} 𝑖=0" width="356" height="34" loading="lazy" decoding="async">
 <img class="formula" src="cs336_assignment2_systems/p43-05.webp" alt="公式：(do batch-sharded forward pass)
 (37)" width="350" height="18" loading="lazy" decoding="async">
@@ -1441,18 +1583,24 @@ ddp_model = <span class="syntax-symbol">DDP</span>(model)
 (44) 𝟑
 = reduce-scatter ({𝒅𝑾(𝒊) 𝟑} 𝑖=0" width="377" height="102" loading="lazy" decoding="async">
 <p>注意:硬化标记(上标注<code>(𝑖)</code>)是超载的:对减散器的投入是全重的部分总和，而输出则是全重的全数。</p>
+<div class="paper-callout" data-continues>
 <h4>题目（<code>fsdp_calcs</code>）· 全分片数据并行计算（3 分）</h4>
 <p>在与数据并行计算相同的环境下，让我们计算何时FSDP成为通讯瓶颈。</p>
 <p>(a) 用<code>𝑁</code><code>FSDP</code>FSDP计算反向传播需要多少FLOP?</p>
 <p>关于前传的事？</p>
-<p>提交要求：可交付性:两个答案，分别是<code>𝐵</code>,<code>𝐷</code>,<code>𝐷</code>,<code>FF</code>,<code>𝑁</code>,<code>FSDP</code>,以及两个一判决理由。</p>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:两个答案，分别是<code>𝐵</code>,<code>𝐷</code>,<code>𝐷</code>,<code>FF</code>,<code>𝑁</code>,<code>FSDP</code>,以及两个一判决理由。</p>
 <p>(b) 反向传播需要多少通信时间，与<code>𝑁</code><code>FSDP</code>FSDP通信？</p>
 <p>关于前传的事？</p>
-<p>提交要求：可交付性:两个回答，分别是<code>𝐵</code>,<code>𝐷</code>,<code>𝐷</code>,<code>FF</code>,<code>𝑁</code>,<code>FSDP</code>和<code>𝑊</code>,以及两个一判决理由。</p>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:两个回答，分别是<code>𝐵</code>,<code>𝐷</code>,<code>𝐷</code>,<code>FF</code>,<code>𝑁</code>,<code>FSDP</code>和<code>𝑊</code>,以及两个一判决理由。</p>
 <p>(c) 确定其他参数，在落后通过之前<code>𝑁</code><code>FSDP</code>可变成多大</p>
-<p>通讯瓶颈？</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=43"><img src="cs336_assignment2_systems/p43.webp" width="612" height="792" alt="第 43 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-44" aria-labelledby="heading-44"><header class="page-heading"><h2 id="heading-44">第 44 页</h2><a href="cs336_assignment2_systems.pdf#page=44">英文原文</a></header><div class="page-body"><div class="translation"><p>提交要求：两个不平等现象 <code>𝑁</code> <code>FSDP</code> 并用一个子集表示 <code>𝐵</code> , <code>𝐷</code> , <code>𝐷</code> <code>FF</code> , <code>𝐶</code> ,以及 <code>𝑊</code> 另一方面，还有两个单一判决的理由。</p>
-<h3>8.4 分析张量并行</h3>
+<p>通讯瓶颈？</p></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">43</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=43"><img src="cs336_assignment2_systems/p43.webp" width="612" height="792" alt="第 43 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-44" aria-labelledby="heading-44"><header class="page-heading"><h2 id="heading-44">第 44 页</h2><a href="cs336_assignment2_systems.pdf#page=44">英文原文</a></header><div class="paper" data-print-compact="equations"><div class="page-body"><div class="translation"><div class="paper-callout" data-continuation>
+<p class="deliverable"><strong>提交要求</strong>：两个不平等现象 <code>𝑁</code> <code>FSDP</code> 并用一个子集表示 <code>𝐵</code> , <code>𝐷</code> , <code>𝐷</code> <code>FF</code> , <code>𝐶</code> ,以及 <code>𝑊</code> 另一方面，还有两个单一判决的理由。</p>
+</div>
+<h3 data-level="2">8.4 分析张量并行</h3>
 <p>在实际中,FSDP常常与一种称为拉伸平行主义(TP)的平行主义策略相结合。 在TP中，我们把每个器件的重量矩阵的输入或输出维度都硬化。 输入维度硬化通常被称为“row 平行 ” , 而输出维度硬化常被称为“柱平行 ” 。</p>
 <p>具体来说，假设我们想磨碎马特穆尔 <code>𝒙𝑾</code> ,用于 <code>𝒙</code> 带有形状 <code>(𝐵, 𝐷)</code> FSDP <code>𝑾</code> 带有形状 <code>(𝐷, 𝐷</code> <code>FF</code> <code>)</code> 。在平行的一栏中，我们有硬块 <code>𝑾</code> <code>(𝒊)</code> 形状 <code>(𝐷,</code> <code>𝐷</code> <code>FF</code></p>
 <p><code>𝑁</code> <code>TP</code> <code>)</code>,我们已经有了</p>
@@ -1479,6 +1627,7 @@ ddp_model = <span class="syntax-symbol">DDP</span>(model)
 <p><code>𝟑</code>有形状<code>(</code> <code>𝐷</code> <code>FF</code></p>
 <p><code>𝑁</code><code>TP</code><code>)</code>和<code>𝑾</code><code>(𝒊)</code></p>
 <p><code>𝑁</code> <code>TP</code> <code>, 𝐷)</code> .</p>
+<div class="paper-callout" data-continues>
 <h4>题目（<code>tp_calcs</code>）· 张量并行计算（4 分）</h4>
 <p>在DP和FSDP计算相同的环境下，让我们计算TP何时成为通讯瓶颈。</p>
 <p>(a) 根据规模<code>𝒅𝒚</code>的投入<code>(𝐵, 𝐷)</code>,写出低音平行战略的反向传播</p>
@@ -1488,7 +1637,7 @@ ddp_model = <span class="syntax-symbol">DDP</span>(model)
 <p><code>𝟑</code>有形状<code>(</code> <code>𝐷</code> <code>FF</code></p>
 <p><code>𝑁</code><code>TP</code><code>)</code>和<code>𝑾</code><code>(𝒊)</code></p>
 <p><code>𝑁</code> <code>TP</code> <code>, 𝐷)</code> ).</p>
-<p>提交要求：可交付性:以<code>𝒅𝒚</code>,压重<code>(𝑾</code><code>(𝒊)</code>为单位，描述落后过关的一系列方程式。</p>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:以<code>𝒅𝒚</code>,压重<code>(𝑾</code><code>(𝒊)</code>为单位，描述落后过关的一系列方程式。</p>
 <img class="formula" src="cs336_assignment2_systems/p44-44-full.webp" alt="公式：𝟏, 𝑾(𝒊) 𝟐, 𝑾(𝒊)" width="80" height="23" loading="lazy" decoding="async">
 <p><code>𝟑</code> <code>)</code>,前传节省的激活<code>(𝒙, 𝒙</code> <code>(𝒊)</code></p>
 <img class="formula" src="cs336_assignment2_systems/p44-47.webp" alt="公式：𝟏, 𝒙(𝒊)" width="41" height="23" loading="lazy" decoding="async">
@@ -1498,15 +1647,20 @@ ddp_model = <span class="syntax-symbol">DDP</span>(model)
 <p><code>𝟐</code> , <code>𝒅𝑾</code> <code>(𝒊)</code></p>
 <p><code>𝟑</code>,以及后传输出<code>𝒅𝒙</code>. 随意在第8.2节中引用非硬化后传并修改。</p>
 <p>(b) 使用<code>𝑁</code><code>TP</code>TP计算前向传播需要多少FLOP?</p>
-<p>后传？</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=44"><img src="cs336_assignment2_systems/p44.webp" width="612" height="792" alt="第 44 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-45" aria-labelledby="heading-45"><header class="page-heading"><h2 id="heading-45">第 45 页</h2><a href="cs336_assignment2_systems.pdf#page=45">英文原文</a></header><div class="page-body"><div class="translation"><p>提交要求：可交付性:两个答案，分别是<code>𝐵</code>,<code>𝐷</code>,<code>𝐷</code>,<code>FF</code>,<code>𝑁</code>,<code>TP</code>,以及两个一判决理由。</p>
+<p>后传？</p></div>
+</div></div>
+<footer class="paper-page-number" aria-hidden="true">44</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=44"><img src="cs336_assignment2_systems/p44.webp" width="612" height="792" alt="第 44 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-45" aria-labelledby="heading-45"><header class="page-heading"><h2 id="heading-45">第 45 页</h2><a href="cs336_assignment2_systems.pdf#page=45">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><div class="paper-callout" data-continuation>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:两个答案，分别是<code>𝐵</code>,<code>𝐷</code>,<code>𝐷</code>,<code>FF</code>,<code>𝑁</code>,<code>TP</code>,以及两个一判决理由。</p>
 <p>(c) 与<code>𝑁</code>TP<code>TP</code>TP在前向传播中需要多少沟通时间？</p>
 <p>落后的传球？</p>
-<p>提交要求：可交付性:两个回答，分别是<code>𝐵</code>,<code>𝐷</code>,<code>𝐷</code>,<code>FF</code>,<code>𝑁</code>,<code>TP</code>和<code>𝑊</code>,以及两个一判决理由。</p>
+<p class="deliverable"><strong>提交要求</strong>：可交付性:两个回答，分别是<code>𝐵</code>,<code>𝐷</code>,<code>𝐷</code>,<code>FF</code>,<code>𝑁</code>,<code>TP</code>和<code>𝑊</code>,以及两个一判决理由。</p>
 <p>(d) 确定其他参数，在落后的通过之前，在多大程度上<code>𝑁</code><code>TP</code>会变大。</p>
 <p>通讯瓶颈？</p>
-<p>提交要求：两个不平等现象 <code>𝑁</code> <code>TP</code> 并用一个子集表示 <code>𝐵</code> , <code>𝐷</code> , <code>𝐷</code> <code>FF</code> , <code>𝐶</code> ,以及 <code>𝑊</code> 另一方面，还有两个单一判决的理由。</p>
-<h3>8.5 二维并行（FSDP + TP）</h3>
+<p class="deliverable"><strong>提交要求</strong>：两个不平等现象 <code>𝑁</code> <code>TP</code> 并用一个子集表示 <code>𝐵</code> , <code>𝐷</code> , <code>𝐷</code> <code>FF</code> , <code>𝐶</code> ,以及 <code>𝑊</code> 另一方面，还有两个单一判决的理由。</p>
+</div>
+<h3 data-level="2">8.5 二维并行（FSDP + TP）</h3>
 <p>我们终于准备好将平行主义战略结合起来了 。 在本节中，我们将研究如何将FSDP和TP进行最佳的组合。 提示:在前几节中，你应该发现你的批量大小和模型尺寸参数限制了你能放大多少个设备，而使得所有设备都能够保持缩放，而无需通讯瓶颈。 不幸的是，通过某一点的缩放，批量大小开始退化，因为梯度噪声会显著收缩，从而失去了SGD的隐含的正规化特性;这一点通常被称为“批量临界 ” 。 而缩放法则经常告诉我们，我们希望模型有多大(在下一个任务中，这就是你的任务 ) !</p>
 <p>在这一节中，我们将考虑一个简化的设置，让有人带着所有的问题参数(批量大小、模型大小、带宽、加速速度)来找你。 你的工作将是选择一个FSDP和TP的配置，尽可能扩大设备的大小，同时保持计算约束而不是通信约束。</p>
 <p>让我们先走过将FSDP与TP结合的力学。 每个设备都会有一个TP等级 <code>𝑖=</code> <code>0, …, 𝑁</code> <code>TP</code> <code>−1</code> 和FSDP军衔 <code>𝑗= 0, …, 𝑁</code> <code>FSDP</code> <code>−1</code> ,形成一个二维网格 <code>𝑁= 𝑁</code> <code>TP</code> <code>𝑁</code> <code>FSDP</code> 设备总计。在 TP 之后，我们将首先硬化 <code>𝑾</code> <code>𝟏</code> FSDP <code>𝑾</code> <code>𝟐</code> 沿输出维度，以及 <code>𝑾</code> <code>𝟑</code> 因此，我们必须在激活时插入TP式全减法。 其次，运用FSDP,我们将压缩投入的批量维度，并且我们还将进一步按照TP式不磨损的维度来压缩每个重量矩阵。 然后，我们将不得不在重量上插入FSDP式全减法，然后再进行我们的TP式前向/后向传递，并减少在TP式后向传递后向重梯度上的散射。</p>
@@ -1531,8 +1685,10 @@ ddp_model = <span class="syntax-symbol">DDP</span>(model)
 = 𝒙(𝒋)𝑾(𝒊) 𝟏
 (55) 𝒙(𝒊,𝒋) 𝟐
 = 𝒙(𝒋)𝑾(𝒊) 𝟐
-(56)" width="363" height="149" loading="lazy" decoding="async"></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=45"><img src="cs336_assignment2_systems/p45.webp" width="612" height="792" alt="第 45 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-46" aria-labelledby="heading-46"><header class="page-heading"><h2 id="heading-46">第 46 页</h2><a href="cs336_assignment2_systems.pdf#page=46">英文原文</a></header><div class="page-body"><div class="translation"><img class="formula" src="cs336_assignment2_systems/p46-00-full.webp" alt="公式：𝒛(𝒊,𝒋) = 𝑓(𝒙(𝒊,𝒋) 𝟏
+(56)" width="363" height="149" loading="lazy" decoding="async"></div></div>
+<footer class="paper-page-number" aria-hidden="true">45</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=45"><img src="cs336_assignment2_systems/p45.webp" width="612" height="792" alt="第 45 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-46" aria-labelledby="heading-46"><header class="page-heading"><h2 id="heading-46">第 46 页</h2><a href="cs336_assignment2_systems.pdf#page=46">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><img class="formula" src="cs336_assignment2_systems/p46-00-full.webp" alt="公式：𝒛(𝒊,𝒋) = 𝑓(𝒙(𝒊,𝒋) 𝟏
 ) ∗𝒙(𝒊,𝒋) 𝟐
 (57)" width="362" height="24" loading="lazy" decoding="async">
 <img class="formula" src="cs336_assignment2_systems/p46-03-full.webp" alt="公式：𝒚(𝒊,𝒋) = 𝒛(𝒊,𝒋)𝑾(𝒊) 𝟑
@@ -1540,6 +1696,7 @@ ddp_model = <span class="syntax-symbol">DDP</span>(model)
 ),
 (59)" width="362" height="51" loading="lazy" decoding="async">
 <p>最终得到按批次切分的输出 <var>y</var><sup>(j)</sup>，形状为 (<var>B</var>/<var>N</var><sub>FSDP</sub>, <var>D</var>)。本节聚焦前向传播，略去反向传播。前文的信息已足够自行写出反向过程。</p>
+<div class="paper-callout">
 <h4>题目（<code>fsdp_tp_calcs</code>）· 二维并行计算（6 分）</h4>
 <p>沿用前面的设定，计算二维并行何时遇到瓶颈。</p>
 <ol type="a">
@@ -1548,9 +1705,12 @@ ddp_model = <span class="syntax-symbol">DDP</span>(model)
 <li>在 <var>N</var><sub>TP</sub> 和 <var>N</var><sub>FSDP</sub> 取最优配置时，<var>N</var> = <var>N</var><sub>TP</sub><var>N</var><sub>FSDP</sub> 最大可以取多少，而不让通信成为前向传播的瓶颈？<p>提交要求：写出一个不等式，一侧为 <var>N</var>，另一侧为由 <var>B</var>、<var>D</var>、<var>D</var><sub>FF</sub>、<var>C</var>、<var>W</var> 中部分变量组成的表达式，用几句话和公式说明理由。</p></li>
 <li>现在假设 FSDP 轴和 TP 轴共用网络资源，两者的集合通信无法重叠。两种并行度取最优配置时，<var>N</var> = <var>N</var><sub>TP</sub><var>N</var><sub>FSDP</sub> 最大可以取多少，而不让通信成为前向传播的瓶颈？无需将两个并行度取整。<p>提交要求：写出一个不等式，一侧为 <var>N</var>，另一侧为由 <var>B</var>、<var>D</var>、<var>D</var><sub>FF</sub>、<var>C</var>、<var>W</var> 中部分变量组成的表达式，用几句话和公式说明理由。</p></li>
 </ol>
-<h3>9 排行榜</h3>
-<p>作业 2 的排行榜衡量一个 80 亿参数模型执行完整训练步骤的速度。可以对代码进行基准测试，用自选方法优化内存和运行时间。不得改变模型的输入输出行为。评测会参照 <code>cs336_basics</code> 目录中的模型，以 BF16 和因果掩码进行测试，必须通过常规实现的同一套测试。实现必须由你自己编写，不得使用或复制现成实现。在两张 B200 GPU 上计时，使用批大小为 2、序列长度为 32,768 的样本。这个模型故意设计得很难装入显存，完整配置见下方代码。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=46"><img src="cs336_assignment2_systems/p46.webp" width="612" height="792" alt="第 46 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-47" aria-labelledby="heading-47"><header class="page-heading"><h2 id="heading-47">第 47 页</h2><a href="cs336_assignment2_systems.pdf#page=47">英文原文</a></header><div class="page-body"><div class="translation"><p>将验证前5-10份提交材料的正确性和性能。我们将进行时间测试，具体如下:</p>
+</div>
+<h3 data-level="1">9 排行榜</h3>
+<p>作业 2 的排行榜衡量一个 80 亿参数模型执行完整训练步骤的速度。可以对代码进行基准测试，用自选方法优化内存和运行时间。不得改变模型的输入输出行为。评测会参照 <code>cs336_basics</code> 目录中的模型，以 BF16 和因果掩码进行测试，必须通过常规实现的同一套测试。实现必须由你自己编写，不得使用或复制现成实现。在两张 B200 GPU 上计时，使用批大小为 2、序列长度为 32,768 的样本。这个模型故意设计得很难装入显存，完整配置见下方代码。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">46</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=46"><img src="cs336_assignment2_systems/p46.webp" width="612" height="792" alt="第 46 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-47" aria-labelledby="heading-47"><header class="page-heading"><h2 id="heading-47">第 47 页</h2><a href="cs336_assignment2_systems.pdf#page=47">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><p>将验证前5-10份提交材料的正确性和性能。我们将进行时间测试，具体如下:</p>
 <pre><code><span class="syntax-keyword">class</span> <span class="syntax-symbol">Config</span>:
     ctx_len = <span class="syntax-number">32768</span>
     vocab_size = <span class="syntax-number">151936</span>
@@ -1591,18 +1751,22 @@ cfg.<span class="syntax-symbol">ctx_len</span>))
 <li>将您输入的输入通过后方通道，一个用于 dQ , 另一个用于 dK 和 dV , 以避免区块之间的动画或同步</li>
 <li>早点停止程序实例，当进行因果掩码时，跳过保证为零的牌片</li>
 <li>将非混凝土的瓷砖与瓦片对角分开，计算出第一个不曾比较过指数，第二个则只比较一次</li>
-</ul></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=47"><img src="cs336_assignment2_systems/p47.webp" width="612" height="792" alt="第 47 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
-<section class="page" id="page-48" aria-labelledby="heading-48"><header class="page-heading"><h2 id="heading-48">第 48 页</h2><a href="cs336_assignment2_systems.pdf#page=48">英文原文</a></header><div class="page-body"><div class="translation"><ul>
+</ul></div></div>
+<footer class="paper-page-number" aria-hidden="true">47</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=47"><img src="cs336_assignment2_systems/p47.webp" width="612" height="792" alt="第 47 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section>
+<section class="page" id="page-48" aria-labelledby="heading-48"><header class="page-heading"><h2 id="heading-48">第 48 页</h2><a href="cs336_assignment2_systems.pdf#page=48">英文原文</a></header><div class="paper"><div class="page-body"><div class="translation"><ul>
 <li>晚于Hopper在架构上使用 TMA( 传感器内存加速器) 功能，遵循与我们教程相似的模式</li>
 <li>仅在需要时使用激活检查点来交换存储器的运行时间速度</li>
 </ul>
+<div class="paper-callout">
 <h4>题目（<code>leaderboard</code>）· 排行榜：最快训练步（10 分）</h4>
 <p>基准将在两个B200 GPU上以第2批号运行。 您的提交将在墙上时间被评估一个完整的训练步骤:前传、 失落、 后传和 AdamW 更新。</p>
 <p>从一个空的 PyTorch/Triton 缓存中，你的基准运行必须在10分钟内完成，所以要小心过于激进<code>torch.compile</code>和Triton自动调试。</p>
-<p>提交要求：你最好的时钟时间 与亚当W进行完全向前和后退的训练</p>
+<p class="deliverable"><strong>提交要求</strong>：你最好的时钟时间 与亚当W进行完全向前和后退的训练</p>
 <p>我们期望排行榜提交文件将打破10秒的天真基线。</p>
 <p>在此将结果提交排行榜 :</p>
 <pre><code>github.com/stanford-cs336/assignment2-systems-leaderboard</code></pre>
+</div>
 <h3>参考文献</h3>
 <p>[1] T. Dao,“FlashAttention-2:以更好的平行主义和工作分割加快注意力”。</p>
 <p>可用:<a href="https://arxiv.org/abs/2307.08691">https://arxiv.org/abs/2307.08691</a></p>
@@ -1616,7 +1780,9 @@ cfg.<span class="syntax-symbol">ctx_len</span>))
 <p>三亿参数模型。” 2020。</p>
 <p>[6] J. Austin等人,《如何调整你的模型》,2025年。</p>
 <p>[7] H.Z.P.N.M.M.L.W.W.Nouamane Tazi Ferdinand Mom,“超规模游戏本:</p>
-<p>《关于GPU集群的法学硕士》,2025年。</p></div></div><details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=48"><img src="cs336_assignment2_systems/p48.webp" width="612" height="792" alt="第 48 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section></article>
+<p>《关于GPU集群的法学硕士》,2025年。</p></div></div>
+<footer class="paper-page-number" aria-hidden="true">48</footer></div>
+<details class="page-original"><summary>查看此页原图</summary><figure class="page-preview"><a href="cs336_assignment2_systems.pdf#page=48"><img src="cs336_assignment2_systems/p48.webp" width="612" height="792" alt="第 48 页英文原稿" loading="lazy" decoding="async"></a></figure></details></section></article>
     </div>
   </main>
   <script>

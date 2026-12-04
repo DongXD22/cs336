@@ -490,6 +490,18 @@ def run_load_checkpoint(
     """
     raise NotImplementedError
 
+class Tokenizer:
+    def __init__(
+        self, 
+        vocab:dict[int, int], 
+        merges: list[tuple[bytes,bytes]], 
+        special_tokens:list[str] | None = None
+    ) -> None:
+        self.vocab=vocab
+        self.merges=merges
+        self.special_tokens=special_tokens
+
+
 
 def get_tokenizer(
     vocab: dict[int, bytes],
@@ -547,7 +559,7 @@ def run_train_bpe(
 
     cnts: Counter[str] = Counter()
     with open(input_path, 'rb') as f:
-        boundaries = find_chunk_boundaries(f, 30, END.encode('utf-8'))
+        boundaries = find_chunk_boundaries(f, 256, END.encode('utf-8'))
         N = len(boundaries)
         with Pool(processes=N) as pool:
             tasks = [(input_path, start, end, pattern)

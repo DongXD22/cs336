@@ -1,0 +1,473 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  color: #242a2c;
+  background: #f6f5f1;
+  --accent: #8c1515;
+  --quiet: #515b60;
+  --line: #dedbd4;
+  --paper: #fff;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--accent); text-underline-offset: .2em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.wrap { width: min(100% - 3rem, 76rem); margin-inline: auto; }
+.site-header { background: var(--paper); border-bottom: 1px solid var(--line); }
+.site-header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem 1.5rem; padding-block: .9rem; }
+.site-header .brand { font-weight: 700; color: var(--accent); }
+.site-header nav { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; }
+.site-header a { line-height: 1.6; }
+.document-header { padding-block: clamp(1.75rem, 5vw, 4rem) 1.5rem; }
+.document-header p { max-width: 65ch; margin: .7rem 0; color: var(--quiet); line-height: 1.75; }
+h1 { margin: 0; font-size: clamp(1.65rem, 4.5vw, 2.9rem); line-height: 1.25; }
+h2, h3, h4 { color: #272b2c; line-height: 1.5; }
+.document-header h1 { text-wrap: pretty; }
+.reader { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1.5rem; padding-bottom: 3rem; align-items: start; }
+.page-index { position: sticky; top: 1rem; padding: 1rem; border: 1px solid var(--line); background: var(--paper); border-radius: .45rem; }
+.page-index h2 { margin: 0 0 .65rem; font-size: .95rem; }
+.page-index nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25rem; max-height: 65vh; overflow: auto; }
+.page-index a { display: block; text-align: center; font-size: .84rem; line-height: 1.85; color: #374248; text-decoration: none; border-radius: .2rem; }
+.page-index a:hover, .page-index a[aria-current="location"] { color: var(--accent); background: #f5e7e4; }
+.pages { min-width: 0; }
+.page { padding: clamp(1rem, 3.4vw, 2rem); border: 1px solid var(--line); border-radius: .55rem; background: var(--paper); margin: 0 0 1rem; scroll-margin-top: 1rem; }
+.page:target { border-color: var(--accent); }
+.page-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: .65rem; margin-bottom: 1rem; }
+.page-heading h2, .page-heading a { margin: 0; color: var(--quiet); font-size: .9rem; font-weight: 600; }
+.page-body { display: grid; gap: 1.4rem; }
+.translation { max-width: 70ch; min-width: 0; overflow-wrap: anywhere; line-height: 1.82; }
+.translation > :first-child { margin-top: 0; }
+.translation > :last-child { margin-bottom: 0; }
+.translation h3 { font-size: 1.18rem; margin: 1.2em 0 .45em; text-wrap: pretty; }
+.translation h4 { font-size: 1.02rem; margin: 1.2em 0 .4em; }
+.translation p { margin: .65em 0; }
+.translation ul, .translation ol { padding-inline-start: 1.6rem; margin: .65em 0; }
+.translation li + li { margin-top: .35em; }
+.assignment :is(pre, code) {
+  font-family: "Cascadia Mono", Consolas, Menlo, "Ubuntu Sans Mono", "DejaVu Sans Mono", monospace;
+  font-variant-ligatures: none;
+}
+.translation pre { border: 1px solid var(--line); background: #f6f7f7; padding: .7rem .9rem; border-radius: .32rem; line-height: 1.52; overflow: auto; }
+.translation pre code { display: block; }
+.translation pre code .syntax-keyword { color: #6f2c93; }
+.translation pre code .syntax-symbol { color: #075a9c; }
+.translation pre code .syntax-string { color: #a12738; }
+.translation pre code .syntax-number { color: #006e69; }
+.translation pre code .syntax-comment { color: #285e3c; }
+.formula { display: block; max-width: 100%; height: auto; margin-block: .75em; }
+.page-preview { margin: 0; min-width: 0; }
+.page-preview img { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: var(--paper); }
+.page-preview figcaption { margin-top: .4rem; color: var(--quiet); font-size: .82rem; }
+.page-original { margin-top: 1.2rem; border-top: 1px solid var(--line); padding-top: .75rem; color: var(--quiet); }
+.page-original summary { cursor: pointer; width: fit-content; }
+.page-original .page-preview { width: min(100%, 46rem); margin-top: .75rem; }
+@media (max-width: 680px) {
+  .wrap { width: calc(100% - 1.5rem); }
+  .reader { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .page-index { position: static; }
+  .page-index nav { grid-template-columns: repeat(auto-fill, minmax(1.85rem, 1fr)); max-height: 5.8rem; }
+}
+@media print {
+  :root { background: #fff; }
+  .wrap { width: 100%; }
+  .site-header, .page-index, .page-original, .page-heading a { display: none; }
+  .document-header { padding: 0 0 .8rem; }
+  .reader { display: block; padding: 0; }
+  .page { border: 0; padding: .5rem 0; margin: 0; break-before: page; }
+  .page:first-child { break-before: auto; }
+  .page-heading, h3, h4 { break-after: avoid; }
+  .translation p, .translation li { orphans: 2; widows: 2; }
+  .translation pre { white-space: pre-wrap; }
+  .page-preview { break-inside: avoid; }
+}
+
+.markdown { max-width: 60rem; padding-bottom: 3rem; }
+.markdown .translation { max-width: none; }
+.markdown .translation h2 { margin: 1.4em 0 .45em; font-size: 1.35rem; }
+.markdown .translation img { max-width: 100%; height: auto; }
+.markdown blockquote { margin-inline: 0; padding: .15rem 1rem; border-left: .2rem solid var(--line); color: var(--quiet); }
+.markdown .table-wrap { overflow-x: auto; margin-block: 1rem; }
+.markdown table { border-collapse: collapse; min-width: 100%; }
+.markdown th, .markdown td { padding: .55rem .65rem; border-bottom: 1px solid var(--line); text-align: start; overflow-wrap: normal; }
+.markdown thead { background: #f6f5f1; }
+.markdown p code, .translation li code { font-size: .9em; }
+@media print {
+  .markdown .table-wrap { overflow: visible; }
+}
+
+/* The handouts use the page geometry of the source PDFs. */
+.assignment {
+  --sheet-width: 8.5in;
+  --sheet-height: 11in;
+  --sheet-margin: 1.01in;
+  --sheet-serif: "Latin Modern Roman", "Times New Roman", "Noto Serif CJK SC", "Songti SC", SimSun, "Noto Sans CJK SC", serif;
+  --problem-border: #ff851b;
+  --tip-border: #0074d9;
+}
+
+.assignment .document-header {
+  padding-block: 1rem .75rem;
+}
+
+.assignment .document-header h1 {
+  font-size: 1.15rem;
+}
+
+.assignment .document-header p {
+  max-width: none;
+  font-size: .85rem;
+  margin-block: .3rem 0;
+}
+
+.assignment .reader {
+  grid-template-columns: 10rem minmax(0, var(--sheet-width));
+  justify-content: center;
+}
+
+.assignment .page {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  margin-block-end: 1.65rem;
+}
+
+.assignment .page-heading {
+  border: 0;
+  padding-block-end: .35rem;
+  margin-block-end: 0;
+}
+
+.assignment .paper {
+  display: flex;
+  flex-direction: column;
+  min-block-size: var(--sheet-height);
+  padding: var(--sheet-margin) var(--sheet-margin) .55in;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: #111;
+  font: 10pt/1.34 var(--sheet-serif);
+}
+
+.assignment .page:target .paper {
+  border-color: var(--accent);
+}
+
+.assignment .page-body {
+  display: block;
+}
+
+.assignment .translation {
+  max-width: none;
+  line-height: inherit;
+}
+
+.assignment .paper-title {
+  margin-block: 0 1.5em;
+  text-align: center;
+}
+
+.assignment .paper-title p {
+  margin: .6em 0;
+}
+
+.assignment .paper-title .paper-title-name {
+  margin: 0 0 .38em;
+  font-size: 17pt;
+  line-height: 1.22;
+}
+
+.assignment .paper :is(h3, h4) {
+  color: inherit;
+  line-height: 1.2;
+}
+
+.assignment .paper h3 {
+  margin: 1em 0 .42em;
+  font-size: 14pt;
+}
+
+.assignment .paper h3[data-level="2"] {
+  font-size: 12pt;
+}
+
+.assignment .paper h3[data-level="3"],
+.assignment .paper h3[data-level="4"],
+.assignment .paper h4 {
+  font-size: 10pt;
+}
+
+.assignment .paper h4 {
+  margin: 1em 0 .35em;
+}
+
+.assignment .paper .translation > :first-child {
+  margin-block-start: 0;
+}
+
+.assignment .paper p,
+.assignment .paper :is(ol, ul) {
+  margin-block: .45em;
+}
+
+.assignment .paper :is(ol, ul) {
+  padding-inline-start: 1.3em;
+}
+
+.assignment .paper li + li {
+  margin-block-start: .25em;
+}
+
+.assignment .paper code {
+  font-size: .86em;
+}
+
+.assignment .paper pre {
+  margin-block: .65em;
+  padding: .45em .65em;
+  border: 0;
+  border-radius: .18em;
+  background: #eee;
+  line-height: 1.35;
+}
+
+.assignment .paper pre code {
+  font-size: 8pt;
+  line-height: 9pt;
+}
+
+.assignment .paper .formula {
+  margin: .55em auto;
+}
+
+.assignment .paper-figure {
+  min-width: 0;
+  margin: .65em 0;
+  text-align: center;
+  break-inside: avoid;
+}
+
+.assignment .paper-figure-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5em;
+}
+
+.assignment .paper-figure-crop {
+  position: relative;
+  width: min(100%, calc(var(--crop-width) * 1pt));
+  aspect-ratio: var(--crop-width) / var(--crop-height);
+  overflow: hidden;
+  margin: 0 auto .35em;
+}
+
+.assignment .paper-figure-crop img {
+  position: absolute;
+  top: calc(-100% * var(--crop-y) / var(--crop-height));
+  left: calc(-100% * var(--crop-x) / var(--crop-width));
+  width: calc(100% * 612 / var(--crop-width));
+  max-width: none;
+  height: auto;
+}
+
+.assignment .paper-table-wrap {
+  overflow-x: auto;
+  margin: .65em 0;
+  break-inside: avoid;
+}
+
+.assignment .paper-table {
+  width: max-content;
+  margin-inline: auto;
+  border-collapse: collapse;
+}
+
+.assignment .paper-table caption {
+  caption-side: bottom;
+  padding-block-start: .35em;
+  white-space: nowrap;
+}
+
+.assignment .paper-table :is(th, td) {
+  border: 1px solid #777;
+  padding: .2em .5em;
+  text-align: center;
+}
+
+.assignment .paper-table tbody th {
+  font-weight: inherit;
+}
+
+.assignment .paper-algorithm {
+  margin-block: .65em;
+  padding: .35em .55em;
+  border-block: 1px solid #777;
+}
+
+.assignment .paper-algorithm h4 {
+  margin: 0 0 .35em;
+  padding-block-end: .35em;
+  border-block-end: 1px solid #777;
+}
+
+.assignment .paper .paper-algorithm p {
+  margin-block: .2em;
+}
+
+.assignment .paper .paper-algorithm .formula {
+  display: inline-block;
+  margin: 0 .1em;
+  vertical-align: middle;
+}
+
+.assignment .paper .footnote {
+  font-size: .84em;
+}
+
+.assignment .paper :not(.footnote) + .footnote {
+  margin-block-start: 1em;
+}
+
+.assignment .paper :not(.footnote) + .footnote::before {
+  display: block;
+  width: 30%;
+  margin-block-end: .25em;
+  border-top: 1px solid currentColor;
+  content: "";
+}
+
+.assignment .paper-callout {
+  margin-block: .7em;
+  padding: .45em .65em;
+  border: 1.5pt solid var(--problem-border);
+}
+
+.assignment .paper-callout.tip {
+  border-color: var(--tip-border);
+}
+
+.assignment .paper-callout.example {
+  border-color: #777;
+}
+
+.assignment .paper-callout[data-continuation] {
+  border-block-start: 0;
+}
+
+.assignment .paper-callout[data-continues] {
+  border-block-end: 0;
+}
+
+.assignment .paper-callout > :first-child {
+  margin-block-start: 0;
+}
+
+.assignment .paper-callout > :last-child {
+  margin-block-end: 0;
+}
+
+.assignment .paper-callout > h4:first-child {
+  padding-block-end: .45em;
+  border-block-end: 1px solid #999;
+}
+
+.assignment .paper-page-number {
+  padding-block-start: 1.25em;
+  margin-block-start: auto;
+  text-align: center;
+}
+
+.assignment .page-original {
+  margin-block-start: .4rem;
+  padding: 0;
+  border: 0;
+  font-size: .85rem;
+}
+
+@media (max-width: 1000px) {
+  .assignment .paper {
+    padding-inline: clamp(.9rem, 7vw, var(--sheet-margin));
+  }
+}
+
+@media (max-width: 680px) {
+  .assignment .reader {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .assignment .paper {
+    min-block-size: auto;
+    padding-block: 1.5rem 1rem;
+    font-size: .95rem;
+  }
+}
+
+@media screen and (max-width: 460px) {
+  .assignment .paper-figure-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@page handout {
+  size: letter;
+  margin: 1.01in 1.01in .53in;
+}
+
+@media print {
+  .assignment {
+    page: handout;
+    print-color-adjust: exact;
+  }
+
+  .assignment .document-header,
+  .assignment .page-heading {
+    display: none;
+  }
+
+  .assignment .page {
+    margin: 0;
+  }
+
+  .assignment .paper {
+    min-block-size: 9.43in;
+    padding: 0;
+    border: 0;
+    font-size: 10pt;
+  }
+
+  .assignment .paper-table-wrap {
+    overflow: visible;
+  }
+
+  .assignment .paper[data-print-compact] {
+    line-height: 1.23;
+  }
+
+  .assignment .paper[data-print-compact] p {
+    margin-block: .2em;
+  }
+
+  .assignment .paper[data-print-compact="equations"] .page-body {
+    font-size: 9pt;
+  }
+
+  .assignment .paper[data-print-compact="equations"] p {
+    margin-block: .1em;
+  }
+
+  .assignment .paper[data-print-compact="equations"] .formula {
+    max-block-size: 1.6em;
+    width: auto;
+    margin-block: .12em;
+  }
+
+  .assignment .paper[data-print-compact="text"] .formula {
+    margin-block: .28em;
+  }
+
+  .assignment .paper[data-print-compact="code"] pre code {
+    font-size: 7.5pt;
+    line-height: 8.6pt;
+  }
+}

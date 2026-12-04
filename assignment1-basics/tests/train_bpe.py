@@ -10,7 +10,7 @@ vocab, merges = run_train_bpe(
 )
 elapsed = perf_counter() - start
 
-with open("tinystories-bpe.pkl", "wb") as f:
+with open("owt-bpe.pkl", "wb") as f:
     pickle.dump((vocab, merges), f)
 
 print(f"训练耗时 {elapsed:.2f} 秒")
