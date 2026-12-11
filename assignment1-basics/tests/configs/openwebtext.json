@@ -1,0 +1,30 @@
+{
+  "vocab_size": 32000,
+  "context_length": 256,
+  "d_model": 512,
+  "num_layers": 4,
+  "num_heads": 16,
+  "d_ff": 1344,
+  "rope_theta": 10000.0,
+  "norm_eps": 1e-5,
+
+  "device": "cuda:0",
+  "seed": 42,
+  "token_dtype": "uint16",
+  "batch_size": 64,
+  "max_steps": 20000,
+  "max_learning_rate": 3e-4,
+  "min_learning_rate": 3e-5,
+  "beta1": 0.9,
+  "beta2": 0.999,
+  "adam_eps": 1e-8,
+  "weight_decay": 0.01,
+  "max_grad_norm": 1.0,
+
+  "eval_interval": 250,
+  "eval_batches": 20,
+  "log_interval": 20,
+  "log_path": "logs/openwebtext.csv",
+  "save_interval": 1000,
+  "checkpoint_path": "checkpoints/openwebtext.pt"
+}

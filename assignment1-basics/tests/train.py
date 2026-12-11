@@ -1,0 +1,425 @@
+"""Assignment 1 的训练配置、数据加载、日志和检查点辅助函数。"""
+
+from __future__ import annotations
+
+import csv
+import json
+import math
+from collections import Counter, defaultdict
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+from shutil import copyfileobj
+from tempfile import NamedTemporaryFile, TemporaryDirectory
+from time import perf_counter
+from typing import TYPE_CHECKING, get_type_hints
+
+import numpy as np
+import numpy.typing as npt
+from tqdm import tqdm
+
+if TYPE_CHECKING:
+    from torch.nn import Module
+    from torch.optim import Optimizer
+
+    from tests.adapters import AdamW, TransformerLM
+
+
+CONFIG_DIR = Path(__file__).resolve().with_name("configs")
+DEFAULT_CONFIG_PATH = CONFIG_DIR / "tinystories.json"
+METRICS_COLUMNS = ("step", "learning_rate", "elapsed_seconds", "train_loss", "val_loss")
+
+
+total_seconds = defaultdict(float)
+call_counts = Counter()
+
+
+@contextmanager
+def timed(name: str, step_seconds: dict[str, float] | None = None) -> Iterator[None]:
+    start = perf_counter()
+    try:
+        yield
+    finally:
+        elapsed = perf_counter() - start
+        total_seconds[name] += elapsed
+        call_counts[name] += 1
+        if step_seconds is not None:
+            step_seconds[name] = step_seconds.get(name, 0.0) + elapsed
+
+
+@dataclass(frozen=True)
+class TrainingConfig:
+    vocab_size: int
+    context_length: int
+    d_model: int
+    num_layers: int
+    num_heads: int
+    d_ff: int
+    rope_theta: float
+    norm_eps: float
+
+    device: str
+    seed: int
+    token_dtype: str
+    batch_size: int
+    max_steps: int
+    max_learning_rate: float
+    min_learning_rate: float
+    warmup_steps: int
+    beta1: float
+    beta2: float
+    adam_eps: float
+    weight_decay: float
+    max_grad_norm: float
+
+    eval_interval: int
+    eval_batches: int
+    log_interval: int
+    log_path: Path
+    save_interval: int
+    checkpoint_path: Path
+    train_data: Path | None = None
+    valid_data: Path | None = None
+    resume_from: Path | None = None
+
+
+def _read_config(path: Path) -> dict[str, str | int | float]:
+    with path.open(encoding="utf-8") as file:
+        config = json.load(file)
+    if not isinstance(config, dict):
+        raise ValueError(f"{path} 的顶层必须是 JSON 对象")
+    for name, value in config.items():
+        if type(value) not in (str, int, float):
+            raise ValueError(f"{path} 中的 {name} 必须是字符串或数字")
+    return config
+
+
+def load_config(path: Path = DEFAULT_CONFIG_PATH) -> TrainingConfig:
+    """加载 JSON 配置，其他配置文件可覆盖默认 JSON 中的部分字段。"""
+    raw = _read_config(DEFAULT_CONFIG_PATH)
+    if path.resolve() != DEFAULT_CONFIG_PATH:
+        raw.update(_read_config(path))
+
+    converters = get_type_hints(TrainingConfig)
+    optional_paths = {"train_data", "valid_data", "resume_from"}
+    for name in optional_paths:
+        converters[name] = Path
+
+    values = {}
+    for name, value in raw.items():
+        if name not in converters:
+            raise ValueError(f"未知配置项 {name!r}")
+        converter = converters[name]
+        try:
+            converted = converter(str(value))
+        except ValueError as exc:
+            raise ValueError(f"配置项 {name!r} 的值无效：{value!r}") from exc
+        if converter is int and name not in {"seed", "warmup_steps"} and converted <= 0:
+            raise ValueError(f"配置项 {name!r} 必须是正整数")
+        values[name] = converted
+
+    missing = sorted(converters.keys() - values.keys() -
+                     optional_paths - {"warmup_steps"})
+    if missing:
+        raise ValueError(f"缺少配置项：{', '.join(missing)}")
+    values.setdefault("warmup_steps", min(500, values["max_steps"] // 20))
+    config = TrainingConfig(**values)
+    if (config.train_data is None) != (config.valid_data is None):
+        raise ValueError("train_data 和 valid_data 必须同时指定")
+    if config.d_model % config.num_heads or (config.d_model // config.num_heads) % 2:
+        raise ValueError("d_model 必须是 num_heads 的倍数，且每个注意力头的维数必须是偶数")
+    if not 0 <= config.warmup_steps < config.max_steps:
+        raise ValueError("warmup_steps 必须大于等于 0 且小于 max_steps")
+    if not 0 <= config.min_learning_rate <= config.max_learning_rate < float("inf"):
+        raise ValueError(
+            "学习率必须是有限值，并满足 0 ≤ min_learning_rate ≤ max_learning_rate")
+    if not config.max_grad_norm >= 0:
+        raise ValueError("max_grad_norm 必须大于等于 0")
+    return config
+
+
+def create_model(config: TrainingConfig) -> TransformerLM:
+    """在配置指定的设备上初始化 Transformer 语言模型。"""
+    import torch
+
+    from tests.adapters import TransformerLM
+
+    return TransformerLM(
+        vocab_size=config.vocab_size,
+        context_length=config.context_length,
+        d_model=config.d_model,
+        num_layers=config.num_layers,
+        num_heads=config.num_heads,
+        d_ff=config.d_ff,
+        rope_theta=config.rope_theta,
+        eps=config.norm_eps,
+        device=torch.device(config.device),
+    )
+
+
+def create_optimizer(config: TrainingConfig, model: Module) -> AdamW:
+    """用训练配置中的超参数初始化模型的 AdamW 优化器。"""
+    from tests.adapters import AdamW
+
+    return AdamW(
+        model.parameters(),
+        lr=config.max_learning_rate,
+        betas=(config.beta1, config.beta2),
+        eps=config.adam_eps,
+        weight_decay=config.weight_decay,
+    )
+
+
+def update_learning_rate(config: TrainingConfig, optimizer: Optimizer, step: int) -> float:
+    """设置下一次参数更新的学习率，step 是已经完成的更新次数。"""
+    from tests.adapters import get_lr_cosine_schedule
+
+    if step < 0:
+        raise ValueError("step 必须大于等于 0")
+    learning_rate = get_lr_cosine_schedule(
+        t=step,
+        alpha_max=config.max_learning_rate,
+        alpha_min=config.min_learning_rate,
+        tw=config.warmup_steps,
+        tc=config.max_steps,
+    )
+    for group in optimizer.param_groups:
+        group["lr"] = learning_rate
+    return learning_rate
+
+
+def load_token_dataset(path: Path, context_length: int, token_dtype: str = "uint16") -> npt.NDArray:
+    """以只读方式映射一维 token ID 文件。裸二进制的 dtype 要与写入时一致。"""
+    if path.suffix.lower() == ".npy":
+        dataset = np.load(path, mmap_mode="r", allow_pickle=False)
+    else:
+        dtype = np.dtype(token_dtype)
+        if dtype.kind not in ("i", "u"):
+            raise ValueError("裸二进制的 token dtype 必须是整数类型")
+        dataset = np.memmap(path, dtype=dtype, mode="r")
+
+    if not isinstance(dataset, np.ndarray) or dataset.ndim != 1 or dataset.dtype.kind not in ("i", "u"):
+        raise ValueError(f"{path} 必须是一维整数 token ID 数组")
+    if dataset.size <= context_length:
+        raise ValueError(
+            f"{path} 至少需要 {context_length + 1} 个 token，实际有 {dataset.size} 个")
+    return dataset
+
+
+def append_metrics(
+    path: Path,
+    *,
+    step: int,
+    learning_rate: float,
+    elapsed_seconds: float,
+    train_loss: float | None = None,
+    val_loss: float | None = None,
+) -> None:
+    """追加一条 CSV 记录。step 是已完成的优化器更新次数。"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8", newline="") as file:
+        writer = csv.writer(file)
+        if file.tell() == 0:
+            writer.writerow(METRICS_COLUMNS)
+        writer.writerow((step, learning_rate, elapsed_seconds, train_loss, val_loss))
+
+
+def prepare_metrics_log(path: Path, resume_step: int | None) -> float:
+    """读取检查点步数对应的累计耗时，并准备可继续追加的 CSV。"""
+    if not path.exists() or path.stat().st_size == 0:
+        return 0.0
+
+    retained_rows: list[dict[str, str]] = []
+    elapsed_before_resume = 0.0
+    if resume_step is not None:
+        with path.open(encoding="utf-8", newline="") as file:
+            reader = csv.DictReader(file)
+            columns = tuple(reader.fieldnames or ())
+            rows = list(reader) if sorted(columns) == sorted(METRICS_COLUMNS) else []
+
+        last_step = -1
+        for row in rows:
+            if len(row) != len(METRICS_COLUMNS) or any(value is None for value in row.values()):
+                break
+            try:
+                step = int(row["step"])
+                elapsed = float(row["elapsed_seconds"])
+            except (TypeError, ValueError):
+                break
+            if not last_step < step <= resume_step or not elapsed_before_resume <= elapsed < math.inf:
+                break
+            retained_rows.append(row)
+            last_step = step
+            elapsed_before_resume = elapsed
+
+        if last_step == resume_step:
+            if len(retained_rows) == len(rows) and columns == METRICS_COLUMNS:
+                return elapsed_before_resume
+        else:
+            retained_rows.clear()
+            elapsed_before_resume = 0.0
+
+    # 保留原日志，再将当前日志切回与检查点一致的进度。
+    with TemporaryDirectory(prefix=".metrics-", dir=path.parent) as directory:
+        temporary_path = Path(directory) / path.name
+        with temporary_path.open("w", encoding="utf-8", newline="") as file:
+            writer = csv.DictWriter(file, fieldnames=METRICS_COLUMNS)
+            writer.writeheader()
+            writer.writerows(retained_rows)
+        with NamedTemporaryFile(dir=path.parent, prefix=f"{path.stem}-", suffix=path.suffix, delete=False) as backup:
+            with path.open("rb") as source:
+                copyfileobj(source, backup)
+        temporary_path.replace(path)
+    print(f"已备份原日志到 {backup.name}")
+    return elapsed_before_resume
+
+
+def save_training_checkpoint(path: Path, model: Module, optimizer: Optimizer, step: int) -> None:
+    """保存训练状态、已完成步数和 NumPy 随机状态，写完后再替换目标。"""
+    from tests.adapters import save_checkpoint
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".checkpoint-", dir=path.parent) as directory:
+        temporary_path = Path(directory) / path.name
+        save_checkpoint(model, optimizer, step, temporary_path, save_numpy_rng=True)
+        temporary_path.replace(path)
+
+
+def restore_training_checkpoint(path: Path | None, model: Module, optimizer: Optimizer) -> int:
+    """恢复训练状态和已完成步数，检查点中带有 NumPy 随机状态时一并恢复。"""
+    if path is None:
+        return 0
+
+    from tests.adapters import load_checkpoint
+
+    return load_checkpoint(path, model, optimizer, restore_numpy_rng=True)
+
+
+def main(config_path: Path = DEFAULT_CONFIG_PATH) -> None:
+    try:
+        config = load_config(config_path)
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"读取配置失败：{exc}") from exc
+
+    train_data = valid_data = None
+    if config.train_data is not None and config.valid_data is not None:
+        try:
+            train_data = load_token_dataset(config.train_data, config.context_length, config.token_dtype)
+            valid_data = load_token_dataset(config.valid_data, config.context_length, config.token_dtype)
+        except (OSError, TypeError, ValueError) as exc:
+            raise SystemExit(f"数据加载失败：{exc}") from exc
+        print(f"训练集 {train_data.size:,} 个 token，验证集 {valid_data.size:,} 个 token")
+
+    import torch
+
+    torch.manual_seed(config.seed)
+    np.random.seed(config.seed % 2**32)
+    model = create_model(config)
+    # model.compile()
+    optimizer = create_optimizer(config, model)
+    learning_rate = update_learning_rate(config, optimizer, step=0)
+    num_parameters = sum(parameter.numel() for parameter in model.parameters())
+    planned_tokens = config.batch_size * config.context_length * config.max_steps
+    print(f"配置 {config_path.name}，词表 {config.vocab_size:,}，上下文长度 {config.context_length}")
+    print(f"已在 {config.device} 上创建模型，共 {num_parameters:,} 个参数")
+    print(f"已创建 {type(optimizer).__name__}，第 0 步学习率 {learning_rate:g}")
+    print(f"批大小 {config.batch_size}，计划更新 {config.max_steps:,} 步，累计采样 {planned_tokens:,} 个 token")
+
+    if train_data is None or valid_data is None:
+        return
+
+    from tests.adapters import cross_entropy, get_batch, gradient_clipping
+
+    step = restore_training_checkpoint(config.resume_from, model, optimizer)
+    if step >= config.max_steps:
+        return
+    elapsed_before_resume = prepare_metrics_log(config.log_path, step if config.resume_from is not None else None)
+    if config.resume_from is not None:
+        print(f"从第 {step} 步续训，本次日志的起始累计耗时为 {elapsed_before_resume:.2f} 秒")
+    total_seconds.clear()
+    call_counts.clear()
+    training_started_at = perf_counter()
+
+    progress_metrics: dict[str, str] = {}
+    with tqdm(total=config.max_steps, initial=step, desc="训练", unit="步", dynamic_ncols=True, disable=None) as progress:
+        while step < config.max_steps:
+            step_started_at = perf_counter()
+            step_seconds: dict[str, float] = {}
+            learning_rate = update_learning_rate(config, optimizer, step)
+            optimizer.zero_grad()
+
+            with timed("get_batch", step_seconds):
+                x, y = get_batch(train_data, config.batch_size, config.context_length, config.device)
+
+            with timed("forward", step_seconds):
+                pred = model(x)
+
+            with timed("loss", step_seconds):
+                loss = cross_entropy(pred, y)
+
+            with timed("backward", step_seconds):
+                loss.backward()
+
+            with timed("gradient_clipping", step_seconds):
+                gradient_clipping(model.parameters(), config.max_grad_norm)
+
+            with timed("update", step_seconds):
+                optimizer.step()
+            step += 1
+
+            final_step = step == config.max_steps
+            should_save = final_step or step % config.save_interval == 0
+            should_eval = final_step or step % config.eval_interval == 0
+            should_log = should_save or should_eval or step % config.log_interval == 0
+
+            val_loss = None
+            if should_eval:
+                with timed("eval", step_seconds), torch.no_grad():
+                    model.eval()
+                    validation_loss_sum = 0.0
+                    for _ in range(config.eval_batches):
+                        x_val, y_val = get_batch(valid_data, config.batch_size, config.context_length, config.device)
+                        validation_loss_sum += cross_entropy(model(x_val), y_val).item()
+                    val_loss = validation_loss_sum / config.eval_batches
+                    model.train()
+
+            log_message = None
+            if should_log:
+                train_loss = loss.item()
+                elapsed_seconds = elapsed_before_resume + (perf_counter() - training_started_at)
+                with timed("log_metrics", step_seconds):
+                    append_metrics(
+                        config.log_path,
+                        step=step,
+                        learning_rate=learning_rate,
+                        elapsed_seconds=elapsed_seconds,
+                        train_loss=train_loss,
+                        val_loss=val_loss,
+                    )
+                progress_metrics["train_loss"] = f"{train_loss:.4f}"
+                log_message = f"第 {step} 步 | 累计 {elapsed_seconds:.2f} 秒 | 训练损失 {train_loss:.4f}"
+                if val_loss is not None:
+                    progress_metrics["val_loss"] = f"{val_loss:.4f}"
+                    log_message += f" | 验证损失 {val_loss:.4f}"
+
+            # 先写入对应步数的耗时，再发布可供续训的检查点。
+            if should_save:
+                with timed("checkpoint", step_seconds):
+                    save_training_checkpoint(config.checkpoint_path, model, optimizer, step)
+
+            step_ms = (perf_counter() - step_started_at) * 1000
+            progress.set_postfix(lr=f"{learning_rate:.2e}", step_ms=f"{step_ms:.1f}", **progress_metrics, refresh=False)
+            progress.update()
+            if log_message is not None:
+                step_timings = " | ".join(f"{name} {seconds * 1000:.2f} ms" for name, seconds in step_seconds.items())
+                tqdm.write(f"{log_message}\n分段耗时 | {step_timings}")
+
+    for name in sorted(total_seconds, key=total_seconds.__getitem__, reverse=True):
+        total = total_seconds[name]
+        count = call_counts[name]
+        print(f"{name:<10} 总计 {total:.2f} s | {count} 次 | 平均 {total / count * 1000:.2f} ms")
+
+
+if __name__ == "__main__":
+    main()
