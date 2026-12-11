@@ -29,6 +29,7 @@ if TYPE_CHECKING:
 
 CONFIG_DIR = Path(__file__).resolve().with_name("configs")
 DEFAULT_CONFIG_PATH = CONFIG_DIR / "tinystories.json"
+TRAIN_CONFIG_PATHS = (DEFAULT_CONFIG_PATH,)
 METRICS_COLUMNS = ("step", "learning_rate", "elapsed_seconds", "train_loss", "val_loss")
 
 
@@ -96,11 +97,25 @@ def _read_config(path: Path) -> dict[str, str | int | float]:
     return config
 
 
-def load_config(path: Path = DEFAULT_CONFIG_PATH) -> TrainingConfig:
+def load_config(path: Path = DEFAULT_CONFIG_PATH, *, independent_run: bool = False) -> TrainingConfig:
     """加载 JSON 配置，其他配置文件可覆盖默认 JSON 中的部分字段。"""
     raw = _read_config(DEFAULT_CONFIG_PATH)
     if path.resolve() != DEFAULT_CONFIG_PATH:
-        raw.update(_read_config(path))
+        overrides = _read_config(path)
+        if independent_run:
+            if (
+                "vocab_size" in overrides
+                and "vocab_size" in raw
+                and int(str(overrides["vocab_size"])) != int(str(raw["vocab_size"]))
+                and not {"train_data", "valid_data"}.issubset(overrides)
+            ):
+                raise ValueError("修改词表大小的配置需显式指定 train_data 和 valid_data")
+            raw.pop("resume_from", None)
+            for name in ("log_path", "checkpoint_path"):
+                if name in raw and name not in overrides:
+                    output_path = Path(str(raw[name]))
+                    overrides[name] = str(output_path.with_stem(f"{output_path.stem}-{path.stem}"))
+        raw.update(overrides)
 
     converters = get_type_hints(TrainingConfig)
     optional_paths = {"train_data", "valid_data", "resume_from"}
@@ -297,12 +312,7 @@ def restore_training_checkpoint(path: Path | None, model: Module, optimizer: Opt
     return load_checkpoint(path, model, optimizer, restore_numpy_rng=True)
 
 
-def main(config_path: Path = DEFAULT_CONFIG_PATH) -> None:
-    try:
-        config = load_config(config_path)
-    except (OSError, ValueError) as exc:
-        raise SystemExit(f"读取配置失败：{exc}") from exc
-
+def _train(config_path: Path, config: TrainingConfig) -> None:
     train_data = valid_data = None
     if config.train_data is not None and config.valid_data is not None:
         try:
@@ -422,8 +432,37 @@ def main(config_path: Path = DEFAULT_CONFIG_PATH) -> None:
         print(f"{name:<10} 总计 {total:.2f} s | {count} 次 | 平均 {total / count * 1000:.2f} ms")
 
 
+def main(config_path: Path = DEFAULT_CONFIG_PATH, *other_config_paths: Path) -> None:
+    """按传入顺序运行训练配置，每次运行使用各自的日志和检查点。"""
+    multiple_runs = bool(other_config_paths)
+    runs: list[tuple[Path, TrainingConfig]] = []
+    output_owners: dict[Path, Path] = {}
+    for path in (config_path, *other_config_paths):
+        try:
+            config = load_config(path, independent_run=multiple_runs)
+            if multiple_runs:
+                if config.train_data is None or config.valid_data is None:
+                    raise ValueError("串行训练的每份配置都需要训练集和验证集")
+                for data_path in (config.train_data, config.valid_data):
+                    if not data_path.is_file():
+                        raise FileNotFoundError(f"找不到数据文件 {data_path}")
+                for output_path in (config.log_path, config.checkpoint_path):
+                    target = output_path.resolve()
+                    if target in output_owners:
+                        raise ValueError(f"输出路径 {target} 已由配置 {output_owners[target]} 使用")
+                    output_owners[target] = path
+        except (OSError, ValueError) as exc:
+            raise SystemExit(f"读取配置 {path} 失败：{exc}") from exc
+        runs.append((path, config))
+
+    for index, (path, config) in enumerate(runs, start=1):
+        if multiple_runs:
+            print(f"开始训练 {index}/{len(runs)} | {path.name}", flush=True)
+        _train(path, config)
+
+
 if __name__ == "__main__":
     if not __package__:
         # 直接运行文件时，Python 从 tests/ 开始搜索模块。
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    main()
+    main(*TRAIN_CONFIG_PATHS)
