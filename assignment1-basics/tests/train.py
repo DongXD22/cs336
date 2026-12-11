@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import sys
 from collections import Counter, defaultdict
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -422,4 +423,7 @@ def main(config_path: Path = DEFAULT_CONFIG_PATH) -> None:
 
 
 if __name__ == "__main__":
+    if not __package__:
+        # 直接运行文件时，Python 从 tests/ 开始搜索模块。
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     main()
