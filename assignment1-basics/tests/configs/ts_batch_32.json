@@ -1,0 +1,16 @@
+{
+  "batch_size": 32,
+  "max_steps": 1000,
+  "max_learning_rate": 0.0003,
+  "min_learning_rate": 3e-05,
+  "warmup_steps": 50,
+  "eval_interval": 100,
+  "eval_batches": 8,
+  "log_interval": 10,
+  "save_interval": 500,
+  "amp_dtype": "auto",
+  "compile_model": true,
+  "release_colab_on_finish": false,
+  "log_path": "logs/ts_batch_32.csv",
+  "checkpoint_path": "checkpoints/ts_batch_32.pt"
+}

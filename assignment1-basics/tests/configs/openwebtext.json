@@ -9,6 +9,9 @@
   "norm_eps": 1e-5,
 
   "device": "cuda:0",
+  "amp_dtype": "auto",
+  "compile_model": true,
+  "release_colab_on_finish": false,
   "seed": 42,
   "token_dtype": "uint16",
   "batch_size": 64,

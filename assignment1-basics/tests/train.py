@@ -8,8 +8,10 @@ import math
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
+from importlib import import_module
+from os import environ
 from pathlib import Path
 from shutil import copyfileobj
 from tempfile import NamedTemporaryFile, TemporaryDirectory
@@ -21,6 +23,8 @@ import numpy.typing as npt
 from tqdm import tqdm
 
 if TYPE_CHECKING:
+    from torch import device, dtype
+    from torch.amp import GradScaler
     from torch.nn import Module
     from torch.optim import Optimizer
 
@@ -31,6 +35,7 @@ CONFIG_DIR = Path(__file__).resolve().with_name("configs")
 DEFAULT_CONFIG_PATH = CONFIG_DIR / "tinystories.json"
 TRAIN_CONFIG_PATHS = (DEFAULT_CONFIG_PATH,)
 METRICS_COLUMNS = ("step", "learning_rate", "elapsed_seconds", "train_loss", "val_loss")
+AMP_DTYPES = ("auto", "bfloat16", "float16", "float32")
 
 
 total_seconds = defaultdict(float)
@@ -84,16 +89,19 @@ class TrainingConfig:
     train_data: Path | None = None
     valid_data: Path | None = None
     resume_from: Path | None = None
+    amp_dtype: str = "auto"
+    compile_model: bool = True
+    release_colab_on_finish: bool = False
 
 
-def _read_config(path: Path) -> dict[str, str | int | float]:
+def _read_config(path: Path) -> dict[str, str | int | float | bool]:
     with path.open(encoding="utf-8") as file:
         config = json.load(file)
     if not isinstance(config, dict):
         raise ValueError(f"{path} 的顶层必须是 JSON 对象")
     for name, value in config.items():
-        if type(value) not in (str, int, float):
-            raise ValueError(f"{path} 中的 {name} 必须是字符串或数字")
+        if type(value) not in (str, int, float, bool):
+            raise ValueError(f"{path} 中的 {name} 必须是字符串、数字或布尔值")
     return config
 
 
@@ -127,6 +135,13 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH, *, independent_run: bool = Fal
         if name not in converters:
             raise ValueError(f"未知配置项 {name!r}")
         converter = converters[name]
+        if converter is bool:
+            if not isinstance(value, bool):
+                raise ValueError(f"配置项 {name!r} 必须是 JSON 布尔值 true 或 false")
+            values[name] = value
+            continue
+        if isinstance(value, bool):
+            raise ValueError(f"配置项 {name!r} 不接受布尔值")
         try:
             converted = converter(str(value))
         except ValueError as exc:
@@ -135,12 +150,14 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH, *, independent_run: bool = Fal
             raise ValueError(f"配置项 {name!r} 必须是正整数")
         values[name] = converted
 
-    missing = sorted(converters.keys() - values.keys() -
-                     optional_paths - {"warmup_steps"})
+    defaults = optional_paths | {"warmup_steps", "amp_dtype", "compile_model", "release_colab_on_finish"}
+    missing = sorted(converters.keys() - values.keys() - defaults)
     if missing:
         raise ValueError(f"缺少配置项：{', '.join(missing)}")
     values.setdefault("warmup_steps", min(500, values["max_steps"] // 20))
     config = TrainingConfig(**values)
+    if config.amp_dtype not in AMP_DTYPES:
+        raise ValueError(f"amp_dtype 必须是 {', '.join(AMP_DTYPES)} 之一")
     if (config.train_data is None) != (config.valid_data is None):
         raise ValueError("train_data 和 valid_data 必须同时指定")
     if config.d_model % config.num_heads or (config.d_model // config.num_heads) % 2:
@@ -171,6 +188,7 @@ def create_model(config: TrainingConfig) -> TransformerLM:
         rope_theta=config.rope_theta,
         eps=config.norm_eps,
         device=torch.device(config.device),
+        dtype=torch.float32,
     )
 
 
@@ -187,8 +205,30 @@ def create_optimizer(config: TrainingConfig, model: Module) -> AdamW:
     )
 
 
+def resolve_amp_dtype(target_device: device, precision: str) -> dtype | None:
+    """选择 autocast 的计算精度。返回 None 时使用 FP32。"""
+    import torch
+
+    if precision == "float32":
+        return None
+    if target_device.type == "cuda":
+        if precision == "float16":
+            return torch.float16
+        with torch.cuda.device(target_device):
+            if torch.cuda.is_bf16_supported(including_emulation=False):
+                return torch.bfloat16
+        if precision == "auto":
+            return torch.float16
+        raise ValueError(f"{target_device} 不支持原生 bfloat16，请选择 auto 或 float16")
+    if precision == "auto":
+        return None
+    if target_device.type == "cpu" and precision == "bfloat16":
+        return torch.bfloat16
+    raise ValueError(f"{target_device} 不支持此训练脚本的 {precision} 模式")
+
+
 def update_learning_rate(config: TrainingConfig, optimizer: Optimizer, step: int) -> float:
-    """设置下一次参数更新的学习率，step 是已经完成的更新次数。"""
+    """设置下一批的学习率，step 是已经处理的批次数。"""
     from tests.adapters import get_lr_cosine_schedule
 
     if step < 0:
@@ -232,7 +272,7 @@ def append_metrics(
     train_loss: float | None = None,
     val_loss: float | None = None,
 ) -> None:
-    """追加一条 CSV 记录。step 是已完成的优化器更新次数。"""
+    """追加一条 CSV 记录。step 是已经处理的批次数。"""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8", newline="") as file:
         writer = csv.writer(file)
@@ -291,25 +331,29 @@ def prepare_metrics_log(path: Path, resume_step: int | None) -> float:
     return elapsed_before_resume
 
 
-def save_training_checkpoint(path: Path, model: Module, optimizer: Optimizer, step: int) -> None:
-    """保存训练状态、已完成步数和 NumPy 随机状态，写完后再替换目标。"""
+def save_training_checkpoint(
+    path: Path, model: Module, optimizer: Optimizer, step: int, *, scaler: GradScaler | None = None
+) -> None:
+    """保存优化器、模型、步数、NumPy 随机状态和启用时的梯度缩放状态。"""
     from tests.adapters import save_checkpoint
 
     path.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix=".checkpoint-", dir=path.parent) as directory:
         temporary_path = Path(directory) / path.name
-        save_checkpoint(model, optimizer, step, temporary_path, save_numpy_rng=True)
+        save_checkpoint(model, optimizer, step, temporary_path, save_numpy_rng=True, scaler=scaler)
         temporary_path.replace(path)
 
 
-def restore_training_checkpoint(path: Path | None, model: Module, optimizer: Optimizer) -> int:
+def restore_training_checkpoint(
+    path: Path | None, model: Module, optimizer: Optimizer, *, scaler: GradScaler | None = None
+) -> int:
     """恢复训练状态和已完成步数，检查点中带有 NumPy 随机状态时一并恢复。"""
     if path is None:
         return 0
 
     from tests.adapters import load_checkpoint
 
-    return load_checkpoint(path, model, optimizer, restore_numpy_rng=True)
+    return load_checkpoint(path, model, optimizer, restore_numpy_rng=True, scaler=scaler, map_location="cpu")
 
 
 def _train(config_path: Path, config: TrainingConfig) -> None:
@@ -324,10 +368,13 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
 
     import torch
 
+    device = torch.device(config.device)
+    amp_dtype = resolve_amp_dtype(device, config.amp_dtype)
+    use_autocast = amp_dtype is not None
+    scaler = torch.amp.GradScaler("cuda", enabled=amp_dtype == torch.float16)
     torch.manual_seed(config.seed)
     np.random.seed(config.seed % 2**32)
     model = create_model(config)
-    # model.compile()
     optimizer = create_optimizer(config, model)
     learning_rate = update_learning_rate(config, optimizer, step=0)
     num_parameters = sum(parameter.numel() for parameter in model.parameters())
@@ -335,16 +382,28 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
     print(f"配置 {config_path.name}，词表 {config.vocab_size:,}，上下文长度 {config.context_length}")
     print(f"已在 {config.device} 上创建模型，共 {num_parameters:,} 个参数")
     print(f"已创建 {type(optimizer).__name__}，第 0 步学习率 {learning_rate:g}")
-    print(f"批大小 {config.batch_size}，计划更新 {config.max_steps:,} 步，累计采样 {planned_tokens:,} 个 token")
+    print(f"批大小 {config.batch_size}，计划训练 {config.max_steps:,} 步，累计采样 {planned_tokens:,} 个 token")
 
     if train_data is None or valid_data is None:
         return
 
     from tests.adapters import cross_entropy, get_batch, gradient_clipping
 
-    step = restore_training_checkpoint(config.resume_from, model, optimizer)
+    step = restore_training_checkpoint(config.resume_from, model, optimizer, scaler=scaler)
     if step >= config.max_steps:
         return
+    compile_backend = "aot_eager" if device.type == "mps" else "inductor"
+    backward_autocast = nullcontext()
+    if config.compile_model:
+        model.compile(backend=compile_backend)
+        if use_autocast:
+            # AOTAutograd 跟踪反向图时需要知道实际的 backward 在 autocast 外执行。
+            from torch._functorch import config as functorch_config
+
+            backward_autocast = functorch_config.patch(backward_pass_autocast="off")
+    precision = str(amp_dtype or torch.float32).removeprefix("torch.")
+    print(f"前向精度 {precision} | 梯度缩放 {'启用' if scaler.is_enabled() else '关闭'}"
+          f" | 模型编译 {compile_backend if config.compile_model else '关闭'}", flush=True)
     elapsed_before_resume = prepare_metrics_log(config.log_path, step if config.resume_from is not None else None)
     if config.resume_from is not None:
         print(f"从第 {step} 步续训，本次日志的起始累计耗时为 {elapsed_before_resume:.2f} 秒")
@@ -363,20 +422,27 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
             with timed("get_batch", step_seconds):
                 x, y = get_batch(train_data, config.batch_size, config.context_length, config.device)
 
-            with timed("forward", step_seconds):
+            with (
+                timed("forward", step_seconds),
+                backward_autocast,
+                torch.autocast(device.type, dtype=amp_dtype, enabled=use_autocast),
+            ):
                 pred = model(x)
 
             with timed("loss", step_seconds):
-                loss = cross_entropy(pred, y)
+                loss = cross_entropy(pred.float(), y)
+                del pred
 
             with timed("backward", step_seconds):
-                loss.backward()
+                scaler.scale(loss).backward()
 
             with timed("gradient_clipping", step_seconds):
+                scaler.unscale_(optimizer)
                 gradient_clipping(model.parameters(), config.max_grad_norm)
 
             with timed("update", step_seconds):
-                optimizer.step()
+                scaler.step(optimizer)
+                scaler.update()
             step += 1
 
             final_step = step == config.max_steps
@@ -391,7 +457,10 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
                     validation_loss_sum = 0.0
                     for _ in range(config.eval_batches):
                         x_val, y_val = get_batch(valid_data, config.batch_size, config.context_length, config.device)
-                        validation_loss_sum += cross_entropy(model(x_val), y_val).item()
+                        with torch.autocast(device.type, dtype=amp_dtype, enabled=use_autocast):
+                            val_pred = model(x_val)
+                        validation_loss_sum += cross_entropy(val_pred.float(), y_val).item()
+                        del val_pred
                     val_loss = validation_loss_sum / config.eval_batches
                     model.train()
 
@@ -417,7 +486,7 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
             # 先写入对应步数的耗时，再发布可供续训的检查点。
             if should_save:
                 with timed("checkpoint", step_seconds):
-                    save_training_checkpoint(config.checkpoint_path, model, optimizer, step)
+                    save_training_checkpoint(config.checkpoint_path, model, optimizer, step, scaler=scaler)
 
             step_ms = (perf_counter() - step_started_at) * 1000
             progress.set_postfix(lr=f"{learning_rate:.2e}", step_ms=f"{step_ms:.1f}", **progress_metrics, refresh=False)
@@ -430,6 +499,24 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
         total = total_seconds[name]
         count = call_counts[name]
         print(f"{name:<10} 总计 {total:.2f} s | {count} 次 | 平均 {total / count * 1000:.2f} ms")
+
+
+def release_colab_runtime() -> None:
+    """同步 Google Drive 后，请求 Colab 回收当前运行时。"""
+    if not environ.get("TBE_RUNTIME_ADDR"):
+        print("当前环境没有 Colab 运行时管理服务，跳过释放", flush=True)
+        return
+
+    drive = import_module("google.colab.drive")
+    runtime = import_module("google.colab.runtime")
+    print("训练已完成，正在同步 Google Drive 并释放 Colab 运行时", flush=True)
+    drive.flush_and_unmount(timeout_ms=120_000)
+    try:
+        runtime.unassign()
+    except AttributeError as exc:
+        # 用 python 启动时没有 Notebook 内核。Colab 在通知浏览器前已提交释放请求。
+        if exc.name != "kernel" or exc.obj is not None:
+            raise
 
 
 def main(config_path: Path = DEFAULT_CONFIG_PATH, *other_config_paths: Path) -> None:
@@ -459,6 +546,9 @@ def main(config_path: Path = DEFAULT_CONFIG_PATH, *other_config_paths: Path) -> 
         if multiple_runs:
             print(f"开始训练 {index}/{len(runs)} | {path.name}", flush=True)
         _train(path, config)
+
+    if any(config.release_colab_on_finish and config.train_data is not None for _, config in runs):
+        release_colab_runtime()
 
 
 if __name__ == "__main__":

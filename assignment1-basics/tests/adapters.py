@@ -747,7 +747,8 @@ def run_get_batch(
 
 
 def softmax(x: Float[Tensor, "..."], dim: int) -> Float[Tensor, "..."]:
-    x_max = torch.amax(x, dim=dim, keepdim=True)
+    # 公共平移量在 softmax 的梯度中抵消，避免编译后的低精度反向重算最大值。
+    x_max = torch.amax(x.detach(), dim=dim, keepdim=True)
     x = x-x_max
     x_exp = x.exp()
     x_exp_sum = x_exp.sum(dim=dim, keepdim=True)
@@ -932,14 +933,20 @@ def save_checkpoint(
     out: str | os.PathLike | BinaryIO | IO[bytes],
     *,
     save_numpy_rng: bool = False,
+    scaler: torch.amp.GradScaler | None = None,
 ) -> None:
     model_state = model.state_dict()
     opt_state = optimizer.state_dict()
     obj: tuple[Any, ...] = (model_state, opt_state, iteration)
+    numpy_rng_state = None
     if save_numpy_rng:
         algorithm, keys, position, has_gauss, cached_gaussian = np.random.get_state()
         # 将键数组存成普通整数列表，使检查点可用 weights_only 模式加载。
         numpy_rng_state = (algorithm, keys.tolist(), position, has_gauss, cached_gaussian)
+    scaler_state = scaler.state_dict() if scaler is not None else {}
+    if scaler_state:
+        obj = (*obj, numpy_rng_state, scaler_state)
+    elif save_numpy_rng:
         obj = (*obj, numpy_rng_state)
     torch.save(obj, out)
 
@@ -968,13 +975,17 @@ def load_checkpoint(
     optimizer: torch.optim.Optimizer,
     *,
     restore_numpy_rng: bool = False,
+    scaler: torch.amp.GradScaler | None = None,
+    map_location: str | None = None,
 ) -> int:
-    model_state, opt_state, iteration, *rng_states = torch.load(src)
+    model_state, opt_state, iteration, *extra_states = torch.load(src, map_location=map_location)
     model.load_state_dict(model_state)
     optimizer.load_state_dict(opt_state)
-    if restore_numpy_rng and rng_states:
-        algorithm, keys, position, has_gauss, cached_gaussian = rng_states[0]
+    if restore_numpy_rng and extra_states and extra_states[0] is not None:
+        algorithm, keys, position, has_gauss, cached_gaussian = extra_states[0]
         np.random.set_state((algorithm, np.asarray(keys, dtype=np.uint32), position, has_gauss, cached_gaussian))
+    if scaler is not None and scaler.is_enabled() and len(extra_states) > 1:
+        scaler.load_state_dict(extra_states[1])
     return iteration
 
 
