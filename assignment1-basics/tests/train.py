@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 
 CONFIG_DIR = Path(__file__).resolve().with_name("configs")
 DEFAULT_CONFIG_PATH = CONFIG_DIR / "tinystories.json"
-TRAIN_CONFIG_PATHS = (DEFAULT_CONFIG_PATH,)
+QUEUE_PATH = CONFIG_DIR.parent / "queue.json"
 METRICS_COLUMNS = ("step", "learning_rate", "elapsed_seconds", "train_loss", "val_loss")
 AMP_DTYPES = ("auto", "bfloat16", "float16", "float32")
 
@@ -519,8 +519,18 @@ def release_colab_runtime() -> None:
             raise
 
 
-def main(config_path: Path = DEFAULT_CONFIG_PATH, *other_config_paths: Path) -> None:
-    """按传入顺序运行训练配置，每次运行使用各自的日志和检查点。"""
+def main(config_path: Path | None = None, *other_config_paths: Path) -> None:
+    """默认读取 queue.json，显式传入的配置路径优先。"""
+    release = None
+    if config_path is None:
+        from training_queue import load_queue
+
+        try:
+            names, release = load_queue(QUEUE_PATH)
+        except (OSError, ValueError) as exc:
+            raise SystemExit(f"读取训练队列失败：{exc}") from exc
+        config_path = CONFIG_DIR / f"{names[0]}.json"
+        other_config_paths = tuple(CONFIG_DIR / f"{name}.json" for name in names[1:])
     multiple_runs = bool(other_config_paths)
     runs: list[tuple[Path, TrainingConfig]] = []
     output_owners: dict[Path, Path] = {}
@@ -547,7 +557,9 @@ def main(config_path: Path = DEFAULT_CONFIG_PATH, *other_config_paths: Path) -> 
             print(f"开始训练 {index}/{len(runs)} | {path.name}", flush=True)
         _train(path, config)
 
-    if any(config.release_colab_on_finish and config.train_data is not None for _, config in runs):
+    if release is None:
+        release = any(config.release_colab_on_finish for _, config in runs)
+    if release and all(config.train_data is not None for _, config in runs):
         release_colab_runtime()
 
 
@@ -555,4 +567,4 @@ if __name__ == "__main__":
     if not __package__:
         # 直接运行文件时，Python 从 tests/ 开始搜索模块。
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    main(*TRAIN_CONFIG_PATHS)
+    main()

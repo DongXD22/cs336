@@ -37,7 +37,7 @@ def _stage_tokens(data_dir: Path, token_prefix: str) -> dict[str, str]:
 
 
 def run_training(
-    preset: str = "tinystories",
+    preset: str | None = None,
     *other_presets: str,
     data_dir: Path = DRIVE_ROOT / "tokens",
     output_dir: Path | None = None,
@@ -50,7 +50,18 @@ def run_training(
     """复制 token 文件到本地磁盘，按顺序训练并把各次结果写入 Drive。"""
     import torch
 
-    presets = (preset, *other_presets)
+    if preset is None:
+        sys.path.insert(0, str(ASSIGNMENT_DIR))
+        try:
+            from training_queue import load_queue
+        finally:
+            sys.path.pop(0)
+        names, release = load_queue(ASSIGNMENT_DIR / "tests" / "queue.json")
+        presets = tuple(names)
+        if release_colab_on_finish is None:
+            release_colab_on_finish = release
+    else:
+        presets = (preset, *other_presets)
     if len(set(presets)) != len(presets):
         raise ValueError("串行训练的配置名称必须各不相同")
     sources = {
@@ -84,7 +95,7 @@ def run_training(
                 config.pop("warmup_steps")
 
             run_dir = output_dir if output_dir is not None else data_dir.parent / "runs"
-            if output_dir is None or other_presets:
+            if output_dir is None or len(presets) > 1:
                 run_dir /= name
             log_path = run_dir / Path(config["log_path"]).name
             checkpoint_path = run_dir / Path(config["checkpoint_path"]).name
