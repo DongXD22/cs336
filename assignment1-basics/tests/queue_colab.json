@@ -1,4 +1,5 @@
 {
+  "auto_resume": true,
   "tasks": [
     "ts_l4_lr_1e-4",
     "ts_l4_lr_3e-4",

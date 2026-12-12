@@ -9,7 +9,8 @@ import sys
 from collections import Counter, defaultdict
 from collections.abc import Iterator
 from contextlib import contextmanager, nullcontext
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from os import environ
 from pathlib import Path
 from shutil import copyfileobj
 from tempfile import NamedTemporaryFile, TemporaryDirectory
@@ -500,11 +501,12 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
 
 def main(config_path: Path | None = None, *other_config_paths: Path) -> None:
     """默认读取 queue.json，显式传入的配置路径优先。"""
+    auto_resume = False
     if config_path is None:
         from training_queue import load_queue
 
         try:
-            names = load_queue(QUEUE_PATH)
+            names, auto_resume = load_queue(Path(environ.get("CS336_QUEUE", str(QUEUE_PATH))))
         except (OSError, ValueError) as exc:
             raise SystemExit(f"读取训练队列失败：{exc}") from exc
         config_path = CONFIG_DIR / f"{names[0]}.json"
@@ -533,6 +535,8 @@ def main(config_path: Path | None = None, *other_config_paths: Path) -> None:
     for index, (path, config) in enumerate(runs, start=1):
         if multiple_runs:
             print(f"开始训练 {index}/{len(runs)} | {path.name}", flush=True)
+        if auto_resume and config.resume_from is None and config.checkpoint_path.is_file():
+            config = replace(config, resume_from=config.checkpoint_path)
         _train(path, config)
 
 

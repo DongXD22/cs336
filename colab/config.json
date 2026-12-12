@@ -3,6 +3,6 @@
   "drive_root": "/content/drive/MyDrive/cs336/hw1",
   "token_cache_dir": "/content/cs336-token-cache",
   "queue": "tests/queue_colab.json",
-  "auto_resume": true,
+  "cache_files": ["ts-train-ids.npy", "ts-valid-ids.npy"],
   "release_colab_on_finish": true
 }
