@@ -94,15 +94,15 @@ def run_training(
             if max_steps is not None and config.get("warmup_steps", 0) >= max_steps:
                 config.pop("warmup_steps")
 
-            run_dir = output_dir if output_dir is not None else data_dir.parent / "runs"
-            if output_dir is None or len(presets) > 1:
-                run_dir /= name
-            log_path = run_dir / Path(config["log_path"]).name
-            checkpoint_path = run_dir / Path(config["checkpoint_path"]).name
-            config["log_path"] = str(log_path.resolve())
-            config["checkpoint_path"] = str(checkpoint_path.resolve())
+            for key in ("log_path", "checkpoint_path"):
+                path = DRIVE_ROOT / config[key]
+                if output_dir is not None:
+                    run_dir = output_dir / name if len(presets) > 1 else output_dir
+                    path = run_dir / path.name
+                config[key] = str(path.absolute())
+            checkpoint_path = Path(config["checkpoint_path"])
             if checkpoint_path.is_file():
-                config["resume_from"] = str(checkpoint_path.resolve())
+                config["resume_from"] = config["checkpoint_path"]
 
             token_prefix = TOKEN_PREFIXES.get(name, "ts")
             if token_prefix not in staged_tokens:

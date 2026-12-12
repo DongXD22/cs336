@@ -25,9 +25,9 @@
   "eval_interval": 250,
   "eval_batches": 20,
   "log_interval": 20,
-  "log_path": "logs/ts_7_2_1.csv",
+  "log_path": "/content/drive/MyDrive/cs336/hw1/logs/ts_7_2_1.csv",
   "save_interval": 1000,
-  "checkpoint_path": "checkpoints/ts_7_2_1.pt",
+  "checkpoint_path": "/content/drive/MyDrive/cs336/hw1/checkpoints/ts_7_2_1.pt",
   "train_data": "data/ts-train-ids.npy",
   "valid_data": "data/ts-valid-ids.npy"
 }

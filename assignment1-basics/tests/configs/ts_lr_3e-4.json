@@ -11,6 +11,6 @@
   "amp_dtype": "auto",
   "compile_model": true,
   "release_colab_on_finish": false,
-  "log_path": "logs/ts_lr_3e-4.csv",
-  "checkpoint_path": "checkpoints/ts_lr_3e-4.pt"
+  "log_path": "/content/drive/MyDrive/cs336/hw1/logs/ts_lr_3e-4.csv",
+  "checkpoint_path": "/content/drive/MyDrive/cs336/hw1/checkpoints/ts_lr_3e-4.pt"
 }
