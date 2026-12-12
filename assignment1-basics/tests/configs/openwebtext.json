@@ -30,6 +30,6 @@
   "log_path": "/content/drive/MyDrive/cs336/hw1/logs/openwebtext.csv",
   "save_interval": 1000,
   "checkpoint_path": "/content/drive/MyDrive/cs336/hw1/checkpoints/openwebtext.pt",
-  "train_data": "data/owt-train-ids.npy",
-  "valid_data": "data/owt-valid-ids.npy"
+  "train_data": "/content/drive/MyDrive/cs336/hw1/tokens/owt-train-ids.npy",
+  "valid_data": "/content/drive/MyDrive/cs336/hw1/tokens/owt-valid-ids.npy"
 }

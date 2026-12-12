@@ -8,6 +8,8 @@
   "rope_theta": 10000.0,
   "norm_eps": 1e-05,
   "device": "cuda:0",
+  "auto_resume": true,
+  "token_cache_dir": "/content/cs336-token-cache",
   "amp_dtype": "auto",
   "compile_model": true,
   "release_colab_on_finish": false,
@@ -28,7 +30,7 @@
   "log_path": "/content/drive/MyDrive/cs336/hw1/logs/ts_l4_std.csv",
   "save_interval": 125,
   "checkpoint_path": "/content/drive/MyDrive/cs336/hw1/checkpoints/ts_l4_std.pt",
-  "train_data": "data/ts-train-ids.npy",
-  "valid_data": "data/ts-valid-ids.npy",
+  "train_data": "/content/drive/MyDrive/cs336/hw1/tokens/ts-train-ids.npy",
+  "valid_data": "/content/drive/MyDrive/cs336/hw1/tokens/ts-valid-ids.npy",
   "warmup_steps": 62
 }

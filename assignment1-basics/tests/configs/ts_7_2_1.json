@@ -28,6 +28,6 @@
   "log_path": "/content/drive/MyDrive/cs336/hw1/logs/ts_7_2_1.csv",
   "save_interval": 1000,
   "checkpoint_path": "/content/drive/MyDrive/cs336/hw1/checkpoints/ts_7_2_1.pt",
-  "train_data": "data/ts-train-ids.npy",
-  "valid_data": "data/ts-valid-ids.npy"
+  "train_data": "/content/drive/MyDrive/cs336/hw1/tokens/ts-train-ids.npy",
+  "valid_data": "/content/drive/MyDrive/cs336/hw1/tokens/ts-valid-ids.npy"
 }
