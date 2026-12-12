@@ -10,6 +10,8 @@ from collections import Counter, defaultdict
 from collections.abc import Iterator
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, replace
+from importlib import import_module
+from os import environ
 from pathlib import Path
 from shutil import copyfileobj
 from tempfile import NamedTemporaryFile, TemporaryDirectory
@@ -498,11 +500,29 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
         print(f"{name:<10} 总计 {total:.2f} s | {count} 次 | 平均 {total / count * 1000:.2f} ms")
 
 
-def load_queue(path: Path) -> tuple[list[str], bool]:
-    """按顺序读取配置名，并返回自动续训开关。"""
+def release_colab_runtime() -> None:
+    """同步 Google Drive 后，请求 Colab 回收当前运行时。"""
+    if not environ.get("TBE_RUNTIME_ADDR"):
+        print("当前环境没有 Colab 运行时管理服务，跳过释放", flush=True)
+        return
+
+    drive = import_module("google.colab.drive")
+    runtime = import_module("google.colab.runtime")
+    print("训练已完成，正在同步 Google Drive 并释放 Colab 运行时", flush=True)
+    drive.flush_and_unmount(timeout_ms=120_000)
+    try:
+        runtime.unassign()
+    except AttributeError as exc:
+        # 用 python 启动时没有 Notebook 内核。Colab 在通知浏览器前已提交释放请求。
+        if exc.name != "kernel" or exc.obj is not None:
+            raise
+
+
+def load_queue(path: Path) -> tuple[list[str], bool, bool]:
+    """按顺序读取配置名，并返回自动续训和释放运行时的开关。"""
     queue = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(queue, dict) or queue.keys() - {"tasks", "auto_resume"}:
-        raise ValueError(f"{path} 只接受 tasks 和 auto_resume 字段")
+    if not isinstance(queue, dict) or queue.keys() - {"tasks", "auto_resume", "release_colab_on_finish"}:
+        raise ValueError(f"{path} 只接受 tasks、auto_resume 和 release_colab_on_finish 字段")
     tasks = queue.get("tasks")
     if not isinstance(tasks, list) or not tasks:
         raise ValueError(f"{path} 的 tasks 必须是非空数组")
@@ -517,15 +537,19 @@ def load_queue(path: Path) -> tuple[list[str], bool]:
     auto_resume = queue.get("auto_resume", False)
     if not isinstance(auto_resume, bool):
         raise ValueError(f"{path} 中的 auto_resume 必须为 true 或 false")
-    return names, auto_resume
+    release = queue.get("release_colab_on_finish", False)
+    if not isinstance(release, bool):
+        raise ValueError(f"{path} 中的 release_colab_on_finish 必须为 true 或 false")
+    return names, auto_resume, release
 
 
 def main(config_path: Path | None = None, *other_config_paths: Path) -> None:
     """默认读取 queue.json，显式传入的配置路径优先。"""
     auto_resume = False
+    release_on_finish = False
     if config_path is None:
         try:
-            names, auto_resume = load_queue(QUEUE_PATH)
+            names, auto_resume, release_on_finish = load_queue(QUEUE_PATH)
         except (OSError, ValueError) as exc:
             raise SystemExit(f"读取训练队列失败：{exc}") from exc
         config_path = CONFIG_DIR / f"{names[0]}.json"
@@ -557,6 +581,9 @@ def main(config_path: Path | None = None, *other_config_paths: Path) -> None:
         if auto_resume and config.resume_from is None and config.checkpoint_path.is_file():
             config = replace(config, resume_from=config.checkpoint_path)
         _train(path, config)
+
+    if release_on_finish and all(config.train_data is not None for _, config in runs):
+        release_colab_runtime()
 
 
 if __name__ == "__main__":

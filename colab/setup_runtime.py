@@ -31,8 +31,6 @@ def cache_tokens(source: Path, directory: Path) -> Path:
 
 def prepare_runtime() -> None:
     settings = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
-    if not isinstance(settings["release_colab_on_finish"], bool):
-        raise ValueError("release_colab_on_finish 必须是 true 或 false")
     if not isinstance(settings["cache_files"], list):
         raise ValueError("cache_files 必须是文件名列表")
     drive = import_module("google.colab.drive")
@@ -53,15 +51,6 @@ def prepare_runtime() -> None:
             link.unlink()
         link.symlink_to(target)
     print("训练环境已准备好")
-
-
-def finish_runtime() -> None:
-    """在训练命令成功退出后调用。"""
-    settings = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
-    if settings["release_colab_on_finish"] is True:
-        print("正在同步云盘并释放运行时", flush=True)
-        import_module("google.colab.drive").flush_and_unmount(timeout_ms=120_000)
-        import_module("google.colab.runtime").unassign()
 
 
 if __name__ == "__main__":
