@@ -1,5 +1,10 @@
 {
+  "auto_resume": true,
   "tasks": [
-    "tinystories"
+    "ts_l4_lr_1e-4",
+    "ts_l4_lr_3e-4",
+    "ts_l4_lr_1e-3",
+    "ts_l4_lr_3e-3",
+    "ts_l4_lr_1e-2"
   ]
 }

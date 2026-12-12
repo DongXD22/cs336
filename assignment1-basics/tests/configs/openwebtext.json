@@ -26,9 +26,9 @@
   "eval_interval": 250,
   "eval_batches": 20,
   "log_interval": 20,
-  "log_path": "logs/openwebtext.csv",
+  "log_path": "/content/drive/MyDrive/cs336/hw1/logs/openwebtext.csv",
   "save_interval": 1000,
-  "checkpoint_path": "checkpoints/openwebtext.pt",
-  "train_data": "data/owt-train-ids.npy",
-  "valid_data": "data/owt-valid-ids.npy"
+  "checkpoint_path": "/content/drive/MyDrive/cs336/hw1/checkpoints/openwebtext.pt",
+  "train_data": "/content/cs336-token-cache/owt-train-ids.npy",
+  "valid_data": "/content/cs336-token-cache/owt-valid-ids.npy"
 }

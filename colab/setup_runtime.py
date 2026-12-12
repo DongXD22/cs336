@@ -1,9 +1,6 @@
-"""在 Colab 笔记本中用 %run colab/run_queue.py 启动训练队列。"""
+"""在 Colab 笔记本中准备云盘和数据缓存，供 tests/train.py 使用。"""
 
 import json
-import os
-import subprocess
-import sys
 from hashlib import sha256
 from importlib import import_module
 from pathlib import Path
@@ -11,7 +8,7 @@ from shutil import copy2
 from tempfile import TemporaryDirectory
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-ASSIGNMENT = SCRIPT_DIR.parent / "assignment1-basics"
+SETTINGS_PATH = SCRIPT_DIR / "config.json"
 
 
 def cache_tokens(source: Path, directory: Path) -> Path:
@@ -32,30 +29,8 @@ def cache_tokens(source: Path, directory: Path) -> Path:
     return target
 
 
-def launch_training(settings: dict) -> None:
-    """准备数据和输出目录，在独立工作目录中启动标准训练脚本。"""
-    root = Path(settings["drive_root"]).resolve()
-    cache = Path(settings["token_cache_dir"]).resolve()
-    env = os.environ.copy()
-    env["CS336_QUEUE"] = str(ASSIGNMENT / settings["queue"])
-    with TemporaryDirectory() as directory:
-        work = Path(directory)
-        for folder in ("logs", "checkpoints"):
-            output = root / folder
-            output.mkdir(exist_ok=True)
-            (work / folder).symlink_to(output, target_is_directory=True)
-
-        data = work / "data"
-        data.mkdir()
-        for source in (root / "tokens").iterdir():
-            target = cache_tokens(source, cache) if source.name in settings["cache_files"] else source
-            (data / source.name).symlink_to(target)
-
-        subprocess.run([sys.executable, "-u", str(ASSIGNMENT / "tests/train.py")], cwd=work, env=env, check=True)
-
-
-def main() -> None:
-    settings = json.loads((SCRIPT_DIR / "config.json").read_text())
+def prepare_runtime() -> None:
+    settings = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
     if not isinstance(settings["release_colab_on_finish"], bool):
         raise ValueError("release_colab_on_finish 必须是 true 或 false")
     if not isinstance(settings["cache_files"], list):
@@ -67,12 +42,27 @@ def main() -> None:
     root = Path(settings["drive_root"])
     if not root.resolve().is_relative_to(mount.resolve()) or not (root / "tokens").is_dir():
         raise FileNotFoundError(f"请检查云盘路径 {root / 'tokens'}")
-    launch_training(settings)
-    if settings["release_colab_on_finish"]:
-        print("全部任务已完成，正在同步云盘并释放运行时", flush=True)
-        drive.flush_and_unmount(timeout_ms=120_000)
+    cache = Path(settings["token_cache_dir"])
+    cache.mkdir(parents=True, exist_ok=True)
+    for source in (root / "tokens").iterdir():
+        if not source.is_file():
+            continue
+        target = cache_tokens(source, cache) if source.name in settings["cache_files"] else source
+        link = cache / source.name
+        if link.is_symlink():
+            link.unlink()
+        link.symlink_to(target)
+    print("训练环境已准备好")
+
+
+def finish_runtime() -> None:
+    """在训练命令成功退出后调用。"""
+    settings = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
+    if settings["release_colab_on_finish"] is True:
+        print("正在同步云盘并释放运行时", flush=True)
+        import_module("google.colab.drive").flush_and_unmount(timeout_ms=120_000)
         import_module("google.colab.runtime").unassign()
 
 
 if __name__ == "__main__":
-    main()
+    prepare_runtime()

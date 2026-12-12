@@ -10,6 +10,6 @@
   "save_interval": 500,
   "amp_dtype": "auto",
   "compile_model": true,
-  "log_path": "logs/ts_batch_32.csv",
-  "checkpoint_path": "checkpoints/ts_batch_32.pt"
+  "log_path": "/content/drive/MyDrive/cs336/hw1/logs/ts_batch_32.csv",
+  "checkpoint_path": "/content/drive/MyDrive/cs336/hw1/checkpoints/ts_batch_32.pt"
 }

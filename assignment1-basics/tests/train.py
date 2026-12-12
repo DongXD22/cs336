@@ -10,7 +10,6 @@ from collections import Counter, defaultdict
 from collections.abc import Iterator
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, replace
-from os import environ
 from pathlib import Path
 from shutil import copyfileobj
 from tempfile import NamedTemporaryFile, TemporaryDirectory
@@ -499,14 +498,34 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
         print(f"{name:<10} 总计 {total:.2f} s | {count} 次 | 平均 {total / count * 1000:.2f} ms")
 
 
+def load_queue(path: Path) -> tuple[list[str], bool]:
+    """按顺序读取配置名，并返回自动续训开关。"""
+    queue = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(queue, dict) or queue.keys() - {"tasks", "auto_resume"}:
+        raise ValueError(f"{path} 只接受 tasks 和 auto_resume 字段")
+    tasks = queue.get("tasks")
+    if not isinstance(tasks, list) or not tasks:
+        raise ValueError(f"{path} 的 tasks 必须是非空数组")
+    names = []
+    for task in tasks:
+        if not isinstance(task, str) or not task.strip() or Path(task).name != task:
+            raise ValueError(f"{path} 中的任务名无效 {task!r}")
+        name = task.removesuffix(".json")
+        if not name or name in names:
+            raise ValueError(f"{path} 中的任务名为空或重复 {task!r}")
+        names.append(name)
+    auto_resume = queue.get("auto_resume", False)
+    if not isinstance(auto_resume, bool):
+        raise ValueError(f"{path} 中的 auto_resume 必须为 true 或 false")
+    return names, auto_resume
+
+
 def main(config_path: Path | None = None, *other_config_paths: Path) -> None:
     """默认读取 queue.json，显式传入的配置路径优先。"""
     auto_resume = False
     if config_path is None:
-        from training_queue import load_queue
-
         try:
-            names, auto_resume = load_queue(Path(environ.get("CS336_QUEUE", str(QUEUE_PATH))))
+            names, auto_resume = load_queue(QUEUE_PATH)
         except (OSError, ValueError) as exc:
             raise SystemExit(f"读取训练队列失败：{exc}") from exc
         config_path = CONFIG_DIR / f"{names[0]}.json"
