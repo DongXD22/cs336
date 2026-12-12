@@ -8,11 +8,10 @@
   "eval_batches": 2,
   "log_interval": 2,
   "save_interval": 125,
-  "auto_resume": true,
-  "token_cache_dir": "/content/cs336-token-cache",
   "amp_dtype": "auto",
   "compile_model": true,
-  "release_colab_on_finish": false,
-  "log_path": "/content/drive/MyDrive/cs336/hw1/logs/ts_l4_lr_1e-3.csv",
-  "checkpoint_path": "/content/drive/MyDrive/cs336/hw1/checkpoints/ts_l4_lr_1e-3.pt"
+  "train_data": "data/ts-train-ids.npy",
+  "valid_data": "data/ts-valid-ids.npy",
+  "log_path": "logs/ts_l4_lr_1e-3.csv",
+  "checkpoint_path": "checkpoints/ts_l4_lr_1e-3.pt"
 }

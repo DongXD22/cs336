@@ -9,11 +9,8 @@
   "norm_eps": 1e-5,
 
   "device": "cuda:0",
-  "auto_resume": true,
-  "token_cache_dir": "/content/cs336-token-cache",
   "amp_dtype": "auto",
   "compile_model": true,
-  "release_colab_on_finish": false,
   "seed": 42,
   "token_dtype": "uint16",
   "batch_size": 16,
@@ -29,10 +26,10 @@
   "eval_interval": 250,
   "eval_batches": 20,
   "log_interval": 20,
-  "log_path": "/content/drive/MyDrive/cs336/hw1/logs/log_ts.csv",
+  "log_path": "logs/log_ts.csv",
   "save_interval": 1000,
-  "checkpoint_path": "/content/drive/MyDrive/cs336/hw1/checkpoints/checkpoint_ts.pt",
+  "checkpoint_path": "checkpoints/checkpoint_ts.pt",
 
-  "train_data": "/content/drive/MyDrive/cs336/hw1/tokens/ts-train-ids.npy",
-  "valid_data": "/content/drive/MyDrive/cs336/hw1/tokens/ts-valid-ids.npy"
+  "train_data": "data/ts-train-ids.npy",
+  "valid_data": "data/ts-valid-ids.npy"
 }

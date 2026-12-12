@@ -1,10 +1,5 @@
 {
   "tasks": [
-    "ts_l4_lr_1e-4",
-    "ts_l4_lr_3e-4",
-    "ts_l4_lr_1e-3",
-    "ts_l4_lr_3e-3",
-    "ts_l4_lr_1e-2"
-  ],
-  "release_colab_on_finish": true
+    "tinystories"
+  ]
 }

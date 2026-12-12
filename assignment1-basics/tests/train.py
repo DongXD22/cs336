@@ -9,12 +9,9 @@ import sys
 from collections import Counter, defaultdict
 from collections.abc import Iterator
 from contextlib import contextmanager, nullcontext
-from dataclasses import dataclass, replace
-from hashlib import sha256
-from importlib import import_module
-from os import environ
+from dataclasses import dataclass
 from pathlib import Path
-from shutil import copy2, copyfileobj
+from shutil import copyfileobj
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from time import perf_counter
 from typing import TYPE_CHECKING, get_type_hints
@@ -92,9 +89,6 @@ class TrainingConfig:
     resume_from: Path | None = None
     amp_dtype: str = "auto"
     compile_model: bool = True
-    release_colab_on_finish: bool = False
-    auto_resume: bool = False
-    token_cache_dir: Path | None = None
 
 
 def _read_config(path: Path) -> dict[str, str | int | float | bool]:
@@ -129,7 +123,7 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH, *, independent_run: bool = Fal
         raw.update(overrides)
 
     converters = get_type_hints(TrainingConfig)
-    optional_paths = {"train_data", "valid_data", "resume_from", "token_cache_dir"}
+    optional_paths = {"train_data", "valid_data", "resume_from"}
     for name in optional_paths:
         converters[name] = Path
 
@@ -153,7 +147,7 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH, *, independent_run: bool = Fal
             raise ValueError(f"配置项 {name!r} 必须是正整数")
         values[name] = converted
 
-    defaults = optional_paths | {"warmup_steps", "amp_dtype", "compile_model", "release_colab_on_finish", "auto_resume"}
+    defaults = optional_paths | {"warmup_steps", "amp_dtype", "compile_model"}
     missing = sorted(converters.keys() - values.keys() - defaults)
     if missing:
         raise ValueError(f"缺少配置项：{', '.join(missing)}")
@@ -504,50 +498,13 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
         print(f"{name:<10} 总计 {total:.2f} s | {count} 次 | 平均 {total / count * 1000:.2f} ms")
 
 
-def release_colab_runtime() -> None:
-    """同步 Google Drive 后，请求 Colab 回收当前运行时。"""
-    if not environ.get("TBE_RUNTIME_ADDR"):
-        print("当前环境没有 Colab 运行时管理服务，跳过释放", flush=True)
-        return
-
-    drive = import_module("google.colab.drive")
-    runtime = import_module("google.colab.runtime")
-    print("训练已完成，正在同步 Google Drive 并释放 Colab 运行时", flush=True)
-    drive.flush_and_unmount(timeout_ms=120_000)
-    try:
-        runtime.unassign()
-    except AttributeError as exc:
-        # 用 python 启动时没有 Notebook 内核。Colab 在通知浏览器前已提交释放请求。
-        if exc.name != "kernel" or exc.obj is not None:
-            raise
-
-
-def cache_tokens(source: Path, directory: Path) -> Path:
-    """按来源区分同名文件，复制完成后再原子替换缓存。"""
-    source_id = sha256(str(source.resolve()).encode()).hexdigest()[:16]
-    target = directory / source_id / source.name
-    metadata = source.stat()
-    if target.is_file():
-        cached = target.stat()
-        if (cached.st_size, cached.st_mtime_ns) == (metadata.st_size, metadata.st_mtime_ns):
-            return target
-    target.parent.mkdir(parents=True, exist_ok=True)
-    print(f"复制 {source} 到 {target}", flush=True)
-    with TemporaryDirectory(dir=target.parent) as staging:
-        temporary = Path(staging) / source.name
-        copy2(source, temporary)
-        temporary.replace(target)
-    return target
-
-
 def main(config_path: Path | None = None, *other_config_paths: Path) -> None:
     """默认读取 queue.json，显式传入的配置路径优先。"""
-    release = None
     if config_path is None:
         from training_queue import load_queue
 
         try:
-            names, release = load_queue(QUEUE_PATH)
+            names = load_queue(QUEUE_PATH)
         except (OSError, ValueError) as exc:
             raise SystemExit(f"读取训练队列失败：{exc}") from exc
         config_path = CONFIG_DIR / f"{names[0]}.json"
@@ -576,20 +533,7 @@ def main(config_path: Path | None = None, *other_config_paths: Path) -> None:
     for index, (path, config) in enumerate(runs, start=1):
         if multiple_runs:
             print(f"开始训练 {index}/{len(runs)} | {path.name}", flush=True)
-        if config.auto_resume and config.resume_from is None and config.checkpoint_path.is_file():
-            config = replace(config, resume_from=config.checkpoint_path)
-        if config.token_cache_dir is not None and config.train_data is not None and config.valid_data is not None:
-            config = replace(
-                config,
-                train_data=cache_tokens(config.train_data, config.token_cache_dir),
-                valid_data=cache_tokens(config.valid_data, config.token_cache_dir),
-            )
         _train(path, config)
-
-    if release is None:
-        release = any(config.release_colab_on_finish for _, config in runs)
-    if release and all(config.train_data is not None for _, config in runs):
-        release_colab_runtime()
 
 
 if __name__ == "__main__":

@@ -11,7 +11,6 @@
   "device": "cuda:0",
   "amp_dtype": "auto",
   "compile_model": true,
-  "release_colab_on_finish": false,
   "seed": 42,
   "token_dtype": "uint16",
   "batch_size": 64,
@@ -27,9 +26,9 @@
   "eval_interval": 250,
   "eval_batches": 20,
   "log_interval": 20,
-  "log_path": "/content/drive/MyDrive/cs336/hw1/logs/openwebtext.csv",
+  "log_path": "logs/openwebtext.csv",
   "save_interval": 1000,
-  "checkpoint_path": "/content/drive/MyDrive/cs336/hw1/checkpoints/openwebtext.pt",
-  "train_data": "/content/drive/MyDrive/cs336/hw1/tokens/owt-train-ids.npy",
-  "valid_data": "/content/drive/MyDrive/cs336/hw1/tokens/owt-valid-ids.npy"
+  "checkpoint_path": "checkpoints/openwebtext.pt",
+  "train_data": "data/owt-train-ids.npy",
+  "valid_data": "data/owt-valid-ids.npy"
 }
