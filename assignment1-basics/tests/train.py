@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import math
@@ -543,13 +544,13 @@ def load_queue(path: Path) -> tuple[list[str], bool, bool]:
     return names, auto_resume, release
 
 
-def main(config_path: Path | None = None, *other_config_paths: Path) -> None:
+def main(config_path: Path | None = None, *other_config_paths: Path, queue_path: Path = QUEUE_PATH) -> None:
     """默认读取 queue.json，显式传入的配置路径优先。"""
     auto_resume = False
     release_on_finish = False
     if config_path is None:
         try:
-            names, auto_resume, release_on_finish = load_queue(QUEUE_PATH)
+            names, auto_resume, release_on_finish = load_queue(queue_path)
         except (OSError, ValueError) as exc:
             raise SystemExit(f"读取训练队列失败：{exc}") from exc
         config_path = CONFIG_DIR / f"{names[0]}.json"
@@ -590,4 +591,12 @@ if __name__ == "__main__":
     if not __package__:
         # 直接运行文件时，Python 从 tests/ 开始搜索模块。
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    main()
+    parser = argparse.ArgumentParser(description="按队列或指定配置串行训练")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--queue", type=Path, metavar="JSON", help="任务队列路径，默认 tests/queue.json")
+    group.add_argument("--config", type=Path, nargs="+", metavar="JSON", help="直接运行一个或多个模型配置，跳过队列开关")
+    args = parser.parse_args()
+    if args.config:
+        main(*args.config)
+    else:
+        main(queue_path=args.queue or QUEUE_PATH)
