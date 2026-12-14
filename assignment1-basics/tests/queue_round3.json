@@ -1,0 +1,7 @@
+{
+  "auto_resume": true,
+  "release_colab_on_finish": true,
+  "tasks": [
+    "ts_l4_r3_baseline"
+  ]
+}
