@@ -382,7 +382,7 @@ def _last_log_diverged(path: Path) -> bool:
     )
 
 
-def _train(config_path: Path, config: TrainingConfig) -> None:
+def _train(config_path: Path, config: TrainingConfig, *, benchmark_warmup: int | None = None) -> dict | None:
     train_data = valid_data = None
     if config.train_data is not None and config.valid_data is not None:
         try:
@@ -433,7 +433,10 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
     precision = str(amp_dtype or torch.float32).removeprefix("torch.")
     print(f"前向精度 {precision} | 梯度缩放 {'启用' if scaler.is_enabled() else '关闭'}"
           f" | 模型编译 {compile_backend if config.compile_model else '关闭'}", flush=True)
-    elapsed_before_resume = prepare_metrics_log(config.log_path, step if config.resume_from is not None else None)
+    benchmark = benchmark_warmup is not None
+    elapsed_before_resume = 0.0 if benchmark else prepare_metrics_log(
+        config.log_path, step if config.resume_from is not None else None
+    )
     if config.resume_from is not None:
         print(f"从第 {step} 步续训，本次日志的起始累计耗时为 {elapsed_before_resume:.2f} 秒")
     total_seconds.clear()
@@ -441,6 +444,8 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
     training_started_at = perf_counter()
 
     def stop_diverged(failed_step: int, reason: str, train_value: float, val_value: float | None = None) -> None:
+        if benchmark:
+            raise DivergedError(f"第 {failed_step} 步 {reason}")
         append_metrics(
             config.log_path, step=failed_step, learning_rate=learning_rate,
             elapsed_seconds=elapsed_before_resume + perf_counter() - training_started_at,
@@ -448,9 +453,24 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
         )
         raise DivergedError(f"第 {failed_step} 步 {reason}，已停止当前任务，保留此前的检查点")
 
+    measurement_start = 0.0
+    utilization: list[int] = []
+    sample_gpu = benchmark and device.type == "cuda"
+    next_sample = 0.0
     progress_metrics: dict[str, str] = {}
-    with tqdm(total=config.max_steps, initial=step, desc=config_path.stem, unit="步", dynamic_ncols=True, disable=None) as progress:
+    with tqdm(total=config.max_steps, initial=step, desc=config_path.stem, unit="步", dynamic_ncols=True, disable=True if benchmark else None) as progress:
         while step < config.max_steps:
+            if step == benchmark_warmup:
+                if device.type == "cuda":
+                    torch.cuda.synchronize(device)
+                    torch.cuda.reset_peak_memory_stats(device)
+                    # 预先初始化可选的 NVML 接口，避免首次导入进入计时。
+                    try:
+                        torch.cuda.utilization(device)
+                    except (ImportError, RuntimeError, AttributeError, OSError):
+                        sample_gpu = False
+                measurement_start = perf_counter()
+                next_sample = measurement_start + 0.5
             step_started_at = perf_counter()
             step_seconds: dict[str, float] = {}
             learning_rate = update_learning_rate(config, optimizer, step)
@@ -492,6 +512,30 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
                 scaler.step(optimizer)
                 scaler.update()
             step += 1
+
+            if benchmark_warmup is not None:
+                if sample_gpu and step > benchmark_warmup and perf_counter() >= next_sample:
+                    try:
+                        utilization.append(torch.cuda.utilization(device))
+                    except (ImportError, RuntimeError, AttributeError, OSError):
+                        sample_gpu = False
+                    next_sample = perf_counter() + 0.5
+                if step < config.max_steps:
+                    continue
+                cuda = device.type == "cuda"
+                if cuda:
+                    torch.cuda.synchronize(device)
+                seconds = perf_counter() - measurement_start
+                measured = step - benchmark_warmup
+                tokens = measured * effective_batch_size * config.context_length
+                return dict(
+                    device=torch.cuda.get_device_name(device) if cuda else str(device),
+                    precision=precision, warmup_steps=benchmark_warmup, steps=measured, tokens=tokens,
+                    seconds=seconds, step_ms=1000 * seconds / measured, tokens_per_second=tokens / seconds,
+                    gpu_utilization_pct=sum(utilization) / len(utilization) if utilization else None,
+                    peak_allocated_gib=torch.cuda.max_memory_allocated(device) / 2**30 if cuda else None,
+                    peak_reserved_gib=torch.cuda.max_memory_reserved(device) / 2**30 if cuda else None,
+                )
 
             final_step = step == config.max_steps
             should_save = final_step or step % config.save_interval == 0
@@ -593,6 +637,7 @@ class TrainingQueue:
     max_parallel: int = 1
     parallel_batch_limit: int | None = None
     capacity_tasks: tuple[str, ...] = ()
+    experiment: dict | None = None
 
 
 def load_queue(path: Path) -> TrainingQueue:
@@ -621,9 +666,15 @@ def load_queue(path: Path) -> TrainingQueue:
     release = queue.get("release_colab_on_finish", False)
     if not isinstance(release, bool):
         raise ValueError(f"{path} 中的 release_colab_on_finish 必须为 true 或 false")
+    experiment = queue.get("experiment")
+    if experiment is not None and (
+        not isinstance(experiment, dict) or len(tasks) != 1 or candidates
+        or queue.get("max_parallel", 1) != 1 or "parallel_batch_limit" in queue
+    ):
+        raise ValueError("实验队列需要单个基准配置，且必须串行执行")
     return TrainingQueue(
         tuple(names[:len(tasks)]), auto_resume, release,
-        queue.get("max_parallel", 1), queue.get("parallel_batch_limit"), tuple(names[len(tasks):]),
+        queue.get("max_parallel", 1), queue.get("parallel_batch_limit"), tuple(names[len(tasks):]), experiment,
     )
 
 
@@ -700,6 +751,121 @@ def run_queue(runs: list[Run], queue: TrainingQueue) -> None:
             print(f"额外候选均未成功，普通任务最大批大小 {max(c.batch_size for _, c in regular)}", flush=True)
 
 
+def experiment_runs(base: TrainingConfig, spec: dict, prefix: str) -> list[Run]:
+    """按有效批量对齐训练、验证和保存时机。每组使用独立输出。"""
+    if base.train_data is None or base.valid_data is None:
+        raise ValueError("实验需要训练集和验证集")
+    mode = spec.get("mode")
+    if mode not in ("throughput", "joint_search"):
+        raise ValueError("未知实验类型")
+    benchmark = mode == "throughput"
+    required = {"warmup_steps", "measure_steps"} if benchmark else {"tokens_per_run", "eval_sequences"}
+    if set(spec) != required | {"mode", "grid"} or not isinstance(spec["grid"], list) or not spec["grid"]:
+        raise ValueError("实验参数或搜索网格无效")
+    if any(type(spec[k]) is not int or spec[k] <= 0 for k in required):
+        raise ValueError("实验步数、token 数和验证样本数必须为正整数")
+    runs: list[Run] = []
+    for row in spec["grid"]:
+        keys = {"batch_size", "accumulation"}
+        if not isinstance(row, dict) or set(row) != (keys if benchmark else keys | {"learning_rates"}):
+            raise ValueError(f"网格行格式错误 {row}")
+        if any(type(row[k]) is not int or row[k] < 1 for k in keys):
+            raise ValueError("批次大小和累积次数必须为正整数")
+        bs, acc = row["batch_size"], row["accumulation"]
+        if benchmark:
+            steps = spec["warmup_steps"] + spec["measure_steps"]
+            # 固定较低学习率，避免大步长发散干扰性能测量。
+            rates = [0.0003]
+            eval_batches = 1
+        else:
+            steps, remainder = divmod(spec["tokens_per_run"], bs * acc * base.context_length)
+            eval_batches, leftover = divmod(spec["eval_sequences"], bs)
+            if remainder or leftover or steps % 20:
+                raise ValueError("训练预算须能均分为 20 个验证周期，验证样本数须能整除微批大小")
+            rates = row["learning_rates"]
+        if not isinstance(rates, list) or not rates:
+            raise ValueError("学习率列表不能为空")
+        for lr in rates:
+            if type(lr) not in (int, float) or not 0 < lr < math.inf:
+                raise ValueError("学习率必须是有限正数")
+            name = f"{prefix}_bs{bs}_acc{acc}" + ("" if benchmark else f"_lr{lr:g}")
+            config = replace(
+                base, batch_size=bs, gradient_accumulation_steps=acc, max_steps=steps,
+                max_learning_rate=lr, min_learning_rate=lr / 10,
+                warmup_steps=spec["warmup_steps"] if benchmark else steps // 20,
+                eval_interval=max(1, steps // 20), eval_batches=eval_batches,
+                log_interval=max(1, steps // 100), save_interval=max(1, steps // 2),
+                log_path=base.log_path.with_stem(name), checkpoint_path=base.checkpoint_path.with_stem(name),
+                resume_from=None,
+            )
+            runs.append((Path(name + ".json"), config))
+    if len({c.log_path for _, c in runs}) != len(runs):
+        raise ValueError("实验网格存在重复配置")
+    return runs
+
+
+def _measure_run(run: Run, warmup: int) -> dict:
+    import torch
+
+    try:
+        result = _train(*run, benchmark_warmup=warmup)
+        if result is None:
+            raise RuntimeError("未得到吞吐量测试结果")
+        return {"status": "ok", **result}
+    except torch.cuda.OutOfMemoryError:
+        return {"status": "oom"}
+    except DivergedError:
+        return {"status": "diverged"}
+
+
+def _search_result(run: Run, auto_resume: bool) -> dict:
+    path, config = run
+    if auto_resume and config.checkpoint_path.is_file():
+        config = replace(config, resume_from=config.checkpoint_path)
+    if not _run_task((path, config), auto_resume=auto_resume):
+        return {"status": "diverged"}
+    with config.log_path.open(encoding="utf-8", newline="") as file:
+        rows = list(csv.DictReader(file))
+    losses = [float(r["val_loss"]) for r in rows if r["val_loss"]]
+    if not rows or int(rows[-1]["step"]) != config.max_steps or len(losses) != 20 or not all(map(math.isfinite, losses)):
+        raise ValueError(f"{path.stem} 的验证记录不完整")
+    seconds = float(rows[-1]["elapsed_seconds"])
+    tokens = config.max_steps * config.batch_size * config.gradient_accumulation_steps * config.context_length
+    return dict(status="ok", steps=config.max_steps, tokens=tokens, seconds=seconds,
+                end_to_end_tokens_per_second=tokens / seconds, final_val_loss=losses[-1],
+                best_val_loss=min(losses), last3_val_loss=sum(losses[-3:]) / 3)
+
+
+def run_experiment(runs: list[Run], summary: Path, warmup: int | None, auto_resume: bool) -> None:
+    """逐组保存结果，防止长任务中断时丢失已完成的测量。"""
+    results = []
+    summary.parent.mkdir(parents=True, exist_ok=True)
+    for i, run in enumerate(runs, 1):
+        path, config = run
+        print(f"实验 {i}/{len(runs)} | {path.stem}", flush=True)
+        if warmup is not None:
+            # 独立进程防止上一组的 CUDA 缓存和编译图影响峰值统计。
+            with ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn")) as pool:
+                result = pool.submit(_measure_run, run, warmup).result()
+        else:
+            result = _search_result(run, auto_resume)
+        bs, acc = config.batch_size, config.gradient_accumulation_steps
+        results.append(dict(run=path.stem, batch_size=bs, accumulation=acc, effective_batch=bs * acc,
+                            max_learning_rate=config.max_learning_rate, **result))
+        print(result, flush=True)
+        metric = "tokens_per_second" if warmup is not None else "last3_val_loss"
+        ranked = sorted(results, key=lambda r: (metric not in r, r.get(metric, 0) * (-1 if warmup else 1)))
+        fields = list(dict.fromkeys(k for row in results for k in row))
+        with TemporaryDirectory(dir=summary.parent) as tmp:
+            out = Path(tmp) / summary.name
+            with out.open("w", newline="", encoding="utf-8") as file:
+                writer = csv.DictWriter(file, fieldnames=fields)
+                writer.writeheader()
+                writer.writerows(ranked)
+            out.replace(summary)
+    print(f"实验汇总已保存至 {summary}", flush=True)
+
+
 def main(config_path: Path | None = None, *other_config_paths: Path, queue_path: Path = QUEUE_PATH) -> None:
     """默认读取 queue.json，显式传入的配置路径优先。"""
     queue = TrainingQueue(())
@@ -730,7 +896,7 @@ def main(config_path: Path | None = None, *other_config_paths: Path, queue_path:
                     output_owners[target] = path
         except (OSError, ValueError) as exc:
             raise SystemExit(f"读取配置 {path} 失败：{exc}") from exc
-        if queue.auto_resume and config.resume_from is None and config.checkpoint_path.is_file():
+        if queue.experiment is None and queue.auto_resume and config.resume_from is None and config.checkpoint_path.is_file():
             config = replace(config, resume_from=config.checkpoint_path)
         runs.append((path, config))
 
@@ -738,7 +904,14 @@ def main(config_path: Path | None = None, *other_config_paths: Path, queue_path:
     ready = release and prepare_colab_release()
     if ready:
         print("已找到 Colab 运行时管理地址，队列结束后将请求释放", flush=True)
-    run_queue(runs, queue)
+    if queue.experiment is not None:
+        base = runs[0][1]
+        prefix = queue_path.stem.removeprefix("queue_")
+        expanded = experiment_runs(base, queue.experiment, prefix)
+        summary = base.log_path.with_stem(prefix + "_summary")
+        run_experiment(expanded, summary, queue.experiment.get("warmup_steps"), queue.auto_resume)
+    else:
+        run_queue(runs, queue)
     if release:
         if ready or prepare_colab_release():
             release_colab_runtime()

@@ -1,0 +1,57 @@
+{
+  "auto_resume": true,
+  "release_colab_on_finish": true,
+  "tasks": [
+    "owt_l4_baseline"
+  ],
+  "experiment": {
+    "mode": "joint_search",
+    "tokens_per_run": 32768000,
+    "eval_sequences": 1280,
+    "grid": [
+      {
+        "batch_size": 32,
+        "accumulation": 1,
+        "learning_rates": [
+          0.0003,
+          0.001,
+          0.002,
+          0.003
+        ]
+      },
+      {
+        "batch_size": 64,
+        "accumulation": 1,
+        "learning_rates": [
+          0.0003,
+          0.001,
+          0.002,
+          0.003,
+          0.005
+        ]
+      },
+      {
+        "batch_size": 128,
+        "accumulation": 1,
+        "learning_rates": [
+          0.001,
+          0.002,
+          0.003,
+          0.005,
+          0.007
+        ]
+      },
+      {
+        "batch_size": 128,
+        "accumulation": 2,
+        "learning_rates": [
+          0.001,
+          0.002,
+          0.003,
+          0.005,
+          0.007
+        ]
+      }
+    ]
+  }
+}
