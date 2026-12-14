@@ -1,0 +1,20 @@
+{
+  "auto_resume": true,
+  "release_colab_on_finish": true,
+  "max_parallel": 2,
+  "parallel_batch_limit": 32,
+  "tasks": [
+    "ts_l4_bs_1",
+    "ts_l4_bs_8",
+    "ts_l4_bs_32",
+    "ts_l4_bs_64",
+    "ts_l4_bs_128"
+  ],
+  "capacity_tasks": [
+    "ts_l4_bs_256",
+    "ts_l4_bs_224",
+    "ts_l4_bs_192",
+    "ts_l4_bs_160",
+    "ts_l4_bs_144"
+  ]
+}

@@ -6,9 +6,11 @@ import argparse
 import csv
 import json
 import math
+import multiprocessing
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Iterator
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, replace
 from importlib import import_module
@@ -420,7 +422,7 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
     training_started_at = perf_counter()
 
     progress_metrics: dict[str, str] = {}
-    with tqdm(total=config.max_steps, initial=step, desc="训练", unit="步", dynamic_ncols=True, disable=None) as progress:
+    with tqdm(total=config.max_steps, initial=step, desc=config_path.stem, unit="步", dynamic_ncols=True, disable=None) as progress:
         while step < config.max_steps:
             step_started_at = perf_counter()
             step_seconds: dict[str, float] = {}
@@ -486,7 +488,7 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
                         val_loss=val_loss,
                     )
                 progress_metrics["train_loss"] = f"{train_loss:.4f}"
-                log_message = f"第 {step} 步 | 累计 {elapsed_seconds:.2f} 秒 | 训练损失 {train_loss:.4f}"
+                log_message = f"[{config_path.stem}] 第 {step} 步 | 累计 {elapsed_seconds:.2f} 秒 | 训练损失 {train_loss:.4f}"
                 if val_loss is not None:
                     progress_metrics["val_loss"] = f"{val_loss:.4f}"
                     log_message += f" | 验证损失 {val_loss:.4f}"
@@ -527,16 +529,30 @@ def release_colab_runtime() -> None:
             raise
 
 
-def load_queue(path: Path) -> tuple[list[str], bool, bool]:
-    """按顺序读取配置名，并返回自动续训和释放运行时的开关。"""
+@dataclass(frozen=True)
+class TrainingQueue:
+    tasks: tuple[str, ...]
+    auto_resume: bool = False
+    release_colab_on_finish: bool = False
+    max_parallel: int = 1
+    parallel_batch_limit: int | None = None
+    capacity_tasks: tuple[str, ...] = ()
+
+
+def load_queue(path: Path) -> TrainingQueue:
+    """普通任务按队列调度，最后独占设备，从大到小尝试显存上限候选。"""
     queue = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(queue, dict) or queue.keys() - {"tasks", "auto_resume", "release_colab_on_finish"}:
-        raise ValueError(f"{path} 只接受 tasks、auto_resume 和 release_colab_on_finish 字段")
+    if not isinstance(queue, dict) or queue.keys() - TrainingQueue.__annotations__.keys():
+        raise ValueError(f"{path} 的队列格式或字段不正确")
     tasks = queue.get("tasks")
-    if not isinstance(tasks, list) or not tasks:
-        raise ValueError(f"{path} 的 tasks 必须是非空数组")
+    candidates = queue.get("capacity_tasks", [])
+    if not isinstance(tasks, list) or not tasks or not isinstance(candidates, list):
+        raise ValueError(f"{path} 的 tasks 必须是非空数组，capacity_tasks 必须是数组")
+    for key in ("max_parallel", "parallel_batch_limit"):
+        if key in queue and (type(queue[key]) is not int or queue[key] < 1):
+            raise ValueError(f"{key} 必须是正整数")
     names = []
-    for task in tasks:
+    for task in tasks + candidates:
         if not isinstance(task, str) or not task.strip() or Path(task).name != task:
             raise ValueError(f"{path} 中的任务名无效 {task!r}")
         name = task.removesuffix(".json")
@@ -549,16 +565,86 @@ def load_queue(path: Path) -> tuple[list[str], bool, bool]:
     release = queue.get("release_colab_on_finish", False)
     if not isinstance(release, bool):
         raise ValueError(f"{path} 中的 release_colab_on_finish 必须为 true 或 false")
-    return names, auto_resume, release
+    return TrainingQueue(
+        tuple(names[:len(tasks)]), auto_resume, release,
+        queue.get("max_parallel", 1), queue.get("parallel_batch_limit"), tuple(names[len(tasks):]),
+    )
+
+
+Run = tuple[Path, TrainingConfig]
+
+
+def _run_task(run: Run, capacity_trial: bool = False) -> bool:
+    import torch
+
+    path, config = run
+    print(f"开始 {path.name} | {config.device} | 批大小 {config.batch_size} | {config.architecture}", flush=True)
+    try:
+        _train(path, config)
+    except torch.cuda.OutOfMemoryError:
+        if not capacity_trial or torch.device(config.device).type != "cuda":
+            raise
+        print(f"{path.name} 显存不足，尝试下一档", flush=True)
+        return False
+    return True
+
+
+def _run_group(group: list[Run], workers: int) -> None:
+    """用 spawn 隔离随机状态和 CUDA 上下文，整组结束后释放子进程显存。"""
+    if not group:
+        return
+    with ProcessPoolExecutor(
+        max_workers=min(workers, len(group)), mp_context=multiprocessing.get_context("spawn")
+    ) as pool:
+        futures = {pool.submit(_run_task, run): run[0] for run in group}
+        for future in as_completed(futures):
+            try:
+                future.result()
+            except (Exception, SystemExit) as exc:
+                for other in futures:
+                    other.cancel()
+                raise RuntimeError(f"任务 {futures[future].name} 失败") from exc
+
+
+def run_queue(runs: list[Run], queue: TrainingQueue) -> None:
+    regular = runs[:len(runs) - len(queue.capacity_tasks)]
+    candidates = runs[len(regular):]
+    sizes = [config.batch_size for _, config in candidates]
+    if sizes and (sizes != sorted(set(sizes), reverse=True) or sizes[-1] <= max(c.batch_size for _, c in regular)):
+        raise ValueError("显存候选批大小须严格递减且大于所有普通任务")
+    if queue.max_parallel == 1 and not candidates:
+        for run in regular:
+            _run_task(run)
+        return
+
+    group: list[Run] = []
+    for run in regular:
+        if queue.parallel_batch_limit is not None and run[1].batch_size > queue.parallel_batch_limit:
+            _run_group(group, queue.max_parallel)
+            group.clear()
+            _run_group([run], 1)
+        else:
+            group.append(run)
+    _run_group(group, queue.max_parallel)
+
+    # 每次试跑都在新进程中进行，避免 OOM 后残留的缓存影响下一档。
+    for run in candidates:
+        with ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn")) as pool:
+            if pool.submit(_run_task, run, True).result():
+                print(f"最大成功候选批大小 {run[1].batch_size}", flush=True)
+                break
+    else:
+        if candidates:
+            print(f"额外候选均显存不足，普通任务最大批大小 {max(c.batch_size for _, c in regular)}", flush=True)
 
 
 def main(config_path: Path | None = None, *other_config_paths: Path, queue_path: Path = QUEUE_PATH) -> None:
     """默认读取 queue.json，显式传入的配置路径优先。"""
-    auto_resume = False
-    release_on_finish = False
+    queue = TrainingQueue(())
     if config_path is None:
         try:
-            names, auto_resume, release_on_finish = load_queue(queue_path)
+            queue = load_queue(queue_path)
+            names = queue.tasks + queue.capacity_tasks
         except (OSError, ValueError) as exc:
             raise SystemExit(f"读取训练队列失败：{exc}") from exc
         config_path = CONFIG_DIR / f"{names[0]}.json"
@@ -571,7 +657,7 @@ def main(config_path: Path | None = None, *other_config_paths: Path, queue_path:
             config = load_config(path, independent_run=multiple_runs)
             if multiple_runs:
                 if config.train_data is None or config.valid_data is None:
-                    raise ValueError("串行训练的每份配置都需要训练集和验证集")
+                    raise ValueError("多任务训练的每份配置都需要训练集和验证集")
                 for data_path in (config.train_data, config.valid_data):
                     if not data_path.is_file():
                         raise FileNotFoundError(f"找不到数据文件 {data_path}")
@@ -582,17 +668,12 @@ def main(config_path: Path | None = None, *other_config_paths: Path, queue_path:
                     output_owners[target] = path
         except (OSError, ValueError) as exc:
             raise SystemExit(f"读取配置 {path} 失败：{exc}") from exc
+        if queue.auto_resume and config.resume_from is None and config.checkpoint_path.is_file():
+            config = replace(config, resume_from=config.checkpoint_path)
         runs.append((path, config))
 
-    for index, (path, config) in enumerate(runs, start=1):
-        if multiple_runs:
-            print(f"开始训练 {index}/{len(runs)} | {path.name}", flush=True)
-        if auto_resume and config.resume_from is None and config.checkpoint_path.is_file():
-            config = replace(config, resume_from=config.checkpoint_path)
-        print(f"模型架构 {config.architecture} | d_ff={config.d_ff}", flush=True)
-        _train(path, config)
-
-    if release_on_finish and all(config.train_data is not None for _, config in runs):
+    run_queue(runs, queue)
+    if queue.release_colab_on_finish and all(config.train_data is not None for _, config in runs):
         release_colab_runtime()
 
 
@@ -600,7 +681,7 @@ if __name__ == "__main__":
     if not __package__:
         # 直接运行文件时，Python 从 tests/ 开始搜索模块。
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    parser = argparse.ArgumentParser(description="按队列或指定配置串行训练")
+    parser = argparse.ArgumentParser(description="按队列调度训练或串行运行指定配置")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--queue", type=Path, metavar="JSON", help="任务队列路径，默认 tests/queue.json")
     group.add_argument("--config", type=Path, nargs="+", metavar="JSON", help="直接运行一个或多个模型配置，跳过队列开关")
