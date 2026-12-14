@@ -95,6 +95,7 @@ class TrainingConfig:
     amp_dtype: str = "auto"
     compile_model: bool = True
     architecture: str = "baseline"
+    gradient_accumulation_steps: int = 1
 
 
 def _read_config(path: Path) -> dict[str, str | int | float | bool]:
@@ -153,7 +154,7 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH, *, independent_run: bool = Fal
             raise ValueError(f"配置项 {name!r} 必须是正整数")
         values[name] = converted
 
-    defaults = optional_paths | {"warmup_steps", "amp_dtype", "compile_model", "architecture"}
+    defaults = optional_paths | {"warmup_steps", "amp_dtype", "compile_model", "architecture", "gradient_accumulation_steps"}
     missing = sorted(converters.keys() - values.keys() - defaults)
     if missing:
         raise ValueError(f"缺少配置项：{', '.join(missing)}")
@@ -238,7 +239,7 @@ def resolve_amp_dtype(target_device: device, precision: str) -> dtype | None:
 
 
 def update_learning_rate(config: TrainingConfig, optimizer: Optimizer, step: int) -> float:
-    """设置下一批的学习率，step 是已经处理的批次数。"""
+    """设置下一批的学习率，step 是已经完成的训练步数（不含单独的微批）。"""
     from tests.adapters import get_lr_cosine_schedule
 
     if step < 0:
@@ -282,7 +283,7 @@ def append_metrics(
     train_loss: float | None = None,
     val_loss: float | None = None,
 ) -> None:
-    """追加一条 CSV 记录。step 是已经处理的批次数。"""
+    """追加一条 CSV 记录。step 是已经完成的训练步数（不含单独的微批）。"""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8", newline="") as file:
         writer = csv.writer(file)
@@ -403,11 +404,14 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
     optimizer = create_optimizer(config, model)
     learning_rate = update_learning_rate(config, optimizer, step=0)
     num_parameters = sum(parameter.numel() for parameter in model.parameters())
-    planned_tokens = config.batch_size * config.context_length * config.max_steps
+    accumulation = config.gradient_accumulation_steps
+    effective_batch_size = config.batch_size * accumulation
+    planned_tokens = effective_batch_size * config.context_length * config.max_steps
     print(f"配置 {config_path.name}，词表 {config.vocab_size:,}，上下文长度 {config.context_length}")
     print(f"已在 {config.device} 上创建模型，共 {num_parameters:,} 个参数")
     print(f"已创建 {type(optimizer).__name__}，第 0 步学习率 {learning_rate:g}")
-    print(f"批大小 {config.batch_size}，计划训练 {config.max_steps:,} 步，累计采样 {planned_tokens:,} 个 token")
+    print(f"微批大小 {config.batch_size} × 累积 {accumulation} 次 = 有效批大小 {effective_batch_size}，"
+          f"计划训练 {config.max_steps:,} 步，累计采样 {planned_tokens:,} 个 token")
 
     if train_data is None or valid_data is None:
         return
@@ -452,25 +456,30 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
             learning_rate = update_learning_rate(config, optimizer, step)
             optimizer.zero_grad()
 
-            with timed("get_batch", step_seconds):
-                x, y = get_batch(train_data, config.batch_size, config.context_length, config.device)
+            # 每个微批独立反传并释放计算图，只在完整的有效批次结束时裁剪和更新。
+            train_loss = 0.0
+            for micro_step in range(accumulation):
+                with timed("get_batch", step_seconds):
+                    x, y = get_batch(train_data, config.batch_size, config.context_length, config.device)
 
-            with (
-                timed("forward", step_seconds),
-                backward_autocast,
-                torch.autocast(device.type, dtype=amp_dtype, enabled=use_autocast),
-            ):
-                pred = model(x)
+                with (
+                    timed("forward", step_seconds),
+                    backward_autocast,
+                    torch.autocast(device.type, dtype=amp_dtype, enabled=use_autocast),
+                ):
+                    pred = model(x)
 
-            with timed("loss", step_seconds):
-                loss = cross_entropy(pred.float(), y)
-                del pred
-                train_loss = loss.item()
-                if not math.isfinite(train_loss):
-                    stop_diverged(step + 1, f"训练损失为 {train_loss}", train_loss)
+                with timed("loss", step_seconds):
+                    loss = cross_entropy(pred.float(), y)
+                    del pred
+                    micro_loss = loss.item()
+                    if not math.isfinite(micro_loss):
+                        stop_diverged(step + 1, f"微批 {micro_step + 1}/{accumulation} 训练损失为 {micro_loss}", micro_loss)
+                    train_loss += micro_loss / accumulation
 
-            with timed("backward", step_seconds):
-                scaler.scale(loss).backward()
+                with timed("backward", step_seconds):
+                    scaler.scale(loss / accumulation if accumulation > 1 else loss).backward()
+                    del loss
 
             with timed("gradient_clipping", step_seconds):
                 scaler.unscale_(optimizer)
