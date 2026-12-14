@@ -541,23 +541,25 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
         print(f"{name:<10} 总计 {total:.2f} s | {count} 次 | 平均 {total / count * 1000:.2f} ms")
 
 
-def prepare_colab_release() -> None:
-    """优先使用当前进程的环境，终端进程可读取 Notebook 在本机准备的地址。"""
-    if not environ.get("TBE_RUNTIME_ADDR"):
-        path = Path("/content/.cs336-runtime-addr")
-        if path.is_file():
-            address = path.read_text(encoding="utf-8").strip()
-            if address:
-                environ["TBE_RUNTIME_ADDR"] = address
-    if not environ.get("TBE_RUNTIME_ADDR"):
-        raise SystemExit(
-            "已启用自动释放，但缺少 TBE_RUNTIME_ADDR。请在 Colab Notebook 中执行 "
-            "%run /content/cs336/colab/setup_runtime.py 后重试。"
-            "若当前环境不提供该服务，可在队列中设置 release_colab_on_finish=false 并手动释放。"
-        )
-    import_module("google.colab.runtime")
-    import_module("google.colab.drive")
-    print("已找到 Colab 运行时管理地址，队列结束后将请求释放", flush=True)
+def prepare_colab_release() -> bool:
+    """检查自动释放能力。管理服务不可用时仍允许训练。"""
+    try:
+        if not environ.get("TBE_RUNTIME_ADDR"):
+            path = Path("/content/.cs336-runtime-addr")
+            if path.is_file():
+                address = path.read_text(encoding="utf-8").strip()
+                if address:
+                    environ["TBE_RUNTIME_ADDR"] = address
+        if not environ.get("TBE_RUNTIME_ADDR"):
+            print("警告：缺少 TBE_RUNTIME_ADDR，无法自动释放。可在 Notebook 中执行 "
+                  "%run /content/cs336/colab/setup_runtime.py。", flush=True)
+            return False
+        import_module("google.colab.runtime")
+        import_module("google.colab.drive")
+    except (OSError, UnicodeError, ImportError) as exc:
+        print(f"警告：无法准备 Colab 自动释放（{exc}）", flush=True)
+        return False
+    return True
 
 
 def release_colab_runtime() -> None:
@@ -724,11 +726,15 @@ def main(config_path: Path | None = None, *other_config_paths: Path, queue_path:
         runs.append((path, config))
 
     release = queue.release_colab_on_finish and all(config.train_data is not None for _, config in runs)
-    if release:
-        prepare_colab_release()
+    ready = release and prepare_colab_release()
+    if ready:
+        print("已找到 Colab 运行时管理地址，队列结束后将请求释放", flush=True)
     run_queue(runs, queue)
     if release:
-        release_colab_runtime()
+        if ready or prepare_colab_release():
+            release_colab_runtime()
+        else:
+            print("队列已结束，运行时未释放。请确认云盘已同步后手动断开并删除运行时。", flush=True)
 
 
 if __name__ == "__main__":
