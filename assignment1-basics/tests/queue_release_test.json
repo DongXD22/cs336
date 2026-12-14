@@ -1,0 +1,5 @@
+{
+  "release_test_only": true,
+  "release_colab_on_finish": true,
+  "tasks": []
+}

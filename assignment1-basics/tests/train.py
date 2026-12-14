@@ -619,7 +619,7 @@ def release_colab_runtime() -> None:
     """同步 Google Drive 后，请求 Colab 回收当前运行时。"""
     drive = import_module("google.colab.drive")
     runtime = import_module("google.colab.runtime")
-    print("训练已完成，正在同步 Google Drive 并释放 Colab 运行时", flush=True)
+    print("正在同步并卸载 Google Drive，完成后将请求释放 Colab 运行时", flush=True)
     drive.flush_and_unmount(timeout_ms=120_000)
     try:
         runtime.unassign()
@@ -638,6 +638,7 @@ class TrainingQueue:
     parallel_batch_limit: int | None = None
     capacity_tasks: tuple[str, ...] = ()
     experiment: dict | None = None
+    release_test_only: bool = False
 
 
 def load_queue(path: Path) -> TrainingQueue:
@@ -645,6 +646,12 @@ def load_queue(path: Path) -> TrainingQueue:
     queue = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(queue, dict) or queue.keys() - TrainingQueue.__annotations__.keys():
         raise ValueError(f"{path} 的队列格式或字段不正确")
+    if "release_test_only" in queue:
+        if (set(queue) != {"release_test_only", "release_colab_on_finish", "tasks"}
+                or queue["release_test_only"] is not True
+                or queue["release_colab_on_finish"] is not True or queue["tasks"] != []):
+            raise ValueError("释放测试须显式启用两个释放开关，tasks 必须为空且不能混用其他配置")
+        return TrainingQueue((), release_colab_on_finish=True, release_test_only=True)
     tasks = queue.get("tasks")
     candidates = queue.get("capacity_tasks", [])
     if not isinstance(tasks, list) or not tasks or not isinstance(candidates, list):
@@ -875,6 +882,13 @@ def main(config_path: Path | None = None, *other_config_paths: Path, queue_path:
             names = queue.tasks + queue.capacity_tasks
         except (OSError, ValueError) as exc:
             raise SystemExit(f"读取训练队列失败：{exc}") from exc
+        if queue.release_test_only:
+            print("Colab 自动释放测试：跳过训练，将实际释放当前运行时。", flush=True)
+            if not prepare_colab_release():
+                raise SystemExit("释放测试失败：管理服务不可用，未卸载云盘，未发送释放请求。")
+            release_colab_runtime()
+            print("已提交释放请求，请在 Colab 管理会话中确认运行时已移除。", flush=True)
+            return
         config_path = CONFIG_DIR / f"{names[0]}.json"
         other_config_paths = tuple(CONFIG_DIR / f"{name}.json" for name in names[1:])
     multiple_runs = bool(other_config_paths)
