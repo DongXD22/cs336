@@ -2,5 +2,10 @@
   "mount_point": "/content/drive",
   "drive_root": "/content/drive/MyDrive/cs336/hw1",
   "token_cache_dir": "/content/cs336-token-cache",
-  "cache_files": ["ts-train-ids.npy", "ts-valid-ids.npy"]
+  "cache_files": [
+    "ts-train-ids.npy",
+    "ts-valid-ids.npy",
+    "owt-train-ids.npy",
+    "owt-valid-ids.npy"
+  ]
 }

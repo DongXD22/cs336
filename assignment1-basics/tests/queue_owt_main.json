@@ -1,0 +1,7 @@
+{
+  "auto_resume": true,
+  "release_colab_on_finish": true,
+  "tasks": [
+    "owt_l4_baseline"
+  ]
+}
