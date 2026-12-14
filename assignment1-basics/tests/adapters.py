@@ -823,7 +823,7 @@ def run_cross_entropy(
 def gradient_clipping(
     parameters: Iterable[torch.nn.Parameter],
     max_l2_norm: float
-) -> None:
+) -> float:
 
     ps = list(parameters)
 
@@ -835,10 +835,12 @@ def gradient_clipping(
     grad_sum **= 0.5
     scale = max_l2_norm / (grad_sum + 1e-6)
 
-    if grad_sum > max_l2_norm:
+    norm = float(grad_sum)
+    if math.isfinite(norm) and norm > max_l2_norm:
         for p in ps:
             if p.grad is not None:
                 p.grad.mul_(scale)
+    return norm
 
 
 def run_gradient_clipping(parameters: Iterable[torch.nn.Parameter], max_l2_norm: float) -> None:
@@ -850,7 +852,7 @@ def run_gradient_clipping(parameters: Iterable[torch.nn.Parameter], max_l2_norm:
 
     在原位修改各参数的梯度（parameter.grad）。
     """
-    return gradient_clipping(parameters, max_l2_norm)
+    gradient_clipping(parameters, max_l2_norm)
 
 
 class AdamW(torch.optim.Optimizer):

@@ -366,6 +366,21 @@ def restore_training_checkpoint(
     return load_checkpoint(path, model, optimizer, restore_numpy_rng=True, scaler=scaler, map_location="cpu")
 
 
+class DivergedError(FloatingPointError):
+    """当前实验遇到非有限数值，停止更新并保留已有检查点。"""
+
+
+def _last_log_diverged(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    with path.open(encoding="utf-8", newline="") as file:
+        last = next(reversed(list(csv.DictReader(file))), {})
+    return any(
+        (last.get(key) or "").strip().lower() in {"nan", "inf", "-inf"}
+        for key in ("train_loss", "val_loss")
+    )
+
+
 def _train(config_path: Path, config: TrainingConfig) -> None:
     train_data = valid_data = None
     if config.train_data is not None and config.valid_data is not None:
@@ -421,6 +436,14 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
     call_counts.clear()
     training_started_at = perf_counter()
 
+    def stop_diverged(failed_step: int, reason: str, train_value: float, val_value: float | None = None) -> None:
+        append_metrics(
+            config.log_path, step=failed_step, learning_rate=learning_rate,
+            elapsed_seconds=elapsed_before_resume + perf_counter() - training_started_at,
+            train_loss=train_value, val_loss=val_value,
+        )
+        raise DivergedError(f"第 {failed_step} 步 {reason}，已停止当前任务，保留此前的检查点")
+
     progress_metrics: dict[str, str] = {}
     with tqdm(total=config.max_steps, initial=step, desc=config_path.stem, unit="步", dynamic_ncols=True, disable=None) as progress:
         while step < config.max_steps:
@@ -442,13 +465,19 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
             with timed("loss", step_seconds):
                 loss = cross_entropy(pred.float(), y)
                 del pred
+                train_loss = loss.item()
+                if not math.isfinite(train_loss):
+                    stop_diverged(step + 1, f"训练损失为 {train_loss}", train_loss)
 
             with timed("backward", step_seconds):
                 scaler.scale(loss).backward()
 
             with timed("gradient_clipping", step_seconds):
                 scaler.unscale_(optimizer)
-                gradient_clipping(model.parameters(), config.max_grad_norm)
+                grad_norm = gradient_clipping(model.parameters(), config.max_grad_norm)
+                # FP16 动态缩放会自行跳过溢出的更新并降低缩放因子。
+                if math.isnan(grad_norm) or (not scaler.is_enabled() and math.isinf(grad_norm)):
+                    stop_diverged(step + 1, f"梯度范数为 {grad_norm}，本步训练损失记为 NaN", math.nan)
 
             with timed("update", step_seconds):
                 scaler.step(optimizer)
@@ -471,12 +500,13 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
                             val_pred = model(x_val)
                         validation_loss_sum += cross_entropy(val_pred.float(), y_val).item()
                         del val_pred
+                        if not math.isfinite(validation_loss_sum):
+                            stop_diverged(step, f"验证损失为 {validation_loss_sum}", train_loss, validation_loss_sum)
                     val_loss = validation_loss_sum / config.eval_batches
                     model.train()
 
             log_message = None
             if should_log:
-                train_loss = loss.item()
                 elapsed_seconds = elapsed_before_resume + (perf_counter() - training_started_at)
                 with timed("log_metrics", step_seconds):
                     append_metrics(
@@ -574,13 +604,19 @@ def load_queue(path: Path) -> TrainingQueue:
 Run = tuple[Path, TrainingConfig]
 
 
-def _run_task(run: Run, capacity_trial: bool = False) -> bool:
+def _run_task(run: Run, capacity_trial: bool = False, auto_resume: bool = False) -> bool:
     import torch
 
     path, config = run
+    if auto_resume and _last_log_diverged(config.log_path):
+        print(f"{path.name} 上次运行已发散，跳过自动续训", flush=True)
+        return False
     print(f"开始 {path.name} | {config.device} | 批大小 {config.batch_size} | {config.architecture}", flush=True)
     try:
         _train(path, config)
+    except DivergedError as exc:
+        print(f"{path.name} | {exc}", flush=True)
+        return False
     except torch.cuda.OutOfMemoryError:
         if not capacity_trial or torch.device(config.device).type != "cuda":
             raise
@@ -589,14 +625,14 @@ def _run_task(run: Run, capacity_trial: bool = False) -> bool:
     return True
 
 
-def _run_group(group: list[Run], workers: int) -> None:
+def _run_group(group: list[Run], workers: int, auto_resume: bool) -> None:
     """用 spawn 隔离随机状态和 CUDA 上下文，整组结束后释放子进程显存。"""
     if not group:
         return
     with ProcessPoolExecutor(
         max_workers=min(workers, len(group)), mp_context=multiprocessing.get_context("spawn")
     ) as pool:
-        futures = {pool.submit(_run_task, run): run[0] for run in group}
+        futures = {pool.submit(_run_task, run, False, auto_resume): run[0] for run in group}
         for future in as_completed(futures):
             try:
                 future.result()
@@ -614,28 +650,28 @@ def run_queue(runs: list[Run], queue: TrainingQueue) -> None:
         raise ValueError("显存候选批大小须严格递减且大于所有普通任务")
     if queue.max_parallel == 1 and not candidates:
         for run in regular:
-            _run_task(run)
+            _run_task(run, auto_resume=queue.auto_resume)
         return
 
     group: list[Run] = []
     for run in regular:
         if queue.parallel_batch_limit is not None and run[1].batch_size > queue.parallel_batch_limit:
-            _run_group(group, queue.max_parallel)
+            _run_group(group, queue.max_parallel, queue.auto_resume)
             group.clear()
-            _run_group([run], 1)
+            _run_group([run], 1, queue.auto_resume)
         else:
             group.append(run)
-    _run_group(group, queue.max_parallel)
+    _run_group(group, queue.max_parallel, queue.auto_resume)
 
     # 每次试跑都在新进程中进行，避免 OOM 后残留的缓存影响下一档。
     for run in candidates:
         with ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn")) as pool:
-            if pool.submit(_run_task, run, True).result():
+            if pool.submit(_run_task, run, True, queue.auto_resume).result():
                 print(f"最大成功候选批大小 {run[1].batch_size}", flush=True)
                 break
     else:
         if candidates:
-            print(f"额外候选均显存不足，普通任务最大批大小 {max(c.batch_size for _, c in regular)}", flush=True)
+            print(f"额外候选均未成功，普通任务最大批大小 {max(c.batch_size for _, c in regular)}", flush=True)
 
 
 def main(config_path: Path | None = None, *other_config_paths: Path, queue_path: Path = QUEUE_PATH) -> None:
