@@ -447,6 +447,9 @@ def run_rope(
     return layer.forward(in_query_or_key, token_positions)
 
 
+ARCHITECTURES = ("baseline", "no_norm", "post_norm", "nope", "silu")
+
+
 class TransformerBlock(torch.nn.Module):
 
     def __init__(
@@ -458,21 +461,36 @@ class TransformerBlock(torch.nn.Module):
         theta: float,
         eps: float = 1e-5,
         device: torch.device | None = None,
-        dtype: torch.dtype | None = None
+        dtype: torch.dtype | None = None,
+        *,
+        architecture: str = "baseline",
     ):
         super().__init__()
+        if architecture not in ARCHITECTURES:
+            raise ValueError(f"未知模型架构 {architecture!r}")
+        self.architecture = architecture
         d_k = d_model//num_heads
-        rope = RotaryPositionalEmbedding(theta, d_k, max_seq_len, device)
-        self.ln1 = RMSNorm(d_model, eps, device, dtype)
+        rope = None if architecture == "nope" else RotaryPositionalEmbedding(theta, d_k, max_seq_len, device)
+        self.ln1 = torch.nn.Identity() if architecture == "no_norm" else RMSNorm(d_model, eps, device, dtype)
         self.attn = MultiHeadSelfAttention(
             d_model, num_heads, device, dtype, rope)
-        self.ln2 = RMSNorm(d_model, eps, device, dtype)
-        self.ffn = SwiGLU(d_model, d_ff, device, dtype)
+        self.ln2 = torch.nn.Identity() if architecture == "no_norm" else RMSNorm(d_model, eps, device, dtype)
+        if architecture == "silu":
+            self.ffn = torch.nn.Sequential(
+                Linear(d_model, 4 * d_model, device, dtype),
+                torch.nn.SiLU(),
+                Linear(4 * d_model, d_model, device, dtype),
+            )
+        else:
+            self.ffn = SwiGLU(d_model, d_ff, device, dtype)
 
     def forward(
         self,
         x: Float[Tensor, " batch sequence_length d_model"]
     ) -> Float[Tensor, " batch sequence_length d_model"]:
+        if self.architecture == "post_norm":
+            h = self.ln1(x + self.attn(x))
+            return self.ln2(h + self.ffn(h))
         h = x+self.attn(self.ln1(x))
         res = h+self.ffn(self.ln2(h))
         return res
@@ -551,16 +569,21 @@ class TransformerLM(torch.nn.Module):
         rope_theta: float,
         eps: float = 1e-5,
         device: torch.device | None = None,
-        dtype: torch.dtype | None = None
+        dtype: torch.dtype | None = None,
+        *,
+        architecture: str = "baseline",
     ) -> None:
         super().__init__()
+        if architecture not in ARCHITECTURES:
+            raise ValueError(f"未知模型架构 {architecture!r}")
+        self.architecture = architecture
         self.token_embeddings = Embedding(vocab_size, d_model, device, dtype)
         self.layers = torch.nn.ModuleList([
             TransformerBlock(d_model, num_heads, d_ff,
-                             context_length, rope_theta, eps, device, dtype)
+                             context_length, rope_theta, eps, device, dtype, architecture=architecture)
             for i in range(num_layers)
         ])
-        self.ln_final = RMSNorm(d_model, eps, device, dtype)
+        self.ln_final = torch.nn.Identity() if architecture == "no_norm" else RMSNorm(d_model, eps, device, dtype)
         self.lm_head = Linear(d_model, vocab_size, device, dtype)
 
     def forward(
@@ -937,6 +960,9 @@ def save_checkpoint(
 ) -> None:
     model_state = model.state_dict()
     opt_state = optimizer.state_dict()
+    # 后归一化和 NoPE 的权重形状与基线相同，单靠形状无法识别错误的续训配置。
+    if isinstance(model, TransformerLM):
+        opt_state["model_architecture"] = model.architecture
     obj: tuple[Any, ...] = (model_state, opt_state, iteration)
     numpy_rng_state = None
     if save_numpy_rng:
@@ -979,6 +1005,10 @@ def load_checkpoint(
     map_location: str | None = None,
 ) -> int:
     model_state, opt_state, iteration, *extra_states = torch.load(src, map_location=map_location)
+    if isinstance(model, TransformerLM):
+        saved_arch = opt_state.pop("model_architecture", "baseline")
+        if saved_arch != model.architecture:
+            raise ValueError(f"检查点架构 {saved_arch} 与当前架构 {model.architecture} 不匹配")
     model.load_state_dict(model_state)
     optimizer.load_state_dict(opt_state)
     if restore_numpy_rng and extra_states and extra_states[0] is not None:

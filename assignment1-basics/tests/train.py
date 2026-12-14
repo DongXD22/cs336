@@ -92,6 +92,7 @@ class TrainingConfig:
     resume_from: Path | None = None
     amp_dtype: str = "auto"
     compile_model: bool = True
+    architecture: str = "baseline"
 
 
 def _read_config(path: Path) -> dict[str, str | int | float | bool]:
@@ -150,12 +151,18 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH, *, independent_run: bool = Fal
             raise ValueError(f"配置项 {name!r} 必须是正整数")
         values[name] = converted
 
-    defaults = optional_paths | {"warmup_steps", "amp_dtype", "compile_model"}
+    defaults = optional_paths | {"warmup_steps", "amp_dtype", "compile_model", "architecture"}
     missing = sorted(converters.keys() - values.keys() - defaults)
     if missing:
         raise ValueError(f"缺少配置项：{', '.join(missing)}")
     values.setdefault("warmup_steps", min(500, values["max_steps"] // 20))
     config = TrainingConfig(**values)
+    from tests.adapters import ARCHITECTURES
+
+    if config.architecture not in ARCHITECTURES:
+        raise ValueError(f"architecture 必须是 {', '.join(ARCHITECTURES)} 之一")
+    if config.architecture == "silu":
+        config = replace(config, d_ff=4 * config.d_model)
     if config.amp_dtype not in AMP_DTYPES:
         raise ValueError(f"amp_dtype 必须是 {', '.join(AMP_DTYPES)} 之一")
     if (config.train_data is None) != (config.valid_data is None):
@@ -179,6 +186,7 @@ def create_model(config: TrainingConfig) -> TransformerLM:
     from tests.adapters import TransformerLM
 
     return TransformerLM(
+        architecture=config.architecture,
         vocab_size=config.vocab_size,
         context_length=config.context_length,
         d_model=config.d_model,
@@ -581,6 +589,7 @@ def main(config_path: Path | None = None, *other_config_paths: Path, queue_path:
             print(f"开始训练 {index}/{len(runs)} | {path.name}", flush=True)
         if auto_resume and config.resume_from is None and config.checkpoint_path.is_file():
             config = replace(config, resume_from=config.checkpoint_path)
+        print(f"模型架构 {config.architecture} | d_ff={config.d_ff}", flush=True)
         _train(path, config)
 
     if release_on_finish and all(config.train_data is not None for _, config in runs):
