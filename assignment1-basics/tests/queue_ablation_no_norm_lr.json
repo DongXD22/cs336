@@ -1,0 +1,10 @@
+{
+  "auto_resume": true,
+  "release_colab_on_finish": true,
+  "max_parallel": 1,
+  "tasks": [
+    "ts_l4_ablation_no_norm_lr_1e-3",
+    "ts_l4_ablation_no_norm_lr_3e-4",
+    "ts_l4_ablation_no_norm_lr_1e-4"
+  ]
+}
