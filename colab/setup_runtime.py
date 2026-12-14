@@ -3,9 +3,10 @@
 import json
 from hashlib import sha256
 from importlib import import_module
+from os import environ
 from pathlib import Path
 from shutil import copy2
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 SETTINGS_PATH = SCRIPT_DIR / "config.json"
@@ -29,7 +30,22 @@ def cache_tokens(source: Path, directory: Path) -> Path:
     return target
 
 
+def prepare_runtime_address() -> None:
+    """把当前 Notebook 的管理地址传给同一台临时虚拟机里的终端。"""
+    path = Path("/content/.cs336-runtime-addr")
+    address = environ.get("TBE_RUNTIME_ADDR", "").strip()
+    if not address:
+        print("未取得运行时管理地址。请在 Colab Notebook 单元格中用 %run 执行本脚本。")
+        return
+    # 仅写入虚拟机本地，不写入 Git 目录或 Google Drive。
+    with NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as file:
+        file.write(address)
+    Path(file.name).replace(path)
+    print("已为当前虚拟机的训练进程准备运行时管理地址")
+
+
 def prepare_runtime() -> None:
+    prepare_runtime_address()
     settings = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
     if not isinstance(settings["cache_files"], list):
         raise ValueError("cache_files 必须是文件名列表")

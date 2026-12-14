@@ -541,12 +541,27 @@ def _train(config_path: Path, config: TrainingConfig) -> None:
         print(f"{name:<10} 总计 {total:.2f} s | {count} 次 | 平均 {total / count * 1000:.2f} ms")
 
 
+def prepare_colab_release() -> None:
+    """优先使用当前进程的环境，终端进程可读取 Notebook 在本机准备的地址。"""
+    if not environ.get("TBE_RUNTIME_ADDR"):
+        path = Path("/content/.cs336-runtime-addr")
+        if path.is_file():
+            address = path.read_text(encoding="utf-8").strip()
+            if address:
+                environ["TBE_RUNTIME_ADDR"] = address
+    if not environ.get("TBE_RUNTIME_ADDR"):
+        raise SystemExit(
+            "已启用自动释放，但缺少 TBE_RUNTIME_ADDR。请在 Colab Notebook 中执行 "
+            "%run /content/cs336/colab/setup_runtime.py 后重试。"
+            "若当前环境不提供该服务，可在队列中设置 release_colab_on_finish=false 并手动释放。"
+        )
+    import_module("google.colab.runtime")
+    import_module("google.colab.drive")
+    print("已找到 Colab 运行时管理地址，队列结束后将请求释放", flush=True)
+
+
 def release_colab_runtime() -> None:
     """同步 Google Drive 后，请求 Colab 回收当前运行时。"""
-    if not environ.get("TBE_RUNTIME_ADDR"):
-        print("当前环境没有 Colab 运行时管理服务，跳过释放", flush=True)
-        return
-
     drive = import_module("google.colab.drive")
     runtime = import_module("google.colab.runtime")
     print("训练已完成，正在同步 Google Drive 并释放 Colab 运行时", flush=True)
@@ -708,8 +723,11 @@ def main(config_path: Path | None = None, *other_config_paths: Path, queue_path:
             config = replace(config, resume_from=config.checkpoint_path)
         runs.append((path, config))
 
+    release = queue.release_colab_on_finish and all(config.train_data is not None for _, config in runs)
+    if release:
+        prepare_colab_release()
     run_queue(runs, queue)
-    if queue.release_colab_on_finish and all(config.train_data is not None for _, config in runs):
+    if release:
         release_colab_runtime()
 
 
