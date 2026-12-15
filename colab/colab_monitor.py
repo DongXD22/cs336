@@ -7,18 +7,23 @@ import subprocess
 import time
 from pathlib import Path
 
+# 通过已有内核读取文件，避免与 VS Code 争用 SSH。局部变量不写入用户命名空间。
 READ_STATUS = """
-from pathlib import Path
-p = Path('/content/cs336-status/training_status.json')
-print('CS336_STATUS=' + (p.read_text(encoding='utf-8') if p.is_file() else '{}'))
+print('CS336_STATUS=' + (lambda p: p.read_text(encoding='utf-8') if p.is_file() else '{}')(
+    __import__('pathlib').Path('/content/cs336-status/training_status.json')
+))
 """
 
 
 def cli(*args: str) -> str:
-    return subprocess.run(
-        ["colab", *args], check=True, text=True, timeout=60,
-        stdin=subprocess.DEVNULL, capture_output=True,
-    ).stdout
+    result = subprocess.run(
+        ["colab", *args], text=True, timeout=60,
+        input=READ_STATUS if args[0] == "exec" else "", capture_output=True,
+    )
+    if result.returncode:
+        detail = (result.stderr.strip() or result.stdout.strip())[-800:]
+        raise OSError(f"colab {args[0]} 退出码 {result.returncode}，{detail}")
+    return result.stdout
 
 
 def sessions() -> list[tuple[str, str]]:
@@ -41,7 +46,7 @@ def check_target(name: str, endpoint: str) -> bool:
 
 
 def read_status(name: str) -> dict:
-    output = cli("ssh", "-s", name, "--", "python3", "-c", READ_STATUS)
+    output = cli("exec", "-s", name, "--timeout", "15")
     lines = [line for line in output.splitlines() if line.startswith("CS336_STATUS=")]
     if len(lines) != 1:
         raise ValueError("未收到唯一的队列状态")
@@ -120,4 +125,4 @@ if __name__ == "__main__":
     try:
         monitor(args.session, args.queue.name if args.queue else None, args.interval, args.dry_run)
     except (subprocess.SubprocessError, ValueError, OSError) as exc:
-        raise SystemExit(f"监控启动失败，请检查 colab sessions 和 SSH 连接。{exc}") from exc
+        raise SystemExit(f"监控启动失败，请检查 colab sessions 和 Colab 内核连接。{exc}") from exc
