@@ -20,6 +20,7 @@ from shutil import copyfileobj
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from time import perf_counter
 from typing import TYPE_CHECKING, get_type_hints
+from uuid import uuid4
 
 import numpy as np
 import numpy.typing as npt
@@ -604,8 +605,7 @@ def prepare_colab_release() -> bool:
                 if address:
                     environ["TBE_RUNTIME_ADDR"] = address
         if not environ.get("TBE_RUNTIME_ADDR"):
-            print("警告：缺少 TBE_RUNTIME_ADDR，无法自动释放。可在 Notebook 中执行 "
-                  "%run /content/cs336/colab/setup_runtime.py。", flush=True)
+            print("缺少 TBE_RUNTIME_ADDR，需由本地 colab_monitor.py 负责释放。", flush=True)
             return False
         import_module("google.colab.runtime")
         import_module("google.colab.drive")
@@ -615,17 +615,72 @@ def prepare_colab_release() -> bool:
     return True
 
 
+STATUS_PATH = Path("/content/cs336-status/training_status.json")
+
+
 def release_colab_runtime() -> None:
-    """同步 Google Drive 后，请求 Colab 回收当前运行时。"""
-    drive = import_module("google.colab.drive")
+    """仅在云盘同步完成后调用。"""
     runtime = import_module("google.colab.runtime")
-    print("正在同步并卸载 Google Drive，完成后将请求释放 Colab 运行时", flush=True)
-    drive.flush_and_unmount(timeout_ms=120_000)
     try:
         runtime.unassign()
     except AttributeError as exc:
         # 用 python 启动时没有 Notebook 内核。Colab 在通知浏览器前已提交释放请求。
         if exc.name != "kernel" or exc.obj is not None:
+            raise
+
+
+@contextmanager
+def track_queue(path: Path, release: bool) -> Iterator[None]:
+    """每次队列执行生成独立 ID，只有云盘同步成功才允许外部释放。"""
+    if not STATUS_PATH.parent.parent.is_dir():
+        if release:
+            print("当前环境没有 /content，无法使用 Colab 自动释放。", flush=True)
+        yield
+        return
+
+    import fcntl
+
+    folder = STATUS_PATH.parent
+    folder.mkdir(parents=True, exist_ok=True)
+    run_id = uuid4().hex
+
+    def publish(status: str, synced: bool = False) -> None:
+        record = dict(run_id=run_id, queue=path.name, status=status,
+                      release_requested=release, drive_synced=synced)
+        with TemporaryDirectory(dir=folder) as tmp:
+            out = Path(tmp) / STATUS_PATH.name
+            out.write_text(json.dumps(record), encoding="utf-8")
+            out.replace(STATUS_PATH)
+
+    with (folder / "queue.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise SystemExit("已有训练队列运行中，无法共用同一实例的释放状态。") from exc
+        publish("running")
+        print(f"队列 {path.name} | run_id={run_id} | 自动释放={release}", flush=True)
+        try:
+            yield
+            if not release:
+                publish("completed")
+                return
+            native = prepare_colab_release()
+            publish("syncing")
+            print("正在同步并卸载 Google Drive", flush=True)
+            import_module("google.colab.drive").flush_and_unmount(timeout_ms=120_000)
+            if native:
+                try:
+                    release_colab_runtime()
+                except Exception as exc:
+                    print(f"内置释放失败（{exc}），转交外部监控器。", flush=True)
+                else:
+                    publish("native_requested", True)
+                    print("已提交 Colab 释放请求。", flush=True)
+                    return
+            publish("completed", True)
+            print("云盘已同步，等待本地监控器释放。若未启动监控器，请手动释放。", flush=True)
+        except BaseException as exc:
+            publish("interrupted" if isinstance(exc, KeyboardInterrupt) else "failed")
             raise
 
 
@@ -709,24 +764,27 @@ def _run_task(run: Run, capacity_trial: bool = False, auto_resume: bool = False)
     return True
 
 
-def _run_group(group: list[Run], workers: int, auto_resume: bool) -> None:
+def _run_group(group: list[Run], workers: int, auto_resume: bool) -> bool:
     """用 spawn 隔离随机状态和 CUDA 上下文，整组结束后释放子进程显存。"""
     if not group:
-        return
+        return True
+    success = True
     with ProcessPoolExecutor(
         max_workers=min(workers, len(group)), mp_context=multiprocessing.get_context("spawn")
     ) as pool:
         futures = {pool.submit(_run_task, run, False, auto_resume): run[0] for run in group}
         for future in as_completed(futures):
             try:
-                future.result()
+                success &= future.result()
             except (Exception, SystemExit) as exc:
                 for other in futures:
                     other.cancel()
                 raise RuntimeError(f"任务 {futures[future].name} 失败") from exc
+    return success
 
 
-def run_queue(runs: list[Run], queue: TrainingQueue) -> None:
+def run_queue(runs: list[Run], queue: TrainingQueue) -> bool:
+    success = True
     regular = runs[:len(runs) - len(queue.capacity_tasks)]
     candidates = runs[len(regular):]
     sizes = [config.batch_size for _, config in candidates]
@@ -734,18 +792,18 @@ def run_queue(runs: list[Run], queue: TrainingQueue) -> None:
         raise ValueError("显存候选批大小须严格递减且大于所有普通任务")
     if queue.max_parallel == 1 and not candidates:
         for run in regular:
-            _run_task(run, auto_resume=queue.auto_resume)
-        return
+            success &= _run_task(run, auto_resume=queue.auto_resume)
+        return success
 
     group: list[Run] = []
     for run in regular:
         if queue.parallel_batch_limit is not None and run[1].batch_size > queue.parallel_batch_limit:
-            _run_group(group, queue.max_parallel, queue.auto_resume)
+            success &= _run_group(group, queue.max_parallel, queue.auto_resume)
             group.clear()
-            _run_group([run], 1, queue.auto_resume)
+            success &= _run_group([run], 1, queue.auto_resume)
         else:
             group.append(run)
-    _run_group(group, queue.max_parallel, queue.auto_resume)
+    success &= _run_group(group, queue.max_parallel, queue.auto_resume)
 
     # 每次试跑都在新进程中进行，避免 OOM 后残留的缓存影响下一档。
     for run in candidates:
@@ -756,6 +814,8 @@ def run_queue(runs: list[Run], queue: TrainingQueue) -> None:
     else:
         if candidates:
             print(f"额外候选均未成功，普通任务最大批大小 {max(c.batch_size for _, c in regular)}", flush=True)
+
+    return success
 
 
 def experiment_runs(base: TrainingConfig, spec: dict, prefix: str) -> list[Run]:
@@ -843,7 +903,7 @@ def _search_result(run: Run, auto_resume: bool) -> dict:
                 best_val_loss=min(losses), last3_val_loss=sum(losses[-3:]) / 3)
 
 
-def run_experiment(runs: list[Run], summary: Path, warmup: int | None, auto_resume: bool) -> None:
+def run_experiment(runs: list[Run], summary: Path, warmup: int | None, auto_resume: bool) -> bool:
     """逐组保存结果，防止长任务中断时丢失已完成的测量。"""
     results = []
     summary.parent.mkdir(parents=True, exist_ok=True)
@@ -871,10 +931,12 @@ def run_experiment(runs: list[Run], summary: Path, warmup: int | None, auto_resu
                 writer.writerows(ranked)
             out.replace(summary)
     print(f"实验汇总已保存至 {summary}", flush=True)
+    return any(row["status"] == "ok" for row in results)
 
 
 def main(config_path: Path | None = None, *other_config_paths: Path, queue_path: Path = QUEUE_PATH) -> None:
     """默认读取 queue.json，显式传入的配置路径优先。"""
+    source = config_path or queue_path
     queue = TrainingQueue(())
     if config_path is None:
         try:
@@ -884,10 +946,10 @@ def main(config_path: Path | None = None, *other_config_paths: Path, queue_path:
             raise SystemExit(f"读取训练队列失败：{exc}") from exc
         if queue.release_test_only:
             print("Colab 自动释放测试：跳过训练，将实际释放当前运行时。", flush=True)
-            if not prepare_colab_release():
-                raise SystemExit("释放测试失败：管理服务不可用，未卸载云盘，未发送释放请求。")
-            release_colab_runtime()
-            print("已提交释放请求，请在 Colab 管理会话中确认运行时已移除。", flush=True)
+            if not STATUS_PATH.parent.parent.is_dir():
+                raise SystemExit("释放测试仅支持 Colab 运行时。")
+            with track_queue(source, True):
+                pass
             return
         config_path = CONFIG_DIR / f"{names[0]}.json"
         other_config_paths = tuple(CONFIG_DIR / f"{name}.json" for name in names[1:])
@@ -915,22 +977,17 @@ def main(config_path: Path | None = None, *other_config_paths: Path, queue_path:
         runs.append((path, config))
 
     release = queue.release_colab_on_finish and all(config.train_data is not None for _, config in runs)
-    ready = release and prepare_colab_release()
-    if ready:
-        print("已找到 Colab 运行时管理地址，队列结束后将请求释放", flush=True)
-    if queue.experiment is not None:
-        base = runs[0][1]
-        prefix = queue_path.stem.removeprefix("queue_")
-        expanded = experiment_runs(base, queue.experiment, prefix)
-        summary = base.log_path.with_stem(prefix + "_summary")
-        run_experiment(expanded, summary, queue.experiment.get("warmup_steps"), queue.auto_resume)
-    else:
-        run_queue(runs, queue)
-    if release:
-        if ready or prepare_colab_release():
-            release_colab_runtime()
+    with track_queue(source, release):
+        if queue.experiment is not None:
+            base = runs[0][1]
+            prefix = queue_path.stem.removeprefix("queue_")
+            expanded = experiment_runs(base, queue.experiment, prefix)
+            summary = base.log_path.with_stem(prefix + "_summary")
+            success = run_experiment(expanded, summary, queue.experiment.get("warmup_steps"), queue.auto_resume)
         else:
-            print("队列已结束，运行时未释放。请确认云盘已同步后手动断开并删除运行时。", flush=True)
+            success = run_queue(runs, queue)
+        if release and not success:
+            raise SystemExit("普通任务发散或实验没有成功结果，跳过自动释放。")
 
 
 if __name__ == "__main__":
