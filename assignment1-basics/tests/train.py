@@ -644,9 +644,13 @@ def track_queue(path: Path, release: bool) -> Iterator[None]:
     folder.mkdir(parents=True, exist_ok=True)
     run_id = uuid4().hex
 
-    def publish(status: str, synced: bool = False) -> None:
+    phase = "training"
+
+    def publish(status: str, synced: bool = False, error: BaseException | None = None) -> None:
         record = dict(run_id=run_id, queue=path.name, status=status,
                       release_requested=release, drive_synced=synced)
+        if error is not None:
+            record.update(phase=phase, error=f"{type(error).__name__}: {str(error)[:400]}")
         with TemporaryDirectory(dir=folder) as tmp:
             out = Path(tmp) / STATUS_PATH.name
             out.write_text(json.dumps(record), encoding="utf-8")
@@ -664,10 +668,15 @@ def track_queue(path: Path, release: bool) -> Iterator[None]:
             if not release:
                 publish("completed")
                 return
+            phase = "prepare_release"
             native = prepare_colab_release()
+            phase = "drive_sync"
             publish("syncing")
             print("正在同步并卸载 Google Drive", flush=True)
+            # Colab SSH 不继承 Notebook 的 CLOUDSDK_CONFIG，Drive 的 _env() 依赖此变量。
+            environ.setdefault("CLOUDSDK_CONFIG", "/content/.config")
             import_module("google.colab.drive").flush_and_unmount(timeout_ms=120_000)
+            phase = "release"
             if native:
                 try:
                     release_colab_runtime()
@@ -680,7 +689,7 @@ def track_queue(path: Path, release: bool) -> Iterator[None]:
             publish("completed", True)
             print("云盘已同步，等待本地监控器释放。若未启动监控器，请手动释放。", flush=True)
         except BaseException as exc:
-            publish("interrupted" if isinstance(exc, KeyboardInterrupt) else "failed")
+            publish("interrupted" if isinstance(exc, KeyboardInterrupt) else "failed", error=exc)
             raise
 
 

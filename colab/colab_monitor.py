@@ -71,6 +71,7 @@ def monitor(name: str, queue: str | None, interval: int, dry_run: bool) -> None:
     if first and not ignored and (not queue or first["queue"] == queue):
         pinned = (first["run_id"], first["queue"])
     previous = None
+    failures = 0
     submitted = False
     while True:
         try:
@@ -81,6 +82,9 @@ def monitor(name: str, queue: str | None, interval: int, dry_run: bool) -> None:
                 time.sleep(interval)
                 continue
             row = read_status(name)
+            if failures:
+                print(f"监控连接已恢复，当前状态 {row.get('status', '等待任务')}", flush=True)
+                failures = 0
             key = (row.get("run_id"), row.get("queue"))
             if pinned and key != pinned:
                 raise SystemExit("已跟踪的任务消失或变更，取消释放。")
@@ -105,11 +109,15 @@ def monitor(name: str, queue: str | None, interval: int, dry_run: bool) -> None:
                     cli("stop", "-s", endpoint)
                     print("已发送释放请求，正在确认。", flush=True)
                 elif status not in ("running", "syncing"):
-                    raise SystemExit("任务未正常完成或云盘未同步，不释放。")
+                    detail = row.get("error", "请查看远端训练终端的异常信息")
+                    raise SystemExit(f"未释放实例。阶段 {row.get('phase', '未知')}，{detail}")
         except (subprocess.SubprocessError, ValueError, OSError) as exc:
             if submitted:
                 raise SystemExit(f"无法确认释放结果，请用 colab sessions 核对。{exc}") from exc
-            print(f"暂时无法核实状态，稍后重试。{exc}", flush=True)
+            failures += 1
+            if failures == 1 or failures % 5 == 0:
+                detail = "读取超时" if isinstance(exc, subprocess.TimeoutExpired) else str(exc)
+                print(f"连续 {failures} 次无法核实状态，保留实例并重试。{detail}", flush=True)
         time.sleep(interval)
 
 
