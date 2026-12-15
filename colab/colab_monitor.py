@@ -6,6 +6,7 @@ import re
 import subprocess
 import time
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 # 通过已有内核读取文件，避免与 VS Code 争用 SSH。局部变量不写入用户命名空间。
 READ_STATUS = """
@@ -17,7 +18,7 @@ print('CS336_STATUS=' + (lambda p: p.read_text(encoding='utf-8') if p.is_file() 
 
 def cli(*args: str) -> str:
     result = subprocess.run(
-        ["colab", *args], text=True, timeout=60,
+        ["colab", *args], text=True, timeout=25 if args[0] in ("download", "exec") else 60,
         input=READ_STATUS if args[0] == "exec" else "", capture_output=True,
     )
     if result.returncode:
@@ -46,11 +47,19 @@ def check_target(name: str, endpoint: str) -> bool:
 
 
 def read_status(name: str) -> dict:
-    output = cli("exec", "-s", name, "--timeout", "15")
-    lines = [line for line in output.splitlines() if line.startswith("CS336_STATUS=")]
-    if len(lines) != 1:
-        raise ValueError("未收到唯一的队列状态")
-    row = json.loads(lines[0].split("=", 1)[1])
+    # 文件接口无需执行内核代码。新实例尚无标记时，内核可确认文件确实不存在。
+    try:
+        with TemporaryDirectory() as folder:
+            local = Path(folder) / "status.json"
+            cli("download", "-s", name, "/content/cs336-status/training_status.json", str(local))
+            raw = local.read_text(encoding="utf-8")
+    except (OSError, subprocess.SubprocessError):
+        output = cli("exec", "-s", name, "--timeout", "15")
+        lines = [line for line in output.splitlines() if line.startswith("CS336_STATUS=")]
+        if len(lines) != 1:
+            raise ValueError("未收到唯一的队列状态")
+        raw = lines[0].split("=", 1)[1]
+    row = json.loads(raw)
     if not isinstance(row, dict) or (row and (
         not isinstance(row.get("run_id"), str) or not re.fullmatch("[0-9a-f]{32}", row["run_id"])
         or not isinstance(row.get("queue"), str) or not isinstance(row.get("status"), str)
@@ -59,23 +68,22 @@ def read_status(name: str) -> dict:
     return row
 
 
-def monitor(name: str, queue: str | None, interval: int, dry_run: bool) -> None:
-    targets = [e for n, e in sessions() if n == name and n != "?"]
-    if len(targets) != 1:
-        raise SystemExit("没有唯一匹配的活动会话，请用 colab sessions 核对方括号内的名字。")
-    endpoint = targets[0]
-    first = read_status(name)
-    ignored = first.get("run_id") if first.get("status") not in ("running", "syncing") else None
-    print(f"监控已就绪 | {name} | {endpoint} | 可启动远端训练", flush=True)
+def monitor(name: str, queue: str | None, interval: int, dry_run: bool, run_id: str | None = None) -> None:
+    endpoint = None
+    initialized = False
+    ignored = None
     pinned = None
-    if first and not ignored and (not queue or first["queue"] == queue):
-        pinned = (first["run_id"], first["queue"])
     previous = None
     failures = 0
     submitted = False
     while True:
         try:
-            if not check_target(name, endpoint):
+            if endpoint is None:
+                targets = [e for n, e in sessions() if n == name and n != "?"]
+                if len(targets) != 1:
+                    raise SystemExit("没有唯一匹配的活动会话，请用 colab sessions 核对方括号内的名字。")
+                endpoint = targets[0]
+            elif not check_target(name, endpoint):
                 print("原实例已不在活动会话列表中。")
                 return
             if submitted:
@@ -86,6 +94,16 @@ def monitor(name: str, queue: str | None, interval: int, dry_run: bool) -> None:
                 print(f"监控连接已恢复，当前状态 {row.get('status', '等待任务')}", flush=True)
                 failures = 0
             key = (row.get("run_id"), row.get("queue"))
+            if not initialized:
+                if run_id is not None:
+                    if key[0] != run_id or (queue and key[1] != queue):
+                        raise SystemExit("指定的运行 ID 或队列与当前记录不符，取消释放。")
+                elif row.get("status") not in ("running", "syncing"):
+                    ignored = key[0]
+                    if ignored:
+                        print(f"忽略已有记录 {key[1]} | {ignored} | {row['status']}，等待新任务。", flush=True)
+                initialized = True
+                print(f"监控已就绪 | {name} | {endpoint}", flush=True)
             if pinned and key != pinned:
                 raise SystemExit("已跟踪的任务消失或变更，取消释放。")
             if row and key[0] != ignored and (not queue or key[1] == queue):
@@ -125,12 +143,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--session", required=True, help="colab sessions 方括号中的会话名")
     parser.add_argument("--queue", type=Path, help="只监控指定的队列文件名")
+    parser.add_argument("--run-id", help="只处理此运行 ID，允许核验启动前已完成的任务")
     parser.add_argument("--interval", type=int, default=30, help="轮询间隔（秒）")
     parser.add_argument("--dry-run", action="store_true", help="仅禁止本监控器发送释放请求")
     args = parser.parse_args()
+    if args.run_id is not None and not re.fullmatch("[0-9a-f]{32}", args.run_id):
+        parser.error("--run-id 必须为完整的 32 位小写十六进制 ID")
     if args.interval < 1:
         parser.error("--interval 必须为正整数")
     try:
-        monitor(args.session, args.queue.name if args.queue else None, args.interval, args.dry_run)
+        monitor(args.session, args.queue.name if args.queue else None, args.interval, args.dry_run, args.run_id)
     except (subprocess.SubprocessError, ValueError, OSError) as exc:
         raise SystemExit(f"监控启动失败，请检查 colab sessions 和 Colab 内核连接。{exc}") from exc
