@@ -46,6 +46,20 @@ python cs336_systems/benchmark.py -q cs336_systems/experiments/mixed_precision_1
 
 用 autocast 和 logits_dtype 核对精度。step_times_s 保存每步秒数，mean_ms 是单步平均毫秒数。
 
+## XL 显存分析
+
+完成环境准备后，在 assignment2-systems 目录运行。每次实验用独立目录存放 CSV，避免把新旧 CSV 表头或重复运行的结果混在一起。
+
+~~~console
+run_dir="results/memory_$(date +%Y%m%d_%H%M%S)"
+mkdir -p "$run_dir"
+python cs336_systems/benchmark.py -q cs336_systems/experiments/memory.json --csv "$run_dir/summary.csv"
+~~~
+
+队列包含长度 128 和 2048，各测 FP32 与 BF16 的推理及 AdamW 完整训练步。每项预热 2 步后测 2 步。当前仅前向模式使用 no_grad，旧版保留计算图的前向结果应单独分析。
+
+每个成功任务写入一行，peak_allocated_mib 和 peak_reserved_mib 的单位为 MiB。快照默认写入 results/memory/，通过 snapshot_path 对应到每一行。用 [PyTorch Memory Visualizer](https://pytorch.org/memory_viz) 打开自己的快照。释放实例前保存 CSV 和对应的 .pickle 文件。队列遇错会停止，之前的记录仍在。显存追踪会影响用时，常规计时请关闭 record_mem。
+
 ## Nsight Systems
 
 先检查 nsys --version。如未安装，可从 [NVIDIA 官方下载页](https://developer.nvidia.com/nsight-systems/get-started)选择 Linux x86_64 CLI Only。以下为 2026.6.1 版本，适用于有安装权限的 Colab 终端。

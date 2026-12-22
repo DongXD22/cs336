@@ -1,0 +1,10 @@
+{
+  "warmup_steps": 2,
+  "n_steps": 2,
+  "batch_size": 4,
+  "do_backward": false,
+  "update_opt": false,
+  "autocast": false,
+  "record_mem": true,
+  "snapshot_dir": "results/memory"
+}

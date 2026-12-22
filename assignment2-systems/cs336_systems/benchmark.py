@@ -7,6 +7,7 @@ import subprocess
 import sys
 import timeit
 from pathlib import Path
+from uuid import uuid4
 from contextlib import nullcontext
 
 
@@ -136,6 +137,16 @@ def main():
     if not isinstance(autocast, bool):
         parser.error("autocast 必须是 JSON 布尔值 true 或 false")
 
+    record_mem = benchmark_config.get("record_mem", False)
+    if not isinstance(record_mem, bool):
+        parser.error("record_mem 必须是 JSON 布尔值 true 或 false")
+    snapshot_dir = benchmark_config.get("snapshot_dir", "results/memory")
+    if record_mem:
+        if not isinstance(snapshot_dir, str) or not snapshot_dir.strip():
+            parser.error("snapshot_dir 必须是非空路径")
+        snapshot_dir = Path(snapshot_dir).expanduser().resolve()
+        snapshot_dir.mkdir(parents=True, exist_ok=True)
+
     if n_steps <= 0:
         parser.error("n_steps 必须大于 0")
 
@@ -143,7 +154,8 @@ def main():
 
     device = torch.device('cuda:0')
     autocast_dtype = torch.bfloat16 if autocast else None
-    context = torch.autocast(device.type, dtype=autocast_dtype) if autocast else nullcontext()
+    precision_context = torch.autocast(device.type, dtype=autocast_dtype) if autocast else nullcontext()
+    grad_context = nullcontext() if do_backward else torch.no_grad()
     model = BasicsTransformerLM(**model_params)
     model.to(device)
     opt = AdamW(model.parameters(), **adamw_params)
@@ -161,7 +173,7 @@ def main():
     def step():
         nonlocal logits_dtype, loss_dtype
         loss_dtype = None
-        with context:
+        with precision_context, grad_context:
             logits = model(x)
             logits_dtype = logits.dtype
 
@@ -174,19 +186,41 @@ def main():
             if update_opt:
                 opt.step()
             opt.zero_grad()
-        
+
     for _ in range(warmup_steps):
         step()
         torch.cuda.synchronize()
-    
+
+    if record_mem:
+        torch.cuda.reset_peak_memory_stats()
+
     costs = []
+    if record_mem:
+        # 开始记录显存分配历史。
+        torch.cuda.memory._record_memory_history(max_entries=1000000)
     torch.cuda.synchronize()
+
     for _ in range(n_steps):
         start = timeit.default_timer()
         step()
         torch.cuda.synchronize()
         end = timeit.default_timer()
         costs.append(end - start)
+
+    peak_allocated_mib = peak_reserved_mib = snapshot_path = None
+    if record_mem:
+        peak_allocated_mib = torch.cuda.max_memory_allocated() / (1024 ** 2)
+        peak_reserved_mib = torch.cuda.max_memory_reserved() / (1024 ** 2)
+        stage = "full" if update_opt else ("backward" if do_backward else "forward")
+        precision = "bf16" if autocast else "fp32"
+        snapshot_path = snapshot_dir / (
+            f"{Path(model_config_path).stem}_ctx{context_length}_{stage}_{precision}_{uuid4().hex[:12]}.pickle"
+        )
+        torch.cuda.memory._dump_snapshot(str(snapshot_path))
+
+    if record_mem:
+        # 停止记录显存分配历史。
+        torch.cuda.memory._record_memory_history(enabled=None)
 
     mode = "前向 + 损失" if loss_dtype is not None else "前向"
     if do_backward:
@@ -211,6 +245,10 @@ def main():
         "warmup_steps": warmup_steps,
         "n_steps": n_steps,
         "mode": mode,
+        "record_mem": record_mem,
+        "peak_allocated_mib": peak_allocated_mib,
+        "peak_reserved_mib": peak_reserved_mib,
+        "snapshot_path": str(snapshot_path) if snapshot_path is not None else None,
         "parameter_dtype": str(next(model.parameters()).dtype),
         "autocast": autocast,
         "autocast_dtype": str(autocast_dtype) if autocast else None,
@@ -259,6 +297,9 @@ GPU         {gpu}
   中位数    {stats['median_ms']:12.3f}
   最小值    {stats['min_ms']:12.3f}
   最大值    {stats['max_ms']:12.3f}""")
+    if record_mem:
+        print(f"峰值显存    已分配 {peak_allocated_mib:.2f} MiB，已保留 {peak_reserved_mib:.2f} MiB")
+        print(f"显存快照    {snapshot_path}")
     if args.show_steps:
         print("\n逐步耗时（ms，不含预热）")
         for index, seconds in enumerate(costs, 1):

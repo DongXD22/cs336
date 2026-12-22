@@ -1,0 +1,20 @@
+{
+  "model_params": {
+    "vocab_size": 10000,
+    "context_length": 2048,
+    "d_model": 2560,
+    "num_layers": 32,
+    "num_heads": 32,
+    "d_ff": 10240,
+    "rope_theta": 10000
+  },
+  "adamw_params": {
+    "lr": 0.001,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-7,
+    "weight_decay": 0.01
+  }
+}

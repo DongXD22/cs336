@@ -1,0 +1,34 @@
+[
+  {
+    "model": "models/xl_128.json",
+    "benchmark": "settings/memory_forward_fp32.json"
+  },
+  {
+    "model": "models/xl_128.json",
+    "benchmark": "settings/memory_forward_bf16.json"
+  },
+  {
+    "model": "models/xl_128.json",
+    "benchmark": "settings/memory_full_fp32.json"
+  },
+  {
+    "model": "models/xl_128.json",
+    "benchmark": "settings/memory_full_bf16.json"
+  },
+  {
+    "model": "models/xl_2048.json",
+    "benchmark": "settings/memory_forward_fp32.json"
+  },
+  {
+    "model": "models/xl_2048.json",
+    "benchmark": "settings/memory_forward_bf16.json"
+  },
+  {
+    "model": "models/xl_2048.json",
+    "benchmark": "settings/memory_full_fp32.json"
+  },
+  {
+    "model": "models/xl_2048.json",
+    "benchmark": "settings/memory_full_bf16.json"
+  }
+]
