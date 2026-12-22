@@ -1,0 +1,18 @@
+[
+  {
+    "model": "models/10b.json",
+    "benchmark": "settings/forward_w5.json"
+  },
+  {
+    "model": "models/10b.json",
+    "benchmark": "settings/forward_w5_bf16.json"
+  },
+  {
+    "model": "models/10b.json",
+    "benchmark": "settings/backward_w5.json"
+  },
+  {
+    "model": "models/10b.json",
+    "benchmark": "settings/backward_w5_bf16.json"
+  }
+]

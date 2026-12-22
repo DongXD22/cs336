@@ -3,5 +3,6 @@
   "n_steps": 10,
   "batch_size": 4,
   "do_backward": true,
-  "update_opt": false
+  "update_opt": false,
+  "autocast": false
 }

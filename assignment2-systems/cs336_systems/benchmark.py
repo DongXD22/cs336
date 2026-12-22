@@ -1,4 +1,5 @@
 import argparse
+from datetime import datetime, timezone
 import csv
 import json
 import statistics
@@ -6,6 +7,7 @@ import subprocess
 import sys
 import timeit
 from pathlib import Path
+from contextlib import nullcontext
 
 
 def summarize_timings(costs, tokens_per_step):
@@ -91,7 +93,7 @@ def main():
     parser.add_argument('-b', '--benchmark', type=str)
     parser.add_argument('-q', '--queue', type=Path, help='按顺序执行 JSON 数组中指定的配置文件对')
     parser.add_argument('--json', action='store_true', help='以 JSON 输出结果及每步耗时')
-    parser.add_argument('--csv', type=Path, metavar='PATH', help='将本次实验摘要追加到 CSV 文件')
+    parser.add_argument('--csv', type=Path, metavar='PATH', help='将实验摘要和逐步耗时（秒）追加到 CSV 文件')
     parser.add_argument('--show-steps', action='store_true', help='在终端列出每步耗时（JSON 已包含）')
     args = parser.parse_args()
     if args.queue is not None:
@@ -130,13 +132,18 @@ def main():
     n_steps = benchmark_config["n_steps"]
     do_backward = benchmark_config["do_backward"]
     update_opt = benchmark_config["update_opt"] and do_backward
+    autocast = benchmark_config.get("autocast", False)
+    if not isinstance(autocast, bool):
+        parser.error("autocast 必须是 JSON 布尔值 true 或 false")
+
     if n_steps <= 0:
         parser.error("n_steps 必须大于 0")
 
     assert torch.cuda.is_available()
 
     device = torch.device('cuda:0')
-
+    autocast_dtype = torch.bfloat16 if autocast else None
+    context = torch.autocast(device.type, dtype=autocast_dtype) if autocast else nullcontext()
     model = BasicsTransformerLM(**model_params)
     model.to(device)
     opt = AdamW(model.parameters(), **adamw_params)
@@ -148,11 +155,21 @@ def main():
         device=device,
     )
 
+    # 仅保留类型信息，避免跨迭代持有张量或计算图。
+    logits_dtype = loss_dtype = None
+
     def step():
-        logits = model(x)
+        nonlocal logits_dtype, loss_dtype
+        loss_dtype = None
+        with context:
+            logits = model(x)
+            logits_dtype = logits.dtype
+
+            if do_backward:
+                targets = x[:, 1:]
+                loss: torch.Tensor = cross_entropy(logits[:, :-1], targets)
+                loss_dtype = loss.dtype
         if do_backward:
-            targets = x[:, 1:]
-            loss: torch.Tensor = cross_entropy(logits[:, :-1], targets)
             loss.backward()
             if update_opt:
                 opt.step()
@@ -171,7 +188,7 @@ def main():
         end = timeit.default_timer()
         costs.append(end - start)
 
-    mode = "前向"
+    mode = "前向 + 损失" if loss_dtype is not None else "前向"
     if do_backward:
         mode += " + 反向"
     if update_opt:
@@ -180,6 +197,10 @@ def main():
     tokens_per_step = batch_size * context_length
     stats = summarize_timings(costs, tokens_per_step)
     metadata = {
+        "completed_at_utc": datetime.now(timezone.utc).isoformat(),
+        "model_name": Path(model_config_path).stem,
+        "logits_dtype": str(logits_dtype),
+        "loss_dtype": str(loss_dtype) if loss_dtype is not None else None,
         "model_config": model_config_path,
         "benchmark_config": benchmark_config_path,
         "gpu": gpu,
@@ -191,6 +212,8 @@ def main():
         "n_steps": n_steps,
         "mode": mode,
         "parameter_dtype": str(next(model.parameters()).dtype),
+        "autocast": autocast,
+        "autocast_dtype": str(autocast_dtype) if autocast else None,
         "torch_version": str(torch.__version__),
         "cuda_version": torch.version.cuda,
     }
@@ -201,6 +224,7 @@ def main():
                 "vocab_size", "d_model", "d_ff", "num_layers", "num_heads", "rope_theta"
             )},
             "adamw_params": json.dumps(adamw_params, sort_keys=True) if update_opt else "",
+            "step_times_s": json.dumps(costs),
             **stats,
         })
     if args.json:
@@ -214,11 +238,14 @@ def main():
         return
 
     print(f"""=== Transformer 性能测试 ===
-模型配置    {model_config_path}
+完成时间    {metadata['completed_at_utc']}
+模型配置    {metadata['model_name']} ({model_config_path})
 测试配置    {benchmark_config_path}
 模型结构    {model_params['num_layers']} 层，{model_params['num_heads']} 头，d_model={model_params['d_model']}，d_ff={model_params['d_ff']}
 GPU         {gpu}
 运行环境    PyTorch {metadata['torch_version']}，CUDA {metadata['cuda_version']}，参数类型 {metadata['parameter_dtype']}
+自动混合精度  {metadata['autocast_dtype'] or '关闭'}
+输出类型    logits {metadata['logits_dtype']}，loss {metadata['loss_dtype'] or '未计算'}
 测试模式    {mode}
 输入规模    批大小 {batch_size} × 序列长度 {context_length} = {tokens_per_step:,} tokens/步
 测试步数    预热 {warmup_steps} 步，计时 {n_steps} 步

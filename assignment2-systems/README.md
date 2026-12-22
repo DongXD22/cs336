@@ -32,6 +32,20 @@ python cs336_systems/benchmark.py -q cs336_systems/queue.json --csv results/smal
 
 默认队列依次运行 Small 的前向、前向加反向、完整训练步。每个任务在独立进程中运行，失败会停止队列。CSV 按次追加。experiments/ 下的配置用于端到端测试，默认上下文长度为 512。l4.json 包含显存边界测试，部分 Large 和 XL 组合可能超出 L4 容量。先验证单项，再运行长队列。
 
+## FP32 和 BF16 混合精度对比
+
+上面的默认队列只有完整训练步启用 BF16。做配对实验时，先按「准备环境」设置 PYTHONPATH，再选择以下一条命令。新版 CSV 新增精度和逐步耗时字段，请使用新文件。
+
+~~~console
+python cs336_systems/benchmark.py -q cs336_systems/experiments/mixed_precision_small.json --csv results/mixed_precision_small.csv
+python cs336_systems/benchmark.py -q cs336_systems/experiments/mixed_precision.json --csv results/mixed_precision.csv
+python cs336_systems/benchmark.py -q cs336_systems/experiments/mixed_precision_10b.json --csv results/mixed_precision_10b.csv
+~~~
+
+三条命令依次对应 Small 验证、全部五种规模和单独重跑 10B。完整队列共 20 项，按 FP32 和 BF16 配对，分别测前向、前向加反向，均关闭优化器更新。每项预热 5 步、计时 10 步，批大小为 4，序列长度为 512。10B 在队尾，显存不足会中断队列，已完成的记录保留在 CSV 中。
+
+用 autocast 和 logits_dtype 核对精度。step_times_s 保存每步秒数，mean_ms 是单步平均毫秒数。
+
 ## Nsight Systems
 
 先检查 nsys --version。如未安装，可从 [NVIDIA 官方下载页](https://developer.nvidia.com/nsight-systems/get-started)选择 Linux x86_64 CLI Only。以下为 2026.6.1 版本，适用于有安装权限的 Colab 终端。
