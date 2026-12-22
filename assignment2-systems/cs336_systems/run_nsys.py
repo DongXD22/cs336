@@ -45,7 +45,7 @@ def inspect_report(report, log):
             con.close()
 
 
-def collect(folder, model, benchmark, env, row):
+def collect(folder, model, benchmark, env, row, entry, options):
     folder.mkdir(parents=True, exist_ok=True)
     attempt = Path(tempfile.mkdtemp(prefix="run-", dir=folder))
     report = attempt / (folder.name + ".nsys-rep")
@@ -53,8 +53,8 @@ def collect(folder, model, benchmark, env, row):
     summary = attempt / "timing.csv"
     row.update(log=str(log_path), report=str(report))
     cmd = [
-        "nsys", "profile", *OPTIONS, "-o", str(report.with_suffix("")),
-        sys.executable, str(HERE / "benchmark.py"), "-m", model, "-b", benchmark,
+        "nsys", "profile", *options, "-o", str(report.with_suffix("")),
+        sys.executable, str(entry), "-m", model, "-b", benchmark,
         "--csv", str(summary), "--show-steps",
     ]
     with log_path.open("w", encoding="utf-8") as log:
@@ -75,6 +75,7 @@ def collect(folder, model, benchmark, env, row):
 def main():
     parser = argparse.ArgumentParser(description="串行采集 Nsight Systems 报告（默认 18 项）")
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--xl-memory", action="store_true", help="XL 128 FP32 分层 NVTX 和 CUDA 显存采样，关闭缓存分配器")
     group.add_argument("-q", "--queue", type=Path, default=CONFIG / "queue.json")
     group.add_argument("--all-lengths", action="store_true", help="包含 2048 和 4096，共 30 项")
     parser.add_argument("-o", "--output", type=Path, default=Path("profiles"))
@@ -82,13 +83,19 @@ def main():
     parser.add_argument("--rerun", action="store_true", help="重新采集已完成项，保留历史报告")
     parser.add_argument("--fail-fast", action="store_true", help="首次失败后停止")
     args = parser.parse_args()
-    queues = [args.queue]
+    queues = [] if args.xl_memory else [args.queue]
     if args.all_lengths:
         queues += [CONFIG / f"{m}_{n}.json" for m in ("small", "medium") for n in (2048, 4096)]
     try:
         jobs = [pair for q in queues for pair in load_queue(q)]
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
+    entry = HERE / "benchmark.py"
+    options = OPTIONS
+    if args.xl_memory:
+        jobs = [(str(HERE / "experiments/models/xl_128.json"), str(CONFIG / "full_fp32_nvtx.json"))]
+        entry = HERE.parent / "cs336-basics/profile_nvtx.py"
+        options = [*OPTIONS, "--cuda-memory-usage=true"]
     names = [f"{Path(m).stem}_{Path(b).stem}" for m, b in jobs]
     if len(set(names)) != len(names):
         parser.error("任务名重复，请确保模型和测试配置文件名组合唯一")
@@ -100,6 +107,8 @@ def main():
         parser.error("未找到 nsys，请先安装 Nsight Systems CLI")
     version = subprocess.check_output(["nsys", "--version"], text=True).strip()
     env = os.environ.copy()
+    if args.xl_memory:
+        env["PYTORCH_NO_CUDA_MEMORY_CACHING"] = "1"
     env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(HERE.parent / "cs336-basics"), env.get("PYTHONPATH")]))
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
@@ -122,7 +131,7 @@ def main():
             config = {
                 "model": json.loads(Path(model).read_text(encoding="utf-8")),
                 "benchmark": json.loads(Path(bench).read_text(encoding="utf-8")),
-                "profiler": version, "options": OPTIONS,
+                "profiler": version, "options": options,
             }
             print(f"[{index}/{len(jobs)}] {name}", flush=True)
             if not args.rerun and marker.exists():
@@ -134,7 +143,7 @@ def main():
             row = {"task": name}
             started = time.monotonic()
             try:
-                status = collect(folder, model, bench, env, row)
+                status = collect(folder, model, bench, env, row, entry, options)
             except (subprocess.CalledProcessError, sqlite3.Error, OSError) as exc:
                 print(exc, file=sys.stderr)
                 status = "ERROR"

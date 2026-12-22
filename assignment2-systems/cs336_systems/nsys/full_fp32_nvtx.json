@@ -1,0 +1,9 @@
+{
+  "warmup_steps": 2,
+  "n_steps": 2,
+  "batch_size": 4,
+  "do_backward": true,
+  "update_opt": true,
+  "autocast": false,
+  "record_mem": false
+}
