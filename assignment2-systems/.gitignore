@@ -1,0 +1,7 @@
+!README.md
+!requirements.txt
+profiles/
+results/
+*.nsys-rep
+*.qdstrm
+*.sqlite*

@@ -1,0 +1,14 @@
+[
+  {
+    "model": "small.json",
+    "benchmark": "forward.json"
+  },
+  {
+    "model": "small.json",
+    "benchmark": "backward.json"
+  },
+  {
+    "model": "small.json",
+    "benchmark": "benchmark.json"
+  }
+]

@@ -1,0 +1,122 @@
+[
+  {
+    "model": "models/small.json",
+    "benchmark": "settings/forward_w5.json"
+  },
+  {
+    "model": "models/small.json",
+    "benchmark": "settings/backward_w5.json"
+  },
+  {
+    "model": "models/small.json",
+    "benchmark": "settings/full_w5.json"
+  },
+  {
+    "model": "models/small.json",
+    "benchmark": "settings/forward_w0.json"
+  },
+  {
+    "model": "models/small.json",
+    "benchmark": "settings/backward_w0.json"
+  },
+  {
+    "model": "models/small.json",
+    "benchmark": "settings/full_w0.json"
+  },
+  {
+    "model": "models/medium.json",
+    "benchmark": "settings/forward_w5.json"
+  },
+  {
+    "model": "models/medium.json",
+    "benchmark": "settings/backward_w5.json"
+  },
+  {
+    "model": "models/medium.json",
+    "benchmark": "settings/full_w5.json"
+  },
+  {
+    "model": "models/medium.json",
+    "benchmark": "settings/forward_w0.json"
+  },
+  {
+    "model": "models/medium.json",
+    "benchmark": "settings/backward_w0.json"
+  },
+  {
+    "model": "models/medium.json",
+    "benchmark": "settings/full_w0.json"
+  },
+  {
+    "model": "models/large.json",
+    "benchmark": "settings/forward_w5.json"
+  },
+  {
+    "model": "models/large.json",
+    "benchmark": "settings/backward_w5.json"
+  },
+  {
+    "model": "models/large.json",
+    "benchmark": "settings/full_w5.json"
+  },
+  {
+    "model": "models/large.json",
+    "benchmark": "settings/forward_w0.json"
+  },
+  {
+    "model": "models/large.json",
+    "benchmark": "settings/backward_w0.json"
+  },
+  {
+    "model": "models/large.json",
+    "benchmark": "settings/full_w0.json"
+  },
+  {
+    "model": "models/xl.json",
+    "benchmark": "settings/forward_w5.json"
+  },
+  {
+    "model": "models/xl.json",
+    "benchmark": "settings/backward_w5.json"
+  },
+  {
+    "model": "models/xl.json",
+    "benchmark": "settings/full_w5.json"
+  },
+  {
+    "model": "models/xl.json",
+    "benchmark": "settings/forward_w0.json"
+  },
+  {
+    "model": "models/xl.json",
+    "benchmark": "settings/backward_w0.json"
+  },
+  {
+    "model": "models/xl.json",
+    "benchmark": "settings/full_w0.json"
+  },
+  {
+    "model": "models/10b.json",
+    "benchmark": "settings/forward_w5.json"
+  },
+  {
+    "model": "models/10b.json",
+    "benchmark": "settings/backward_w5.json"
+  },
+  {
+    "model": "models/10b.json",
+    "benchmark": "settings/full_w5.json"
+  },
+  {
+    "model": "models/10b.json",
+    "benchmark": "settings/forward_w0.json"
+  },
+  {
+    "model": "models/10b.json",
+    "benchmark": "settings/backward_w0.json"
+  },
+  {
+    "model": "models/10b.json",
+    "benchmark": "settings/full_w0.json"
+  }
+]
