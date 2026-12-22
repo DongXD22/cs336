@@ -1,0 +1,14 @@
+[
+  {
+    "model": "models/small_256.json",
+    "benchmark": "settings/forward.json"
+  },
+  {
+    "model": "models/small_256.json",
+    "benchmark": "settings/backward.json"
+  },
+  {
+    "model": "models/small_256.json",
+    "benchmark": "settings/full.json"
+  }
+]

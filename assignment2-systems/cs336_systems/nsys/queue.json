@@ -1,0 +1,74 @@
+[
+  {
+    "model": "models/small_256.json",
+    "benchmark": "settings/forward.json"
+  },
+  {
+    "model": "models/small_256.json",
+    "benchmark": "settings/backward.json"
+  },
+  {
+    "model": "models/small_256.json",
+    "benchmark": "settings/full.json"
+  },
+  {
+    "model": "models/small_512.json",
+    "benchmark": "settings/forward.json"
+  },
+  {
+    "model": "models/small_512.json",
+    "benchmark": "settings/backward.json"
+  },
+  {
+    "model": "models/small_512.json",
+    "benchmark": "settings/full.json"
+  },
+  {
+    "model": "models/small_1024.json",
+    "benchmark": "settings/forward.json"
+  },
+  {
+    "model": "models/small_1024.json",
+    "benchmark": "settings/backward.json"
+  },
+  {
+    "model": "models/small_1024.json",
+    "benchmark": "settings/full.json"
+  },
+  {
+    "model": "models/medium_256.json",
+    "benchmark": "settings/forward.json"
+  },
+  {
+    "model": "models/medium_256.json",
+    "benchmark": "settings/backward.json"
+  },
+  {
+    "model": "models/medium_256.json",
+    "benchmark": "settings/full.json"
+  },
+  {
+    "model": "models/medium_512.json",
+    "benchmark": "settings/forward.json"
+  },
+  {
+    "model": "models/medium_512.json",
+    "benchmark": "settings/backward.json"
+  },
+  {
+    "model": "models/medium_512.json",
+    "benchmark": "settings/full.json"
+  },
+  {
+    "model": "models/medium_1024.json",
+    "benchmark": "settings/forward.json"
+  },
+  {
+    "model": "models/medium_1024.json",
+    "benchmark": "settings/backward.json"
+  },
+  {
+    "model": "models/medium_1024.json",
+    "benchmark": "settings/full.json"
+  }
+]
