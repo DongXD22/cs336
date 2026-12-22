@@ -50,3 +50,18 @@ nsys stats --report cuda_gpu_kern_sum,nvtx_sum profiles/small_forward.nsys-rep
 ~~~
 
 如报告缺少 CUDA Kernel 数据，请检查运行时的跟踪权限。重复采集请更换输出名。报告覆盖整个脚本，包含初始化和预热。关闭实例前下载 profiles 中的 .nsys-rep 和 results 中的 CSV。Colab 的 /content 是临时存储。
+
+## 串行采集
+
+在 assignment2-systems 目录中运行。请先用 --dry-run 检查任务数量。
+
+~~~console
+python cs336_systems/run_nsys.py --dry-run
+python cs336_systems/run_nsys.py -o profiles/l4
+~~~
+
+默认按 cs336_systems/nsys/queue.json 顺序采集 18 项，覆盖 Small 和 Medium 的 256、512、1024 三种长度及三种模式。--all-lengths 增加 2048 和 4096，共 30 项，可能超出显存。单独采集某一组可指定 -q cs336_systems/nsys/small_512.json。最终选择的最大上下文长度须根据实测确认。
+
+每项启动一个独立进程。history.csv 记录尝试状态及报告路径，elapsed_s 含启动和导出时间。每次尝试独立保存 .nsys-rep、profile.log 和成功运行时的 timing.csv。报告覆盖初始化和预热，分析时区分测量区间。采集期间的计时含跟踪开销。
+
+脚本会临时导出 SQLite 核验 CUDA 内核和 NVTX 事件，确保有足够的临时磁盘空间。失败后默认继续，最终退出码非零。--fail-fast 在第一次失败时停止。重复运行会根据成功标记、配置、采集参数、工具版本和报告大小跳过已完成项。更换 GPU、运行环境或源码后请另选输出目录或使用 --rerun。下载整个输出目录后再释放 Colab 运行时。
